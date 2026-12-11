@@ -11,9 +11,11 @@ import { load } from "cheerio";
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { compute, dishKey } from "./lib/estimate.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = resolve(ROOT, "data", "menu.json");
+const FOODS_DB = resolve(ROOT, "data", "foods-db.json");
 
 const UNI_URL = "https://menu.sabis.sakarya.edu.tr/Home/GetirGunlukMenu";
 const KYK_URL = "https://kykyemek.com/";
@@ -72,12 +74,13 @@ function parseUniList($, container) {
   const items = [];
   $(container).find("li[data-yemekid]").each((_, li) => {
     const $li = $(li);
+    const id = Number($li.attr("data-yemekid")) || undefined;
     const kcalText = $li.find("small").text(); // " - 185 kcal"
     const m = kcalText.match(/(\d+)\s*kcal/i);
     const kcal = m ? Number(m[1]) : null;
     const name = clean($li.clone().children("small").remove().end().text());
     if (!name) return;
-    items.push({ name, kcal: kcal > 0 ? kcal : null });
+    items.push({ name, kcal: kcal > 0 ? kcal : null, ...(id ? { id } : {}) });
   });
   return items;
 }
@@ -255,7 +258,10 @@ async function main() {
     ...(day.kyk?.kahvalti?.items ?? []), ...(day.kyk?.aksam?.items ?? []),
   ];
   for (const day of Object.values(sorted)) {
-    for (const it of allItems(day)) if (it.kcal && !it.est) kcalDb[norm(it.name)] = it.kcal;
+    for (const it of allItems(day)) {
+      const site = it.site ?? (!it.st && !it.est ? it.kcal : null); // yalnızca sitenin kendi değeri
+      if (site) kcalDb[norm(it.name)] = site;
+    }
   }
   for (const day of Object.values(sorted)) {
     for (const it of allItems(day)) {
@@ -266,6 +272,8 @@ async function main() {
     }
   }
 
+  await annotateFromFoodsDb(sorted);
+
   await mkdir(dirname(OUT), { recursive: true });
   const sortedDb = Object.fromEntries(Object.entries(kcalDb).sort(([a], [b]) => a.localeCompare(b, "tr")));
   await writeFile(OUT, JSON.stringify({ updated: now, sources, days: sorted, kcalDb: sortedDb }, null, 1) + "\n", "utf8");
@@ -273,6 +281,55 @@ async function main() {
 
   // İki kaynak da başarısızsa workflow kırmızı görünsün
   if (uni.status === "rejected" && kyk.status === "rejected") process.exit(1);
+}
+
+// ---------- yemek veritabanı (data/foods-db.json) ----------
+// Her menü satırına doğrulanmış kalori + makro ekler:
+//   kcal, p (protein g), c (karbonhidrat g), f (yağ g), g (porsiyon g), st (durum)
+//   st: dogrulandi | supheli | duzeltildi | hesaplandi | elle | yeni (veritabanında yok, tabloyla hesaplandı)
+const OK_DIFF = 0.25, BAD_DIFF = 0.6;
+
+async function annotateFromFoodsDb(days) {
+  let db;
+  try { db = JSON.parse(await readFile(FOODS_DB, "utf8")); } catch { return; }
+  const bySau = new Map(), byKey = new Map();
+  for (const f of db.foods) {
+    if (f.saüId) bySau.set(f.saüId, f);
+    const k = dishKey(f.name);
+    if (!byKey.has(`${f.source}:${k}`)) byKey.set(`${f.source}:${k}`, f);
+    if (!byKey.has(`any:${k}`)) byKey.set(`any:${k}`, f);
+  }
+  const put = (it, v, st) => {
+    Object.assign(it, { kcal: v.kcal, p: v.protein, c: v.carb, f: v.fat, g: v.grams, st });
+    delete it.est;
+  };
+  const annotate = (it, source, diet) => {
+    // sitenin kendi değeri (önceki çalıştırmada işlendiyse it.site içinde saklı)
+    const site = it.site ?? (!it.st && !it.est && it.kcal ? it.kcal : null);
+    if (site) it.site = site;
+    const k = dishKey(it.name);
+    const hit = (source === "sau" && it.id && bySau.get(it.id)) || byKey.get(`${source}:${k}`) || byKey.get(`any:${k}`);
+    if (hit) return put(it, hit, hit.status);
+    // Yeni yemek: aynı tablo + porsiyonlarla hesapla
+    const r = compute(it.name, { diet, calib: source === "sau" ? db.sauCalib : null });
+    if (!r.lines.length || r.missing.length) return; // hesaplanamadı: uygulama yerel tahmin gösterir
+    if (site && r.kcal) {
+      const diff = Math.abs(site - r.kcal) / r.kcal;
+      const s = site / r.kcal;
+      if (diff <= OK_DIFF) {
+        return put(it, { ...r, kcal: site, protein: +(r.protein * s).toFixed(1),
+          carb: +(r.carb * s).toFixed(1), fat: +(r.fat * s).toFixed(1) }, "dogrulandi");
+      }
+      return put(it, r, diff > BAD_DIFF ? "duzeltildi" : "supheli");
+    }
+    put(it, r, "yeni");
+  };
+  for (const day of Object.values(days)) {
+    const normalIds = new Set((day.uni?.normal ?? []).map((n) => n.id).filter(Boolean));
+    for (const it of day.uni?.normal ?? []) annotate(it, "sau", false);
+    for (const it of day.uni?.diyet ?? []) annotate(it, "sau", !normalIds.has(it.id));
+    for (const meal of ["kahvalti", "aksam"]) for (const it of day.kyk?.[meal]?.items ?? []) annotate(it, "kyk", false);
+  }
 }
 
 main().catch((err) => {

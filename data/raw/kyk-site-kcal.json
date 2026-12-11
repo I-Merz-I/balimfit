@@ -1,0 +1,387 @@
+{
+ "sources": {
+  "kykyurtmenu": "https://kykyurtmenu.com (akşam, yemek başı kcal)",
+  "kykyemek": "https://kykyemek.com (kahvaltı, bazı günler data-foods)"
+ },
+ "dishes": {
+  "Ezogelin Çorba": {
+   "kykyurtmenu": {
+    "114": "2026-12-31"
+   }
+  },
+  "Yoğurt Çorba": {
+   "kykyurtmenu": {
+    "174": "2026-12-31"
+   }
+  },
+  "Tavuk Pirzola": {
+   "kykyurtmenu": {
+    "320": "2026-12-31"
+   }
+  },
+  "Kuru Dolma": {
+   "kykyurtmenu": {
+    "198": "2026-12-31"
+   }
+  },
+  "Domates Soslu Spagetti": {
+   "kykyurtmenu": {
+    "178": "2026-12-31"
+   }
+  },
+  "Çoban Salata": {
+   "kykyurtmenu": {
+    "60": "2026-12-31"
+   }
+  },
+  "Kırmızı Mercimek Çorba": {
+   "kykyurtmenu": {
+    "136": "2026-12-09"
+   }
+  },
+  "Sebze Çorba": {
+   "kykyurtmenu": {
+    "95": "2026-12-02"
+   }
+  },
+  "Hünkar Beğendi": {
+   "kykyurtmenu": {
+    "320": "2026-12-02"
+   }
+  },
+  "Tavuklu Sultan Kebabı": {
+   "kykyurtmenu": {
+    "310": "2026-12-02"
+   }
+  },
+  "Nohut Yemeği": {
+   "kykyurtmenu": {
+    "320": "2026-12-02"
+   }
+  },
+  "Arpa Şehriyeli Pirinç Pilavı": {
+   "kykyurtmenu": {
+    "260": "2026-12-02"
+   }
+  },
+  "Cevizli Baklava": {
+   "kykyurtmenu": {
+    "285": "2026-12-02"
+   }
+  },
+  "Kadayıf": {
+   "kykyurtmenu": {
+    "300": "2026-12-02"
+   }
+  },
+  "Çeşmi Nigar Çorba": {
+   "kykyurtmenu": {
+    "213": "2026-12-06"
+   }
+  },
+  "Yayla Çorba": {
+   "kykyurtmenu": {
+    "118": "2026-12-03"
+   }
+  },
+  "İzmir Köfte": {
+   "kykyurtmenu": {
+    "260": "2026-12-03"
+   }
+  },
+  "Tavuk Kavurma": {
+   "kykyurtmenu": {
+    "310": "2026-12-03"
+   }
+  },
+  "Bezelye Yemeği": {
+   "kykyurtmenu": {
+    "180": "2026-12-03"
+   }
+  },
+  "Salçalı Bulgur Pilavı": {
+   "kykyurtmenu": {
+    "250": "2026-12-03"
+   }
+  },
+  "Karışık Salata": {
+   "kykyurtmenu": {
+    "60": "2026-12-03"
+   }
+  },
+  "Mahluta Çorba": {
+   "kykyurtmenu": {
+    "250": "2026-12-04"
+   }
+  },
+  "Tavuk Çorba": {
+   "kykyurtmenu": {
+    "75": "2026-12-04"
+   }
+  },
+  "Tavuk Şinitzel": {
+   "kykyurtmenu": {
+    "544": "2026-12-04"
+   }
+  },
+  "Çoban Kavurma": {
+   "kykyurtmenu": {
+    "330": "2026-12-04"
+   }
+  },
+  "İmam Bayıldı": {
+   "kykyurtmenu": {
+    "194": "2026-12-04"
+   }
+  },
+  "Tereyağlı Makarna": {
+   "kykyurtmenu": {
+    "350": "2026-12-04"
+   }
+  },
+  "Pembe Sultan": {
+   "kykyurtmenu": {
+    "150": "2026-12-04"
+   }
+  },
+  "Düğün Çorba": {
+   "kykyurtmenu": {
+    "115": "2026-12-05"
+   }
+  },
+  "Kuru Fasulye": {
+   "kykyurtmenu": {
+    "193": "2026-12-05"
+   }
+  },
+  "Karnabahar Kızartması": {
+   "kykyurtmenu": {
+    "370": "2026-12-05"
+   }
+  },
+  "Tel Şehriyeli Pirinç Pilavı": {
+   "kykyurtmenu": {
+    "260": "2026-12-09"
+   }
+  },
+  "Cacık": {
+   "kykyurtmenu": {
+    "120": "2026-12-05"
+   }
+  },
+  "Karışık Turşu": {
+   "kykyurtmenu": {
+    "29": "2026-12-05"
+   }
+  },
+  "Yüksük Çorba": {
+   "kykyurtmenu": {
+    "180": "2026-12-06"
+   }
+  },
+  "Tavuk Külbastı": {
+   "kykyurtmenu": {
+    "400": "2026-12-06"
+   }
+  },
+  "Islama Köfte": {
+   "kykyurtmenu": {
+    "350": "2026-12-06"
+   }
+  },
+  "Taze Fasulye Yemeği": {
+   "kykyurtmenu": {
+    "96": "2026-12-06"
+   }
+  },
+  "Domatesli Bulgur Pilavı": {
+   "kykyurtmenu": {
+    "240": "2026-12-06"
+   }
+  },
+  "Çikolatalı Muzlu Yaş Pasta": {
+   "kykyurtmenu": {
+    "460": "2026-12-06"
+   }
+  },
+  "Mantar Çorba": {
+   "kykyurtmenu": {
+    "129": "2026-12-07"
+   }
+  },
+  "Domates Çorba": {
+   "kykyurtmenu": {
+    "75": "2026-12-09"
+   }
+  },
+  "Ispanak Graten": {
+   "kykyurtmenu": {
+    "260": "2026-12-07"
+   }
+  },
+  "Patates Kızartması": {
+   "kykyurtmenu": {
+    "300": "2026-12-07"
+   },
+   "kykyemek": {
+    "330": "2026-12-31"
+   }
+  },
+  "Ayran": {
+   "kykyurtmenu": {
+    "74": "2026-12-07"
+   }
+  },
+  "Meyve Suyu": {
+   "kykyurtmenu": {
+    "100": "2026-12-07"
+   }
+  },
+  "Tutmaç Çorba": {
+   "kykyurtmenu": {
+    "181": "2026-12-08"
+   }
+  },
+  "Lavaşta Tavuk Tantuni": {
+   "kykyurtmenu": {
+    "458": "2026-12-08"
+   }
+  },
+  "Kaşarlı Köfte": {
+   "kykyurtmenu": {
+    "340": "2026-12-08"
+   }
+  },
+  "Soslu Makarna": {
+   "kykyurtmenu": {
+    "310": "2026-12-08"
+   }
+  },
+  "Havuç Tarator": {
+   "kykyurtmenu": {
+    "150": "2026-12-08"
+   }
+  },
+  "Kaşarlı Mantar": {
+   "kykyurtmenu": {
+    "186": "2026-12-09"
+   }
+  },
+  "Muzlu Magnolya": {
+   "kykyurtmenu": {
+    "250": "2026-12-09"
+   }
+  },
+  "Tel Şehriye Çorba": {
+   "kykyurtmenu": {
+    "227": "2026-12-10"
+   }
+  },
+  "Çıtır Tavuk": {
+   "kykyurtmenu": {
+    "600": "2026-12-10"
+   }
+  },
+  "Tepsi Kumpir": {
+   "kykyurtmenu": {
+    "340": "2026-12-10"
+   }
+  },
+  "Gavurdağı Salata": {
+   "kykyurtmenu": {
+    "65": "2026-12-10"
+   }
+  },
+  "Kaşarlı Omlet": {
+   "kykyemek": {
+    "224": "2026-12-31"
+   }
+  },
+  "Sosis Kızartması": {
+   "kykyemek": {
+    "280": "2026-12-01"
+   }
+  },
+  "Dere Otlu Poğaça": {
+   "kykyemek": {
+    "292": "2026-12-01"
+   }
+  },
+  "Beyaz Peynir": {
+   "kykyemek": {
+    "124": "2026-12-31"
+   }
+  },
+  "Siyah/Yeşil Zeytin": {
+   "kykyemek": {
+    "40": "2026-12-31"
+   }
+  },
+  "Haşlanmış Yumurta": {
+   "kykyemek": {
+    "90": "2026-12-04"
+   }
+  },
+  "Karışık Pizza": {
+   "kykyemek": {
+    "280": "2026-12-17"
+   }
+  },
+  "Sade Omlet": {
+   "kykyemek": {
+    "115": "2026-12-07"
+   }
+  },
+  "Patates Salatası": {
+   "kykyemek": {
+    "271": "2026-12-17"
+   }
+  },
+  "Zeytinli/Peynirli Açma": {
+   "kykyemek": {
+    "381": "2026-12-21"
+   }
+  },
+  "Sucuklu Omlet": {
+   "kykyemek": {
+    "175": "2026-12-13"
+   }
+  },
+  "Patates Kroket": {
+   "kykyemek": {
+    "120": "2026-12-13"
+   }
+  },
+  "Mozaik Kek": {
+   "kykyemek": {
+    "170": "2026-12-13"
+   }
+  },
+  "Peynirli Omlet": {
+   "kykyemek": {
+    "224": "2026-12-17"
+   }
+  },
+  "Labne Peynir": {
+   "kykyemek": {
+    "42": "2026-12-17"
+   }
+  },
+  "Salçalı Sosis": {
+   "kykyemek": {
+    "250": "2026-12-21"
+   }
+  },
+  "Kaşar Peyniri": {
+   "kykyemek": {
+    "120": "2026-12-21"
+   }
+  },
+  "Peynirli/Ispanaklı Börek": {
+   "kykyemek": {
+    "350": "2026-12-31"
+   }
+  }
+ },
+ "updated": "2026-12-11T19:23:35.846Z"
+}

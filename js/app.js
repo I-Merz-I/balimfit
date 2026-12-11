@@ -99,12 +99,29 @@ async function loadMenu(force = false) {
 
 const kcalDb = () => state.menu?.kcalDb ?? {};
 
-/** Menüdeki bir yemeğin kalorisi: site değeri ya da tahmin */
+// Kalorinin kaynağı (data/foods-db.json durumları, scripts/build-food-db.mjs)
+const SOURCE_LABEL = {
+  dogrulandi: { text: "site ✓", title: "Sitenin değeri, hesapla uyumlu" },
+  supheli: { text: "hesap", title: "Sitenin değeri standart porsiyonla uyuşmadı; hesaplanan kullanıldı" },
+  duzeltildi: { text: "düzeltildi", title: "Sitedeki değer hatalıydı; hesaplanan kullanıldı" },
+  hesaplandi: { text: "hesap", title: "Sitede değer yok; standart porsiyona göre hesaplandı" },
+  yeni: { text: "hesap", title: "Yeni yemek; standart porsiyona göre hesaplandı" },
+  elle: { text: "elle", title: "Elle düzeltilmiş değer" },
+};
+
+/** Menüdeki bir yemeğin kalorisi + makroları ve kaynağı */
 function itemKcal(item) {
-  if (item.kcal != null) return { kcal: item.kcal, approx: !!item.est };
+  if (item.kcal != null) {
+    const label = SOURCE_LABEL[item.st] ?? (item.est ? null : { text: "site", title: "Sitenin değeri" });
+    const macros = item.p != null ? { p: item.p, c: item.c, f: item.f } : null;
+    return { kcal: item.kcal, approx: !item.st && !!item.est, label, macros };
+  }
   const e = estimateKcal(item.name, kcalDb());
-  return { kcal: e.kcal ?? 0, approx: true, unknown: e.kcal == null };
+  return { kcal: e.kcal ?? 0, approx: true, unknown: e.kcal == null, label: null, macros: null };
 }
+
+const fmtMacros = (m, qty = 1) =>
+  m ? `P ${fmtNum(m.p * qty)} · K ${fmtNum(m.c * qty)} · Y ${fmtNum(m.f * qty)} g` : "";
 
 // ---------- görünümler ----------
 
@@ -249,7 +266,7 @@ async function renderMenus() {
       let lastGroup = null;
       const rows = items
         .map((it, idx) => {
-          const { kcal, approx } = itemKcal(it);
+          const { kcal, approx, label, macros } = itemKcal(it);
           const name = pretty(it.name);
           const qty = sel.checked[idx];
           const checked = qty != null;
@@ -261,7 +278,8 @@ async function renderMenus() {
             <input type="checkbox" id="c-${card.id}-${idx}" data-card="${card.id}" data-idx="${idx}" ${checked ? "checked" : ""} />
             <label for="c-${card.id}-${idx}">
               <span class="iname">${esc(name)}</span>
-              <span class="ikcal">${approx ? "≈ " : ""}${fmtNum(kcal)} kcal${already ? " · ✓ eklendi" : ""}</span>
+              <span class="ikcal">${approx ? "≈ " : ""}${fmtNum(kcal)} kcal${label ? ` <span class="src src-${esc(it.st ?? "site")}" title="${esc(label.title)}">${esc(label.text)}</span>` : ""}${already ? " · ✓ eklendi" : ""}</span>
+              ${macros && kcal > 0 ? `<span class="imacro">${fmtMacros(macros)}${it.g ? ` · ${fmtNum(it.g)} g porsiyon` : ""}</span>` : ""}
             </label>
             <div class="mini-step">
               <button type="button" data-card="${card.id}" data-idx="${idx}" data-d="-0.5" aria-label="Azalt">−</button>
@@ -330,6 +348,8 @@ async function addCard(cardId) {
       meal: card.meal,
       name: pretty(items[i].name),
       kcalPer: itemKcal(items[i]).kcal,
+      // makrolar (porsiyon başına, g); günlük toplamlar ileride bunlardan hesaplanacak
+      ...(items[i].p != null ? { proteinPer: items[i].p, carbPer: items[i].c, fatPer: items[i].f } : {}),
       qty,
       source: card.tag,
     }));

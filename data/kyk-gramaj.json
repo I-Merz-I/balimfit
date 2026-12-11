@@ -1,0 +1,516 @@
+{
+ "source": "T.C. Gençlik ve Spor Bakanlığı İstanbul İl Müdürlüğü resmi yemek fiyat ve gramaj listesi (2026-2027; listede olmayan kategoriler 2025-2026 listesinden). Kaynak dosyalar: github.com/koder-cog/kepce db/seeds/prod/02_pricing_2025_2026.sql, 03_pricing_2026_2027_istanbul.sql. Gramajlar Bakanlıkça belirlenir; fiyatlar il bazında değişir.",
+ "period": "2026-2027",
+ "kahvalti": {
+  "ZEYTİN": {
+   "portion": "30 g"
+  },
+  "BEYAZ PEYNİR": {
+   "portion": "40 g"
+  },
+  "KAŞAR PEYNİRİ": {
+   "portion": "40 g"
+  },
+  "YÖRESEL PEYNİRLER": {
+   "portion": "40 g"
+  },
+  "KREM PEYNİR": {
+   "portion": "20 g"
+  },
+  "ÜÇGEN PEYNİR": {
+   "portion": "12.5 g"
+  },
+  "LABNE PEYNİR": {
+   "portion": "20 g"
+  },
+  "HAŞLANMIŞ YUMURTA": {
+   "portion": "1 Adet L Boyutunda"
+  },
+  "SALAM (HİNDİ)": {
+   "portion": "35 g",
+   "from": "2025-2026"
+  },
+  "SALAM (PİLİÇ)": {
+   "portion": "35 g"
+  },
+  "SÜRÜLEBİLİR ÇİKOLATA": {
+   "portion": "20 g"
+  },
+  "PİKNİK BAL": {
+   "portion": "20 g"
+  },
+  "PİKNİK REÇEL": {
+   "portion": "20 g"
+  },
+  "PİKNİK TEREYAĞI": {
+   "portion": "10 g"
+  },
+  "PİKNİK HELVA": {
+   "portion": "40 g"
+  },
+  "TAHİNLİ PEKMEZ": {
+   "portion": "20 g"
+  },
+  "KAŞARLI TOST": {
+   "portion": "100 g Kaşar"
+  },
+  "BEYAZ ETLİ SUCUKLU TOST": {
+   "portion": "100 g Beyaz Eti Sucuk"
+  },
+  "DANA ETLİ SUCUKLU TOST": {
+   "portion": "50 g Dana Eti Sucuk"
+  },
+  "BEYAZ ETLİ KAŞARLI KARIŞIK TOST": {
+   "portion": "50 g Kaşar + 50 g Sucuk"
+  },
+  "DANA ETLİ KAŞARLI KARIŞIK TOST": {
+   "portion": "25 g Sucuk + 25 g Kaşar"
+  },
+  "EKMEK ARASI IZGARA TAVUK": {
+   "portion": "100 g",
+   "from": "2025-2026"
+  },
+  "EKMEK ARASI KÖFTE": {
+   "portion": "90 g",
+   "from": "2025-2026"
+  },
+  "KAŞARLI SOĞUK SANDVİÇ": {
+   "portion": "100 g Kaşar"
+  },
+  "KAŞARLI SALAMLI SOĞUK SANDVİÇ": {
+   "portion": "50 g Kaşar + 50 g Salam"
+  },
+  "PATSO": {
+   "portion": "100 g",
+   "from": "2025-2026"
+  },
+  "HAMBURGER (ORTA BOY)": {
+   "portion": "45 g",
+   "from": "2025-2026"
+  },
+  "HAMBURGER (BÜYÜK BOY)": {
+   "portion": "90 g",
+   "from": "2025-2026"
+  },
+  "KARIŞIK PİZZA-TEPSİ KUMPİR": {
+   "portion": "150 g",
+   "from": "2025-2026"
+  },
+  "KUMRU": {
+   "portion": "140 g",
+   "from": "2025-2026"
+  },
+  "SOSİS KOKTEYL": {
+   "portion": "100 g"
+  },
+  "SOSİSLİ PATATES KIZARTMASI": {
+   "portion": "150 g"
+  },
+  "PATATES HAŞLAMA": {
+   "portion": "150 g"
+  },
+  "PATATES KROKET": {
+   "portion": "20 g (1 Adet)"
+  },
+  "SOĞAN HALKASI": {
+   "portion": "20 g",
+   "from": "2025-2026"
+  },
+  "ŞNİTZEL": {
+   "portion": "100 g",
+   "from": "2025-2026"
+  },
+  "NUGGET": {
+   "portion": "100 g",
+   "from": "2025-2026"
+  },
+  "PATATES KIZARTMASI-KAVURMASI-SALATASI-KÖFTESİ-YUMURTALI": {
+   "portion": "150 g",
+   "from": "2025-2026"
+  },
+  "KARIŞIK KIZARTMA": {
+   "portion": "150 g"
+  },
+  "GÖZLEME ÇEŞİTLERİ": {
+   "portion": "250 g"
+  },
+  "BÖREK ÇEŞİTLERİ": {
+   "portion": "120 g"
+  },
+  "MENEMEN": {
+   "portion": "150 g"
+  },
+  "OMLET": {
+   "portion": "150 g",
+   "from": "2025-2026"
+  },
+  "YUMURTALI EKMEK": {
+   "portion": "1 Dilim"
+  },
+  "SAHANDA TEK YUMURTA": {
+   "portion": "1 Adet",
+   "from": "2025-2026"
+  },
+  "SAHANDA ÇİFT YUMURTA": {
+   "portion": "2 Adet L Boy"
+  },
+  "BEYAZ ETLİ SUCUKLU TEK YUMURTA": {
+   "portion": "1 Adet",
+   "from": "2025-2026"
+  },
+  "DANA ETLİ SUCUKLU TEK YUMURTA": {
+   "portion": "1 Adet",
+   "from": "2025-2026"
+  },
+  "BEYAZ ETLİ SUCUKLU ÇİFT YUMURTA": {
+   "portion": "2 Adet",
+   "from": "2025-2026"
+  },
+  "DANA ETLİ SUCUKLU ÇİFT YUMURTA": {
+   "portion": "2 Adet",
+   "from": "2025-2026"
+  },
+  "KAŞARLI TEK YUMURTA": {
+   "portion": "1 Adet",
+   "from": "2025-2026"
+  },
+  "KAŞARLI ÇİFT YUMURTA": {
+   "portion": "2 Adet",
+   "from": "2025-2026"
+  },
+  "AÇMA": {
+   "portion": "1 Adet (80 g)"
+  },
+  "SİMİT": {
+   "portion": "1 Adet (100 g)"
+  },
+  "POĞAÇA": {
+   "portion": "1 Adet (80 g)"
+  },
+  "EKMEK": {
+   "portion": "1/4 Adet (80 g)"
+  },
+  "GLUTENSİZ ROLL EKMEK": {
+   "portion": "1 Paket",
+   "from": "2025-2026"
+  },
+  "KEK": {
+   "portion": "50 g"
+  },
+  "KAHVALTI KEKİ (TUZLU)": {
+   "portion": "100 g"
+  },
+  "KREP/PANKEK": {
+   "portion": "1 Adet (25-30 g)"
+  },
+  "KAHVALTILIK GEVREK": {
+   "portion": "40 g"
+  },
+  "ÇORBA ÇEŞİTLERİ": {
+   "portion": "250 g"
+  },
+  "MEYVE SUYU": {
+   "portion": "200 ml"
+  },
+  "SÜT": {
+   "portion": "200 ml"
+  },
+  "AYRAN": {
+   "portion": "200 ml"
+  },
+  "SU": {
+   "portion": "500 ml"
+  },
+  "ÇAY": {
+   "portion": "1 Bardak"
+  },
+  "BİTKİ ÇAYLARI": {
+   "portion": "1 Bardak",
+   "from": "2025-2026"
+  },
+  "KAHVE": {
+   "portion": "1 Fincan",
+   "from": "2025-2026"
+  },
+  "MADEN SUYU": {
+   "portion": "200 ml",
+   "from": "2025-2026"
+  },
+  "GAZOZ-KOLA-FANTA-SOĞUK ÇAY": {
+   "portion": "330 ml",
+   "from": "2025-2026"
+  },
+  "ŞALGAM": {
+   "portion": "330 ml",
+   "from": "2025-2026"
+  },
+  "MEYVE ÇEŞİTLERİ": {
+   "portion": "1 Adet"
+  },
+  "KAŞAR PEYNİR": {
+   "portion": "40 g"
+  },
+  "KARIŞIK TOST": {
+   "portion": "50 g Kaşar + 50 g Sucuk"
+  },
+  "KAŞARLI BAZLAMA TOST": {
+   "portion": "75 g Kaşar"
+  },
+  "BEYAZ ETLİ SUCUKLU BAZLAMA TOST": {
+   "portion": "75 g Beyaz Eti Sucuk"
+  },
+  "DANA ETLİ SUCUKLU BAZLAMA TOST": {
+   "portion": "75 g Dana Eti Sucuk"
+  },
+  "BEYAZ ETLİ KARIŞIK BAZLAMA TOST": {
+   "portion": "50 g Kaşar + 25 g Sucuk"
+  },
+  "DANA ETLİ KARIŞIK BAZLAMA TOST": {
+   "portion": "50 g Kaşar + 25 g Sucuk"
+  },
+  "ATOM SANDVİÇ": {
+   "portion": "150 g"
+  },
+  "KARIŞIK TEPSİ PİZZA-TEPSİ KUMPİR": {
+   "portion": "150 g"
+  },
+  "PATATES KIZARTMASI-KAVURMASI-SALATASI-KÖFTESİ-YUMURTALI PATATES": {
+   "portion": "150 g"
+  },
+  "SADE OMLET": {
+   "portion": "1 Adet L Boy"
+  },
+  "PEYNİRLİ/SEBZELİ OMLET": {
+   "portion": "150 g"
+  },
+  "KAŞARLI OMLET": {
+   "portion": "150 g"
+  },
+  "SUCUKLU OMLET": {
+   "portion": "150 g"
+  },
+  "SAHANDA DANA ETİ SUCUKLU TEK YUMURTA": {
+   "portion": "1 Adet L Boy + 25 g Sucuk"
+  },
+  "SAHANDA BEYAZ ETİ SUCUKLU ÇİFT YUMURTA": {
+   "portion": "2 Adet L Boy + 40 g Sucuk"
+  },
+  "SAHANDA DANA ETİ SUCUKLU ÇİFT YUMURTA": {
+   "portion": "2 Adet L Boy + 40 g Sucuk"
+  },
+  "SAHANDA KAŞARLI ÇİFT YUMURTA": {
+   "portion": "2 Adet L Boy + 40 g Kaşar"
+  },
+  "SAHANDA KIYMALI YUMURTA": {
+   "portion": "2 Adet L Boy + 40 g Kıyma"
+  },
+  "PİŞİ": {
+   "portion": "60 g"
+  },
+  "MEYVE": {
+   "portion": "150-200 g"
+  }
+ },
+ "aksam": {
+  "ÇORBA ÇEŞİTLERİ": {
+   "portion": "250 g"
+  },
+  "PİRİNÇ PİLAVI ÇEŞİTLERİ": {
+   "portion": "150 g"
+  },
+  "BULGUR PİLAVI ÇEŞİTLERİ": {
+   "portion": "200 g"
+  },
+  "MAKARNA ÇEŞİTLERİ": {
+   "portion": "200 g"
+  },
+  "FIRIN MAKARNA": {
+   "portion": "150 g"
+  },
+  "MANTI": {
+   "portion": "250 g"
+  },
+  "BÖREK ÇEŞİTLERİ": {
+   "portion": "120 g"
+  },
+  "ETLİ BAKLAGİLLER": {
+   "portion": "200 g"
+  },
+  "ETSİZ BAKLAGİLLER": {
+   "portion": "200 g"
+  },
+  "ETLİ SEBZE YEMEKLERİ": {
+   "portion": "200 g"
+  },
+  "ETSİZ SEBZE YEMEKLERİ": {
+   "portion": "200 g"
+  },
+  "ETLİ DOLMA VE SARMALAR": {
+   "portion": "200 g"
+  },
+  "ETSİZ DOLMA VE SARMALAR": {
+   "portion": "200 g"
+  },
+  "KEMİKLİ ET YEMEKLERİ": {
+   "portion": "250 g"
+  },
+  "KEMİKSİZ ET YEMEKLERİ": {
+   "portion": "250 g"
+  },
+  "PİDELİ VEYA 1/2 EKMEKLİ ET DÖNER": {
+   "portion": "250 g"
+  },
+  "LAVAŞ VEYA 1/2 EKMEKLİ ET TANTUNİ": {
+   "portion": "200 g",
+   "from": "2025-2026"
+  },
+  "IZGARA KÖFTELER": {
+   "portion": "200 g"
+  },
+  "SULU SALÇALI ETLİ YEMEKLER VE TERBİYELİ SEBZELİ KÖFTELER": {
+   "portion": "250 g"
+  },
+  "KEMİKSİZ IZGARA/KIZARTMA TAVUK YEMEKLERİ": {
+   "portion": "200 g"
+  },
+  "KEMİKSİZ TAVUK YEMEKLERİ": {
+   "portion": "250 g"
+  },
+  "KEMİKLİ TAVUK YEMEKLERİ": {
+   "portion": "250 g"
+  },
+  "PİDELİ VEYA 1/2 EKMEKLİ TAVUK DÖNER": {
+   "portion": "200 g"
+  },
+  "LAVAŞ VEYA 1/2 EKMEKLİ TAVUK TANTUNİ": {
+   "portion": "200 g",
+   "from": "2025-2026"
+  },
+  "DANA CİĞER": {
+   "portion": "250 g"
+  },
+  "MERCİMEKLİ KÖFTE - KISIR": {
+   "portion": "100 g"
+  },
+  "ÇİĞ KÖFTE": {
+   "portion": "100 g"
+  },
+  "SALATA-I": {
+   "portion": "150 g"
+  },
+  "SALATA-II": {
+   "portion": "100 g"
+  },
+  "SALATA-III": {
+   "portion": "50 g"
+  },
+  "TURŞU": {
+   "portion": "80 g"
+  },
+  "YOĞURT": {
+   "portion": "120 g"
+  },
+  "CACIK": {
+   "portion": "150 g"
+  },
+  "MEZELER": {
+   "portion": "100 g"
+  },
+  "KOMPOSTO - HOŞAF ÇEŞİTLERİ": {
+   "portion": "200 g"
+  },
+  "İÇLİ KÖFTE": {
+   "portion": "100 g",
+   "from": "2025-2026"
+  },
+  "PATATES KIZARTMASI-KAVURMASI-SALATASI-KÖFTESİ-YUMURTALI PATATES": {
+   "portion": "150 g"
+  },
+  "BAKLAVA-KADAYIF (CEVİZLİ-FINDIKLI)": {
+   "portion": "100 g"
+  },
+  "BAKLAVA-KADAYIF (FISTIKLI)": {
+   "portion": "100 g"
+  },
+  "AŞURE": {
+   "portion": "150 g"
+  },
+  "HELVA TATLISI ÇEŞİTLERİ": {
+   "portion": "100 g"
+  },
+  "HAMUR TATLILARI": {
+   "portion": "100 g"
+  },
+  "SÜTLÜ TATLILAR": {
+   "portion": "150 g"
+  },
+  "YAŞ PASTA": {
+   "portion": "120 g"
+  },
+  "KURU PASTA": {
+   "portion": "150 g",
+   "from": "2025-2026"
+  },
+  "MEYVELİ TATLILAR": {
+   "portion": "150 g"
+  },
+  "KUŞBAŞILI VEYA SUCUKLU PİDE": {
+   "portion": "250 g",
+   "from": "2025-2026"
+  },
+  "KARIŞIK PİDE": {
+   "portion": "250 g",
+   "from": "2025-2026"
+  },
+  "KAŞARLI PİDE": {
+   "portion": "250 g",
+   "from": "2025-2026"
+  },
+  "YUMURTALI-BEYAZ PEYNİRLİ PİDE": {
+   "portion": "250 g",
+   "from": "2025-2026"
+  },
+  "KIYMALI PİDE": {
+   "portion": "250 g",
+   "from": "2025-2026"
+  },
+  "TAVUKLU PİDE": {
+   "portion": "250 g",
+   "from": "2025-2026"
+  },
+  "LAHMACUN": {
+   "portion": "150 g",
+   "from": "2025-2026"
+  },
+  "MEYVE ÇEŞİTLERİ": {
+   "portion": "1 Adet"
+  },
+  "EKMEK": {
+   "portion": "1/4 Adet"
+  },
+  "GLUTENSİZ ROLL EKMEK": {
+   "portion": "1 Paket",
+   "from": "2025-2026"
+  },
+  "AYRAN": {
+   "portion": "200 ml"
+  },
+  "SU": {
+   "portion": "500 ml"
+  },
+  "MEYVE SUYU": {
+   "portion": "200 ml"
+  },
+  "GAZOZ-KOLA-FANTA-SOĞUK ÇAY": {
+   "portion": "330 ml",
+   "from": "2025-2026"
+  },
+  "ŞALGAM": {
+   "portion": "330 ml",
+   "from": "2025-2026"
+  },
+  "KARIŞIK KIZARTMA": {
+   "portion": "150 g"
+  }
+ }
+}

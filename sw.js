@@ -1,7 +1,7 @@
 // Service worker: önce ağ, ağ yoksa önbellek.
 // Böylece her güncelleme hemen gelir, internet yokken de uygulama açılır.
 
-const CACHE = "kalori-v1";
+const CACHE = "kalori-v2";
 const SHELL = [
   "./",
   "index.html",
