@@ -1,0 +1,281 @@
+// Sakarya Üniversitesi yemekhane menüsü + Sakarya KYK menüsü toplayıcı.
+// Çıktı: data/menu.json  (PWA bu dosyayı okur)
+//
+// Çalıştırma:  node scripts/fetch-menus.mjs
+// GitHub Actions her sabah çalıştırır (.github/workflows/menus.yml).
+//
+// Nezaket kuralları: KYK sayfası tüm ayı içerdiği için çalışma başına yalnızca
+// 2 istek (kahvaltı + akşam) atılır. Üniversite için 7 gün = 7 istek.
+
+import { load } from "cheerio";
+import { readFile, writeFile, mkdir } from "node:fs/promises";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const OUT = resolve(ROOT, "data", "menu.json");
+
+const UNI_URL = "https://menu.sabis.sakarya.edu.tr/Home/GetirGunlukMenu";
+const KYK_URL = "https://kykyemek.com/";
+const KYK_CITY = "Sakarya";
+const DAYS_AHEAD = 7; // bugün + 6 gün
+const KEEP_PAST_DAYS = 14; // eski günleri bu kadar sakla
+const UA = "Mozilla/5.0 (compatible; KaloriTakibi/1.0; kisisel kullanim)";
+
+const TR_MONTHS = {
+  ocak: 1, şubat: 2, mart: 3, nisan: 4, mayıs: 5, haziran: 6,
+  temmuz: 7, ağustos: 8, eylül: 9, ekim: 10, kasım: 11, aralık: 12,
+};
+
+// ---------- yardımcılar ----------
+
+/** Türkiye saatine göre YYYY-MM-DD */
+function isoDateTR(date = new Date()) {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Europe/Istanbul", year: "numeric", month: "2-digit", day: "2-digit",
+  }).format(date);
+}
+
+function addDays(iso, n) {
+  const d = new Date(`${iso}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+
+const clean = (s) => s.replace(/\s+/g, " ").trim();
+
+/** "Tutmaç Çorba" ile "TUTMAÇ ÇORBA" eşleşsin diye */
+const norm = (s) => clean(s).toLocaleLowerCase("tr-TR");
+
+async function fetchText(url, options = {}, tries = 3) {
+  let lastErr;
+  for (let i = 0; i < tries; i++) {
+    try {
+      const res = await fetch(url, {
+        ...options,
+        headers: { "User-Agent": UA, ...(options.headers || {}) },
+        signal: AbortSignal.timeout(20000),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return await res.text();
+    } catch (err) {
+      lastErr = err;
+      await new Promise((r) => setTimeout(r, 1500 * (i + 1)));
+    }
+  }
+  throw new Error(`${url}: ${lastErr?.message ?? lastErr}`);
+}
+
+// ---------- Sakarya Üniversitesi ----------
+
+function parseUniList($, container) {
+  const items = [];
+  $(container).find("li[data-yemekid]").each((_, li) => {
+    const $li = $(li);
+    const kcalText = $li.find("small").text(); // " - 185 kcal"
+    const m = kcalText.match(/(\d+)\s*kcal/i);
+    const kcal = m ? Number(m[1]) : null;
+    const name = clean($li.clone().children("small").remove().end().text());
+    if (!name) return;
+    items.push({ name, kcal: kcal > 0 ? kcal : null });
+  });
+  return items;
+}
+
+async function fetchUniDay(iso) {
+  const [y, mo, d] = iso.split("-").map(Number);
+  const html = await fetchText(UNI_URL, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
+      "X-Requested-With": "XMLHttpRequest",
+    },
+    body: new URLSearchParams({ year: y, month: mo, day: d }).toString(),
+  });
+  const $ = load(html);
+  const normal = parseUniList($, ".normalmenu");
+  const diyet = parseUniList($, ".diyetmenu");
+  if (!normal.length && !diyet.length) return null; // hafta sonu / tatil
+  return { normal, diyet };
+}
+
+async function fetchUni(dates) {
+  const out = {};
+  for (const iso of dates) {
+    const day = await fetchUniDay(iso);
+    if (day) out[iso] = day;
+    await new Promise((r) => setTimeout(r, 400)); // sunucuyu yormamak için
+  }
+  return out;
+}
+
+// ---------- KYK (kykyemek.com) ----------
+
+/** "11 Aralık 2026 Cuma" -> "2026-12-11" */
+function parseTrDate(text) {
+  const m = clean(text).match(/^(\d{1,2})\s+(\S+)\s+(\d{4})/);
+  if (!m) return null;
+  const month = TR_MONTHS[m[2].toLocaleLowerCase("tr-TR")];
+  if (!month) return null;
+  return `${m[3]}-${String(month).padStart(2, "0")}-${m[1].padStart(2, "0")}`;
+}
+
+function parseKykPage(html) {
+  const $ = load(html);
+  const days = {};
+  $(".card.cardStyle").each((_, card) => {
+    const $card = $(card);
+    const iso = parseTrDate($card.find("p.cardDate").first().text());
+    if (!iso) return;
+
+    // Sitenin verdiği yemek başı kaloriler (her gün yok)
+    const kcalByName = new Map();
+    const foodsAttr = $card.find("[data-foods]").attr("data-foods");
+    if (foodsAttr) {
+      try {
+        for (const f of JSON.parse(foodsAttr)) {
+          if (f?.name && f.calori > 0) kcalByName.set(norm(f.name), f.calori);
+        }
+      } catch { /* bozuk JSON: yok say */ }
+    }
+    const kcalOf = (name) => kcalByName.get(norm(name)) ?? null;
+
+    const items = [];
+    let group = 0;
+    const body = $card.find(".card-body").first();
+    body.children("div").first().children("p").each((_, p) => {
+      const $p = $(p);
+      if ($p.attr("data-fastmenus") !== undefined) return; // "Al Götür Menü" linki
+      if ($p.hasClass("food-detail-text")) {
+        const name = clean($p.text());
+        if (name) items.push({ name, kcal: kcalOf(name), extra: true });
+        return;
+      }
+      if (!$p.hasClass("food-main-text")) return;
+      const spans = $p.children("span.food-main-text");
+      if (spans.length > 1) {
+        // "Mercimek Çorba / Tavuk Çorba" -> alternatifler (biri seçilir)
+        group++;
+        spans.each((_, s) => {
+          const name = clean($(s).text());
+          if (name) items.push({ name, kcal: kcalOf(name), group });
+        });
+      } else {
+        const name = clean($p.text());
+        if (name) items.push({ name, kcal: kcalOf(name) });
+      }
+    });
+
+    const kcalText = clean(body.find(".fa-fire-flame-curved").first().parent().text());
+    const rm = kcalText.match(/~?\s*(\d+)(?:\s*-\s*(\d+))?\s*kcal/i);
+    const range = rm ? (rm[2] ? `${rm[1]}-${rm[2]}` : rm[1]) : null;
+
+    if (items.length) days[iso] = { items, range };
+  });
+  return days;
+}
+
+async function fetchKykMeal(isDinner) {
+  const html = await fetchText(KYK_URL, {
+    headers: { Cookie: `city=${KYK_CITY}; mealType=${isDinner}` },
+  });
+  if (!html.includes(`'${KYK_CITY}')`)) {
+    throw new Error(`KYK sayfası ${KYK_CITY} için gelmedi (site yapısı değişmiş olabilir)`);
+  }
+  return parseKykPage(html);
+}
+
+async function fetchKyk() {
+  const kahvalti = await fetchKykMeal(false);
+  await new Promise((r) => setTimeout(r, 1000));
+  const aksam = await fetchKykMeal(true);
+  const out = {};
+  for (const [iso, v] of Object.entries(kahvalti)) (out[iso] ??= {}).kahvalti = v;
+  for (const [iso, v] of Object.entries(aksam)) (out[iso] ??= {}).aksam = v;
+  return out;
+}
+
+// ---------- ana akış ----------
+
+async function readPrevious() {
+  try {
+    return JSON.parse(await readFile(OUT, "utf8"));
+  } catch {
+    return { days: {}, sources: {} };
+  }
+}
+
+async function main() {
+  const today = isoDateTR();
+  const dates = Array.from({ length: DAYS_AHEAD }, (_, i) => addDays(today, i));
+  const prev = await readPrevious();
+  const days = prev.days ?? {};
+  const sources = prev.sources ?? {};
+  const now = new Date().toISOString();
+
+  const results = await Promise.allSettled([fetchUni(dates), fetchKyk()]);
+  const [uni, kyk] = results;
+
+  if (uni.status === "fulfilled") {
+    for (const iso of dates) {
+      if (uni.value[iso]) (days[iso] ??= {}).uni = uni.value[iso];
+      else if (days[iso]) delete days[iso].uni;
+    }
+    sources.uni = { ok: true, updated: now };
+    console.log(`Üni: ${Object.keys(uni.value).length} gün menü bulundu`);
+  } else {
+    sources.uni = { ...sources.uni, ok: false, error: String(uni.reason?.message ?? uni.reason), failed: now };
+    console.error("Üni HATA:", uni.reason);
+  }
+
+  if (kyk.status === "fulfilled") {
+    // KYK sayfası tüm ayı verir; yalnızca bugünden itibaren olanları ve yakın geçmişi tut
+    for (const [iso, v] of Object.entries(kyk.value)) {
+      if (iso >= addDays(today, -KEEP_PAST_DAYS)) (days[iso] ??= {}).kyk = v;
+    }
+    sources.kyk = { ok: true, updated: now };
+    console.log(`KYK: ${Object.keys(kyk.value).length} gün menü bulundu`);
+  } else {
+    sources.kyk = { ...sources.kyk, ok: false, error: String(kyk.reason?.message ?? kyk.reason), failed: now };
+    console.error("KYK HATA:", kyk.reason);
+  }
+
+  // Eski günleri temizle, boş günleri at, tarihe göre sırala
+  const cutoff = addDays(today, -KEEP_PAST_DAYS);
+  const sorted = Object.fromEntries(
+    Object.entries(days)
+      .filter(([iso, v]) => iso >= cutoff && Object.keys(v).length)
+      .sort(([a], [b]) => a.localeCompare(b)),
+  );
+
+  // Sitelerin verdiği kalorileri biriktir; kalorisi yazmayan günlerde aynı yemeğe uygula.
+  const kcalDb = { ...(prev.kcalDb ?? {}) };
+  const allItems = (day) => [
+    ...(day.uni?.normal ?? []), ...(day.uni?.diyet ?? []),
+    ...(day.kyk?.kahvalti?.items ?? []), ...(day.kyk?.aksam?.items ?? []),
+  ];
+  for (const day of Object.values(sorted)) {
+    for (const it of allItems(day)) if (it.kcal && !it.est) kcalDb[norm(it.name)] = it.kcal;
+  }
+  for (const day of Object.values(sorted)) {
+    for (const it of allItems(day)) {
+      if (it.kcal == null && kcalDb[norm(it.name)]) {
+        it.kcal = kcalDb[norm(it.name)];
+        it.est = true; // başka günden alınmış değer
+      }
+    }
+  }
+
+  await mkdir(dirname(OUT), { recursive: true });
+  const sortedDb = Object.fromEntries(Object.entries(kcalDb).sort(([a], [b]) => a.localeCompare(b, "tr")));
+  await writeFile(OUT, JSON.stringify({ updated: now, sources, days: sorted, kcalDb: sortedDb }, null, 1) + "\n", "utf8");
+  console.log(`Yazıldı: ${OUT}`);
+
+  // İki kaynak da başarısızsa workflow kırmızı görünsün
+  if (uni.status === "rejected" && kyk.status === "rejected") process.exit(1);
+}
+
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

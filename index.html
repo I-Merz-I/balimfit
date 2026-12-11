@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Kalori Takibi</title>
+  <meta name="description" content="Kişisel kalori takibi — Sakarya Üni ve KYK menüleriyle" />
+  <meta name="theme-color" content="#f6f3ee" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#151413" media="(prefers-color-scheme: dark)" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Kalori" />
+  <meta name="format-detection" content="telephone=no" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <link rel="stylesheet" href="styles.css" />
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <button class="icon-btn" id="prevDay" aria-label="Önceki gün">‹</button>
+    <button class="date-label" id="dateLabel" aria-label="Bugüne dön">
+      <span id="dateMain">Bugün</span>
+      <small id="dateSub"></small>
+    </button>
+    <button class="icon-btn" id="nextDay" aria-label="Sonraki gün">›</button>
+  </header>
+
+  <main>
+    <!-- BUGÜN -->
+    <section class="view" id="view-today" data-view="today">
+      <div class="card summary">
+        <div class="ring-wrap">
+          <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
+            <circle class="ring-bg" cx="60" cy="60" r="52" />
+            <circle class="ring-fg" id="ringFg" cx="60" cy="60" r="52" />
+          </svg>
+          <div class="ring-text">
+            <strong id="eatenKcal">0</strong>
+            <span>kcal alındı</span>
+          </div>
+        </div>
+        <div class="summary-side">
+          <div class="stat">
+            <span class="stat-label">Hedef</span>
+            <span class="stat-value" id="goalKcal">2000</span>
+          </div>
+          <div class="stat">
+            <span class="stat-label" id="leftLabel">Kalan</span>
+            <span class="stat-value accent" id="leftKcal">2000</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="week" id="week" aria-label="Son 7 gün"></div>
+
+      <div id="mealList"></div>
+    </section>
+
+    <!-- MENÜLER -->
+    <section class="view" id="view-menus" data-view="menus" hidden>
+      <p class="muted small" id="menuStatus">Menüler yükleniyor…</p>
+      <div id="menuCards"></div>
+    </section>
+
+    <!-- EKLE -->
+    <section class="view" id="view-add" data-view="add" hidden>
+      <div class="chips" id="mealChips" role="radiogroup" aria-label="Öğün"></div>
+
+      <div class="search">
+        <input type="search" id="searchInput" placeholder="Yemek ara… (ör. mercimek, simit)" autocomplete="off" enterkeyhint="search" />
+      </div>
+      <ul class="list" id="searchResults"></ul>
+
+      <h3 class="section-title" id="freqTitle">Sık eklediklerin</h3>
+      <ul class="list" id="freqList"></ul>
+
+      <h3 class="section-title">Elle gir</h3>
+      <form class="card form" id="manualForm" autocomplete="off">
+        <label>Yemek adı
+          <input name="name" required maxlength="80" placeholder="ör. Ev yapımı kek" />
+        </label>
+        <div class="row">
+          <label>Kalori (1 porsiyon)
+            <input name="kcal" type="number" inputmode="numeric" min="0" max="5000" required placeholder="kcal" />
+          </label>
+          <label>Porsiyon
+            <input name="qty" type="number" inputmode="decimal" min="0.25" max="20" step="0.25" value="1" required />
+          </label>
+        </div>
+        <button class="btn primary" type="submit">Ekle</button>
+      </form>
+    </section>
+
+    <!-- AYARLAR -->
+    <section class="view" id="view-settings" data-view="settings" hidden>
+      <div class="card install-hint" id="installHint" hidden>
+        <strong>📲 Ana ekrana ekle</strong>
+        <p>Safari'de alttaki <b>Paylaş</b> düğmesine dokun → <b>Ana Ekrana Ekle</b>. Böylece uygulama gibi açılır ve verilerin kalıcı olur.</p>
+      </div>
+
+      <form class="card form" id="goalForm">
+        <label>Günlük kalori hedefi
+          <input name="goal" type="number" inputmode="numeric" min="800" max="6000" step="50" required />
+        </label>
+        <button class="btn primary" type="submit">Kaydet</button>
+      </form>
+
+      <div class="card">
+        <h3 class="card-title">Menü verisi</h3>
+        <p class="small" id="dataStatus">—</p>
+        <button class="btn" id="refreshMenus">Şimdi yenile</button>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">Yedek</h3>
+        <p class="small muted">Kayıtların yalnızca bu telefonda duruyor. Ara sıra yedek al (Dosyalar'a veya iCloud'a kaydedebilirsin).</p>
+        <div class="row">
+          <button class="btn" id="exportBtn">Yedeği dışa aktar</button>
+          <label class="btn" for="importFile">İçe aktar</label>
+          <input type="file" id="importFile" accept="application/json,.json" hidden />
+        </div>
+      </div>
+
+      <div class="card danger-zone">
+        <button class="btn danger" id="wipeBtn">Tüm verileri sil</button>
+      </div>
+
+      <p class="muted small center">Kalori değerleri yaklaşık değerlerdir. ≈ işaretli olanlar tahmindir.<br />KYK menüsü kykyemek.com, üniversite menüsü SABİS'ten alınır.</p>
+    </section>
+  </main>
+
+  <nav class="tabbar" role="tablist">
+    <button class="tab active" data-tab="today" role="tab"><span class="tab-ico">◎</span>Bugün</button>
+    <button class="tab" data-tab="menus" role="tab"><span class="tab-ico">🍽</span>Menüler</button>
+    <button class="tab" data-tab="add" role="tab"><span class="tab-ico">＋</span>Ekle</button>
+    <button class="tab" data-tab="settings" role="tab"><span class="tab-ico">⚙︎</span>Ayarlar</button>
+  </nav>
+
+  <!-- Alt sayfa (düzenle / ekle) -->
+  <div class="sheet-backdrop" id="sheetBackdrop" hidden></div>
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" hidden>
+    <div class="sheet-grip"></div>
+    <h3 id="sheetTitle">Yemek</h3>
+    <form class="form" id="sheetForm" autocomplete="off">
+      <label>Yemek adı
+        <input name="name" required maxlength="80" />
+      </label>
+      <div class="row">
+        <label>Kalori (1 porsiyon)
+          <input name="kcalPer" type="number" inputmode="numeric" min="0" max="5000" required />
+        </label>
+        <label>Porsiyon
+          <div class="stepper">
+            <button type="button" data-step="-0.5" aria-label="Azalt">−</button>
+            <input name="qty" type="number" inputmode="decimal" min="0.25" max="20" step="0.25" required />
+            <button type="button" data-step="0.5" aria-label="Artır">+</button>
+          </div>
+        </label>
+      </div>
+      <div class="chips" id="sheetMeals" role="radiogroup" aria-label="Öğün"></div>
+      <p class="sheet-total" id="sheetTotal"></p>
+      <div class="row">
+        <button class="btn danger" type="button" id="sheetDelete">Sil</button>
+        <button class="btn primary" type="submit" id="sheetSubmit">Kaydet</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

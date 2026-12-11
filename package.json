@@ -1,0 +1,14 @@
+{
+  "name": "kalori-takibi",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Kişisel kalori takip PWA'sı + Sakarya Üni / KYK menü toplayıcı",
+  "scripts": {
+    "menus": "node scripts/fetch-menus.mjs",
+    "serve": "npx --yes serve -l 5173 ."
+  },
+  "dependencies": {
+    "cheerio": "^1.0.0"
+  }
+}

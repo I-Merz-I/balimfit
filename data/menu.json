@@ -1,0 +1,3090 @@
+{
+ "updated": "2026-12-11T16:45:53.510Z",
+ "sources": {
+  "uni": {
+   "ok": true,
+   "updated": "2026-12-11T16:45:53.510Z"
+  },
+  "kyk": {
+   "ok": true,
+   "updated": "2026-12-11T16:45:53.510Z"
+  }
+ },
+ "days": {
+  "2026-12-01": {
+   "kyk": {
+    "kahvalti": {
+     "items": [
+      {
+       "name": "Kaşarlı Omlet",
+       "kcal": 224
+      },
+      {
+       "name": "Sosis Kızartması",
+       "kcal": 280
+      },
+      {
+       "name": "Dere Otlu Poğaça",
+       "kcal": 292
+      },
+      {
+       "name": "Beyaz Peynir",
+       "kcal": 124
+      },
+      {
+       "name": "Siyah/Yeşil Zeytin",
+       "kcal": 40
+      },
+      {
+       "name": "500 ml Su",
+       "kcal": null,
+       "extra": true
+      },
+      {
+       "name": "Çeyrek Ekmek",
+       "kcal": null,
+       "extra": true
+      }
+     ],
+     "range": "960"
+    },
+    "aksam": {
+     "items": [
+      {
+       "name": "Ezogelin Çorba",
+       "kcal": 159,
+       "group": 1,
+       "est": true
+      },
+      {
+       "name": "Yoğurt Çorba",
+       "kcal": null,
+       "group": 1
+      },
+      {
+       "name": "Tavuk Pirzola",
+       "kcal": null,
+       "group": 2
+      },
+      {
+       "name": "Arnavut Ciğer",
+       "kcal": null,
+       "group": 2
+      },
+      {
+       "name": "Kuru Dolma",
+       "kcal": null,
+       "group": 2
+      },
+      {
+       "name": "Domates Soslu Spagetti",
+       "kcal": null
+      },
+      {
+       "name": "Çoban Salata",
+       "kcal": null
+      },
+      {
+       "name": "500 ml Su",
+       "kcal": null,
+       "extra": true
+      },
+      {
+       "name": "Çeyrek Ekmek",
+       "kcal": null,
+       "extra": true
+      }
+     ],
+     "range": "1100-1500"
+    }
+   }
+  },
+  "2026-12-02": {
+   "kyk": {
+    "kahvalti": {
+     "items": [
+      {
+       "name": "Haşlanmış Yumurta",
+       "kcal": 90,
+       "est": true
+      },
+      {
+       "name": "Patates Kavurması",
+       "kcal": null
+      },
+      {
+       "name": "Simit",
+       "kcal": null
+      },
+      {
+       "name": "Çeçil-Dil-Tel-Tulum Peynir",
+       "kcal": null
+      },
+      {
+       "name": "Siyah/Yeşil Zeytin",
+       "kcal": 40,
+       "est": true
+      },
+      {
+       "name": "500 ml Su",
+       "kcal": null,
+       "extra": true
+      },
+      {
+       "name": "Çeyrek Ekmek",
+       "kcal": null,
+       "extra": true
+      }
+     ],
+     "range": "650-850"
+    },
+    "aksam": {
+     "items": [
+      {
+       "name": "Kırmızı Mercimek Çorba",
+       "kcal": 180,
+       "group": 1,
+       "est": true
+      },
+      {
+       "name": "Sebze Çorbası",
+       "kcal": null,
+       "group": 1
+      },
+      {
+       "name": "Hünkar Beğendi",
+       "kcal": null,
+       "group": 2
+      },
+      {
+       "name": "Tavuklu Sultan Kebabı",
+       "kcal": null,
+       "group": 2
+      },
+      {
+       "name": "Nohut Yemeği",
+       "kcal": null,
+       "group": 2
+      },
+      {
+       "name": "Arpa Şehriyeli Pirinç Pilavı",
+       "kcal": null
+      },
+      {
+       "name": "Cevizli Baklava/Kadayıf",
+       "kcal": null
+      },
+      {
+       "name": "500 ml Su",
+       "kcal": null,
+       "extra": true
+      },
+      {
+       "name": "Çeyrek Ekmek",
+       "kcal": null,
+       "extra": true
+      }
+     ],
+     "range": "1100-1500"
+    }
+   }
+  },
+  "2026-12-03": {
+   "kyk": {
+    "kahvalti": {
+     "items": [
+      {
+       "name": "Sucuklu Omlet",
+       "kcal": 175,
+       "est": true
+      },
+      {
+       "name": "Mevsim Sebzeleri Söğüş",
+       "kcal": null
+      },
+      {
+       "name": "Çikolatalı/Peynirli/Patatesli Milföy Börek",
+       "kcal": null
+      },
+      {
+       "name": "Kaşar Peyniri",
+       "kcal": 120,
+       "est": true
+      },
+      {
+       "name": "Siyah/Yeşil Zeytin",
+       "kcal": 40,
+       "est": true
+      },
+      {
+       "name": "500 ml Su",
+       "kcal": null,
+       "extra": true
+      },
+      {
+       "name": "Çeyrek Ekmek",
+       "kcal": null,
+       "extra": true
+      }
+     ],
+     "range": "650-850"
+    },
+    "aksam": {
+     "items": [
+      {
+       "name": "Çeşmi Nigar Çorba",
+       "kcal": null,
+       "group": 1
+      },
+      {
+       "name": "Yayla Çorbası",
+       "kcal": null,
+       "group": 1
+      },
+      {
+       "name": "İzmir Köfte",
+       "kcal": null,
+       "group": 2
+      },
+      {
+       "name": "Tavuk Kavurma",
+       "kcal": null,
+       "group": 2
+      },
+      {
+       "name": "Bezelye Yemeği",
+       "kcal": null,
+       "group": 2
+      },
+      {
+       "name": "Salçalı Bulgur Pilavı",
+       "kcal": null
+      },
+      {
+       "name": "Karışık Salata",
+       "kcal": null
+      },
+      {
+       "name": "500 ml Su",
+       "kcal": null,
+       "extra": true
+      },
+      {
+       "name": "Çeyrek Ekmek",
+       "kcal": null,
+       "extra": true
+      }
+     ],
+     "range": "1100-1500"
+    }
+   }
+  },
+  "2026-12-04": {
+   "kyk": {
+    "kahvalti": {
+     "items": [
+      {
+       "name": "Haşlanmış Yumurta",
+       "kcal": 90
+      },
+      {
+       "name": "Patates Kızartması",
+       "kcal": 330
+      },
+      {
+       "name": "Karışık Pizza",
+       "kcal": 280
+      },
+      {
+       "name": "Beyaz Peynir",
+       "kcal": 124
+      },
+      {
+       "name": "Siyah/Yeşil Zeytin",
+       "kcal": 40
+      },
+      {
+       "name": "500 ml Su",
+       "kcal": null,
+       "extra": true
+      },
+      {
+       "name": "Çeyrek Ekmek",
+       "kcal": null,
+       "extra": true
+      }
+     ],
+     "range": "864"
+    },
+    "aksam": {
+     "items": [
+      {
+       "name": "Mahluta Çorba",
+       "kcal": null,
+       "group": 1
+      },
+      {
+       "name": "Tavuk Çorba",
+       "kcal": null,
+       "group": 1
+      },
+      {
+       "name": "Tavuk Şinitzel",
+       "kcal": null,
+       "group": 2
+      },
+      {
+       "name": "Çoban Kavurma",
+       "kcal": null,
+       "group": 2
+      },
+      {
+       "name": "İmam Bayıldı",
+       "kcal": null,
+       "group": 2
+      },
+      {
+       "name": "Tereyağlı Makarna",
+       "kcal": null
+      },
+      {
+       "name": "Pembe Sultan",
+       "kcal": null
+      },
+      {
+       "name": "500 ml Su",
+       "kcal": null,
+       "extra": true
+      },
+      {
+       "name": "Çeyrek Ekmek",
+       "kcal": null,
+       "extra": true
+      }
+     ],
+     "range": "1100-1500"
+    }
+   }
+  },
+  "2026-12-05": {
+   "kyk": {
+    "kahvalti": {
+     "items": [
+      {
+       "name": "Peynirli Omlet",
+       "kcal": 224,
+       "est": true
+      },
+      {
+       "name": "Karışık Kızartma",
+       "kcal": null
+      },
+      {
+       "name": "Pişi+Domates-Salatalık",
+       "kcal": null
+      },
+      {
+       "name": "Labne Peynir",
+       "kcal": 42,
+       "est": true
+      },
+      {
+       "name": "Siyah/Yeşil Zeytin",
+       "kcal": 40,
+       "est": true
+      },
+      {
+       "name": "500 ml Su",
+       "kcal": null,
+       "extra": true
+      },
+      {
+       "name": "Çeyrek Ekmek",
+       "kcal": null,
+       "extra": true
+      }
+     ],
+     "range": "650-850"
+    },
+    "aksam": {
+     "items": [
+      {
+       "name": "Kırmızı Mercimek Çorba",
+       "kcal": 180,
+       "group": 1,
+       "est": true
+      },
+      {
+       "name": "Düğün Çorba",
+       "kcal": null,
+       "group": 1
+      },
+      {
+       "name": "Kuru Fasulye",
+       "kcal": null,
+       "group": 2
+      },
+      {
+       "name": "Karnabahar Kızartması",
+       "kcal": null,
+       "group": 2
+      },
+      {
+       "name": "Tel Şehriyeli Pirinç Pilavı",
+       "kcal": null
+      },
+      {
+       "name": "Cacık",
+       "kcal": 110,
+       "est": true
+      },
+      {
+       "name": "Karışık Turşu",
+       "kcal": null
+      },
+      {
+       "name": "500 ml Su",
+       "kcal": null,
+       "extra": true
+      },
+      {
+       "name": "Çeyrek Ekmek",
+       "kcal": null,
+       "extra": true
+      }
+     ],
+     "range": "1100-1500"
+    }
+   }
+  },
+  "2026-12-06": {
+   "kyk": {
+    "kahvalti": {
+     "items": [
+      {
+       "name": "Haşlanmış Yumurta",
+       "kcal": 90,
+       "est": true
+      },
+      {
+       "name": "Patates Kroket+Soğan Halkası",
+       "kcal": null
+      },
+      {
+       "name": "Peynirli/Ispanaklı Börek",
+       "kcal": 350,
+       "est": true
+      },
+      {
+       "name": "Kaşar Peyniri",
+       "kcal": 120,
+       "est": true
+      },
+      {
+       "name": "Siyah/Yeşil Zeytin",
+       "kcal": 40,
+       "est": true
+      },
+      {
+       "name": "500 ml Su",
+       "kcal": null,
+       "extra": true
+      },
+      {
+       "name": "Çeyrek Ekmek",
+       "kcal": null,
+       "extra": true
+      }
+     ],
+     "range": "650-850"
+    },
+    "aksam": {
+     "items": [
+      {
+       "name": "Çeşmi Nigar Çorba",
+       "kcal": null,
+       "group": 1
+      },
+      {
+       "name": "Yüksük Çorbası",
+       "kcal": null,
+       "group": 1
+      },
+      {
+       "name": "Tavuk Külbastı",
+       "kcal": null,
+       "group": 2
+      },
+      {
+       "name": "Islama Köfte",
+       "kcal": null,
+       "group": 2
+      },
+      {
+       "name": "Taze Fasulye Yemeği",
+       "kcal": null,
+       "group": 2
+      },
+      {
+       "name": "Domatesli Bulgur Pilavı",
+       "kcal": null
+      },
+      {
+       "name": "Çikolatalı Muzlu Yaş Pasta",
+       "kcal": null
+      },
+      {
+       "name": "500 ml Su",
+       "kcal": null,
+       "extra": true
+      },
+      {
+       "name": "Çeyrek Ekmek",
+       "kcal": null,
+       "extra": true
+      }
+     ],
+     "range": "1100-1500"
+    }
+   }
+  },
+  "2026-12-07": {
+   "kyk": {
+    "kahvalti": {
+     "items": [
+      {
+       "name": "Sade Omlet",
+       "kcal": 115
+      },
+      {
+       "name": "Patates Salatası",
+       "kcal": 271
+      },
+      {
+       "name": "Zeytinli/Peynirli Açma",
+       "kcal": 381
+      },
+      {
+       "name": "Beyaz Peynir",
+       "kcal": 124
+      },
+      {
+       "name": "Siyah/Yeşil Zeytin",
+       "kcal": 40
+      },
+      {
+       "name": "500 ml Su",
+       "kcal": null,
+       "extra": true
+      },
+      {
+       "name": "Çeyrek Ekmek",
+       "kcal": null,
+       "extra": true
+      }
+     ],
+     "range": "931"
+    },
+    "aksam": {
+     "items": [
+      {
+       "name": "Mantar Çorba",
+       "kcal": null,
+       "group": 1
+      },
+      {
+       "name": "Domates Çorba",
+       "kcal": null,
+       "group": 1
+      },
+      {
+       "name": "Dana Hamburger",
+       "kcal": null,
+       "group": 2
+      },
+      {
+       "name": "Tavuk Hamburger",
+       "kcal": null,
+       "group": 2
+      },
+      {
+       "name": "Ispanak Graten",
+       "kcal": null,
+       "group": 2
+      },
+      {
+       "name": "Patates Kızartması",
+       "kcal": 330,
+       "est": true
+      },
+      {
+       "name": "Ayran/Meyve Suyu",
+       "kcal": null
+      },
+      {
+       "name": "500 ml Su",
+       "kcal": null,
+       "extra": true
+      },
+      {
+       "name": "Çeyrek Ekmek",
+       "kcal": null,
+       "extra": true
+      }
+     ],
+     "range": "1100-1500"
+    }
+   }
+  },
+  "2026-12-08": {
+   "kyk": {
+    "kahvalti": {
+     "items": [
+      {
+       "name": "Haşlanmış Yumurta",
+       "kcal": 90,
+       "est": true
+      },
+      {
+       "name": "Mevsim Sebzeleri Söğüş",
+       "kcal": null
+      },
+      {
+       "name": "Pankek+Bal+Tereyağ",
+       "kcal": null
+      },
+      {
+       "name": "Çeçil-Dil-Tel-Tulum Peynir",
+       "kcal": null
+      },
+      {
+       "name": "Siyah/Yeşil Zeytin",
+       "kcal": 40,
+       "est": true
+      },
+      {
+       "name": "500 ml Su",
+       "kcal": null,
+       "extra": true
+      },
+      {
+       "name": "Çeyrek Ekmek",
+       "kcal": null,
+       "extra": true
+      }
+     ],
+     "range": "650-850"
+    },
+    "aksam": {
+     "items": [
+      {
+       "name": "Ezogelin Çorba",
+       "kcal": 159,
+       "group": 1,
+       "est": true
+      },
+      {
+       "name": "Tutmaç Çorba",
+       "kcal": 185,
+       "group": 1,
+       "est": true
+      },
+      {
+       "name": "Lavaşta Tavuk Tantuni",
+       "kcal": null,
+       "group": 2
+      },
+      {
+       "name": "Kaşarlı Köfte",
+       "kcal": null,
+       "group": 2
+      },
+      {
+       "name": "Lahana Dolması",
+       "kcal": null,
+       "group": 2
+      },
+      {
+       "name": "Soslu Makarna",
+       "kcal": null
+      },
+      {
+       "name": "Havuç Tarator",
+       "kcal": null
+      },
+      {
+       "name": "500 ml Su",
+       "kcal": null,
+       "extra": true
+      },
+      {
+       "name": "Çeyrek Ekmek",
+       "kcal": null,
+       "extra": true
+      }
+     ],
+     "range": "1100-1500"
+    }
+   }
+  },
+  "2026-12-09": {
+   "kyk": {
+    "kahvalti": {
+     "items": [
+      {
+       "name": "Menemen",
+       "kcal": null
+      },
+      {
+       "name": "Patates Kızartması",
+       "kcal": 330,
+       "est": true
+      },
+      {
+       "name": "Çikolatalı/Peynirli/Patatesli Milföy Börek",
+       "kcal": null
+      },
+      {
+       "name": "Beyaz Peynir",
+       "kcal": 124,
+       "est": true
+      },
+      {
+       "name": "Siyah/Yeşil Zeytin",
+       "kcal": 40,
+       "est": true
+      },
+      {
+       "name": "500 ml Su",
+       "kcal": null,
+       "extra": true
+      },
+      {
+       "name": "Çeyrek Ekmek",
+       "kcal": null,
+       "extra": true
+      }
+     ],
+     "range": "650-850"
+    },
+    "aksam": {
+     "items": [
+      {
+       "name": "Kırmızı Mercimek Çorba",
+       "kcal": 180,
+       "group": 1,
+       "est": true
+      },
+      {
+       "name": "Domates Çorba",
+       "kcal": null,
+       "group": 1
+      },
+      {
+       "name": "Ekmek Arası Et Tantuni",
+       "kcal": null,
+       "group": 2
+      },
+      {
+       "name": "Tavuk Taco",
+       "kcal": null,
+       "group": 2
+      },
+      {
+       "name": "Kaşarlı Mantar",
+       "kcal": null,
+       "group": 2
+      },
+      {
+       "name": "Tel Şehriyeli Pirinç Pilavı",
+       "kcal": null
+      },
+      {
+       "name": "Muzlu Magnolya",
+       "kcal": null
+      },
+      {
+       "name": "500 ml Su",
+       "kcal": null,
+       "extra": true
+      },
+      {
+       "name": "Çeyrek Ekmek",
+       "kcal": null,
+       "extra": true
+      }
+     ],
+     "range": "1100-1500"
+    }
+   }
+  },
+  "2026-12-10": {
+   "kyk": {
+    "kahvalti": {
+     "items": [
+      {
+       "name": "Haşlanmış Yumurta",
+       "kcal": 90,
+       "est": true
+      },
+      {
+       "name": "Salçalı Sosis",
+       "kcal": 250,
+       "est": true
+      },
+      {
+       "name": "Sade Poğaça",
+       "kcal": null
+      },
+      {
+       "name": "Kaşar Peyniri",
+       "kcal": 120,
+       "est": true
+      },
+      {
+       "name": "Siyah/Yeşil Zeytin",
+       "kcal": 40,
+       "est": true
+      },
+      {
+       "name": "500 ml Su",
+       "kcal": null,
+       "extra": true
+      },
+      {
+       "name": "Çeyrek Ekmek",
+       "kcal": null,
+       "extra": true
+      }
+     ],
+     "range": "650-850"
+    },
+    "aksam": {
+     "items": [
+      {
+       "name": "Tel Şehriye Çorba",
+       "kcal": null,
+       "group": 1
+      },
+      {
+       "name": "Sarı Mercimek Çorba",
+       "kcal": null,
+       "group": 1
+      },
+      {
+       "name": "Çıtır Tavuk",
+       "kcal": null,
+       "group": 2
+      },
+      {
+       "name": "Ali Nazik Kebabı",
+       "kcal": null,
+       "group": 2
+      },
+      {
+       "name": "Tepsi Kumpir",
+       "kcal": null,
+       "group": 2
+      },
+      {
+       "name": "Tereyağlı Kelebek Makarna",
+       "kcal": null
+      },
+      {
+       "name": "Gavurdağı Salata",
+       "kcal": null
+      },
+      {
+       "name": "500 ml Su",
+       "kcal": null,
+       "extra": true
+      },
+      {
+       "name": "Çeyrek Ekmek",
+       "kcal": null,
+       "extra": true
+      }
+     ],
+     "range": "1100-1500"
+    }
+   }
+  },
+  "2026-12-11": {
+   "uni": {
+    "normal": [
+     {
+      "name": "Tutmaç Çorba",
+      "kcal": 185
+     },
+     {
+      "name": "Sebzeli Bahçıvan Kebap",
+      "kcal": null
+     },
+     {
+      "name": "ETSİZ BAMYA YEMEĞİ (MERKEZ YEMEKHANE)",
+      "kcal": 200
+     },
+     {
+      "name": "tavuk külbastı",
+      "kcal": null
+     },
+     {
+      "name": "Sade Pirinç Pilavı",
+      "kcal": 320
+     },
+     {
+      "name": "Yoğurt",
+      "kcal": 164
+     }
+    ],
+    "diyet": [
+     {
+      "name": "Yeşil Mercimek Çorba",
+      "kcal": 202
+     },
+     {
+      "name": "Et Sote",
+      "kcal": 360
+     },
+     {
+      "name": "Zyt. Mantar",
+      "kcal": null
+     },
+     {
+      "name": "Salata- Yoğurt",
+      "kcal": null
+     }
+    ]
+   },
+   "kyk": {
+    "kahvalti": {
+     "items": [
+      {
+       "name": "Kaşarlı Omlet",
+       "kcal": 224,
+       "est": true
+      },
+      {
+       "name": "Haşlanmış Patates+Domates-Salatalık",
+       "kcal": null
+      },
+      {
+       "name": "Simit",
+       "kcal": null
+      },
+      {
+       "name": "Beyaz Peynir",
+       "kcal": 124,
+       "est": true
+      },
+      {
+       "name": "Siyah/Yeşil Zeytin",
+       "kcal": 40,
+       "est": true
+      },
+      {
+       "name": "500 ml Su",
+       "kcal": null,
+       "extra": true
+      },
+      {
+       "name": "Çeyrek Ekmek",
+       "kcal": null,
+       "extra": true
+      }
+     ],
+     "range": "650-850"
+    },
+    "aksam": {
+     "items": [
+      {
+       "name": "Kırmızı Mercimek Çorba",
+       "kcal": 180,
+       "group": 1,
+       "est": true
+      },
+      {
+       "name": "Tavuk Çorba",
+       "kcal": null,
+       "group": 1
+      },
+      {
+       "name": "Nohut Yemeği",
+       "kcal": null,
+       "group": 2
+      },
+      {
+       "name": "Patates Yemeği",
+       "kcal": null,
+       "group": 2
+      },
+      {
+       "name": "Pirinç Pilavı",
+       "kcal": null
+      },
+      {
+       "name": "Yoğurt",
+       "kcal": 164,
+       "est": true
+      },
+      {
+       "name": "Revani",
+       "kcal": null
+      },
+      {
+       "name": "500 ml Su",
+       "kcal": null,
+       "extra": true
+      },
+      {
+       "name": "Çeyrek Ekmek",
+       "kcal": null,
+       "extra": true
+      }
+     ],
+     "range": "1100-1500"
+    }
+   }
+  },
+  "2026-12-12": {
+   "kyk": {
+    "kahvalti": {
+     "items": [
+      {
+       "name": "Haşlanmış Yumurta",
+       "kcal": 90,
+       "est": true
+      },
+      {
+       "name": "Hatay Usulü Biberli Ekmek",
+       "kcal": null
+      },
+      {
+       "name": "Peynirli/Ispanaklı Börek",
+       "kcal": 350,
+       "est": true
+      },
+      {
+       "name": "Krem Peynir",
+       "kcal": null
+      },
+      {
+       "name": "Siyah/Yeşil Zeytin",
+       "kcal": 40,
+       "est": true
+      },
+      {
+       "name": "500 ml Su",
+       "kcal": null,
+       "extra": true
+      },
+      {
+       "name": "Çeyrek Ekmek",
+       "kcal": null,
+       "extra": true
+      }
+     ],
+     "range": "650-850"
+    },
+    "aksam": {
+     "items": [
+      {
+       "name": "Ezogelin Çorba",
+       "kcal": 159,
+       "group": 1,
+       "est": true
+      },
+      {
+       "name": "Düğün Çorba",
+       "kcal": null,
+       "group": 1
+      },
+      {
+       "name": "Tavuk Fajita",
+       "kcal": null,
+       "group": 2
+      },
+      {
+       "name": "Etli Sultan Kebabı",
+       "kcal": null,
+       "group": 2
+      },
+      {
+       "name": "Pırasalı Kiş",
+       "kcal": null,
+       "group": 2
+      },
+      {
+       "name": "Soslu Mantı",
+       "kcal": null
+      },
+      {
+       "name": "Havuç Aysberg Salata",
+       "kcal": null
+      },
+      {
+       "name": "500 ml Su",
+       "kcal": null,
+       "extra": true
+      },
+      {
+       "name": "Çeyrek Ekmek",
+       "kcal": null,
+       "extra": true
+      }
+     ],
+     "range": "1100-1500"
+    }
+   }
+  },
+  "2026-12-13": {
+   "kyk": {
+    "kahvalti": {
+     "items": [
+      {
+       "name": "Sucuklu Omlet",
+       "kcal": 175
+      },
+      {
+       "name": "Patates Kroket",
+       "kcal": 120
+      },
+      {
+       "name": "Mozaik Kek",
+       "kcal": 170
+      },
+      {
+       "name": "Beyaz Peynir",
+       "kcal": 124
+      },
+      {
+       "name": "Siyah/Yeşil Zeytin",
+       "kcal": 40
+      },
+      {
+       "name": "500 ml Su",
+       "kcal": null,
+       "extra": true
+      },
+      {
+       "name": "Çeyrek Ekmek",
+       "kcal": null,
+       "extra": true
+      }
+     ],
+     "range": "629"
+    },
+    "aksam": {
+     "items": [
+      {
+       "name": "Kırmızı Mercimek Çorba",
+       "kcal": 180,
+       "group": 1,
+       "est": true
+      },
+      {
+       "name": "Toyga Çorba",
+       "kcal": null,
+       "group": 1
+      },
+      {
+       "name": "Arnavut Ciğer",
+       "kcal": null,
+       "group": 2
+      },
+      {
+       "name": "Tavuk Köfte",
+       "kcal": null,
+       "group": 2
+      },
+      {
+       "name": "Lavaşta Harran Kubbe",
+       "kcal": null,
+       "group": 2
+      },
+      {
+       "name": "Arpa Şehriyeli Pirinç Pilavı",
+       "kcal": null
+      },
+      {
+       "name": "Haydari",
+       "kcal": null
+      },
+      {
+       "name": "500 ml Su",
+       "kcal": null,
+       "extra": true
+      },
+      {
+       "name": "Çeyrek Ekmek",
+       "kcal": null,
+       "extra": true
+      }
+     ],
+     "range": "1100-1500"
+    }
+   }
+  },
+  "2026-12-14": {
+   "uni": {
+    "normal": [
+     {
+      "name": "Kırmızı Mercimek Çorba",
+      "kcal": 180
+     },
+     {
+      "name": "Etli Nohut",
+      "kcal": 253
+     },
+     {
+      "name": "Kıymalı Ispanak Graten",
+      "kcal": 285
+     },
+     {
+      "name": "ETSİZ NOHUT (MERKEZ YEMEKHANEDE)",
+      "kcal": null
+     },
+     {
+      "name": "Sade Pirinç Pilavı",
+      "kcal": 320
+     },
+     {
+      "name": "Ayran",
+      "kcal": 84
+     }
+    ],
+    "diyet": [
+     {
+      "name": "Kırmızı Mercimek Çorba",
+      "kcal": 180
+     },
+     {
+      "name": "Etli Nohut",
+      "kcal": 298
+     },
+     {
+      "name": "Bulgur Pilavı",
+      "kcal": 281
+     },
+     {
+      "name": "Cacık",
+      "kcal": 110
+     }
+    ]
+   },
+   "kyk": {
+    "kahvalti": {
+     "items": [
+      {
+       "name": "Haşlanmış Yumurta",
+       "kcal": 90,
+       "est": true
+      },
+      {
+       "name": "Mevsim Sebzeleri Söğüş",
+       "kcal": null
+      },
+      {
+       "name": "Sade Poğaça+Reçel",
+       "kcal": null
+      },
+      {
+       "name": "Kaşar Peyniri",
+       "kcal": 120,
+       "est": true
+      },
+      {
+       "name": "Siyah/Yeşil Zeytin",
+       "kcal": 40,
+       "est": true
+      },
+      {
+       "name": "500 ml Su",
+       "kcal": null,
+       "extra": true
+      },
+      {
+       "name": "Çeyrek Ekmek",
+       "kcal": null,
+       "extra": true
+      }
+     ],
+     "range": "650-850"
+    },
+    "aksam": {
+     "items": [
+      {
+       "name": "Ezogelin Çorba",
+       "kcal": 159,
+       "group": 1,
+       "est": true
+      },
+      {
+       "name": "Mısır Çorba",
+       "kcal": null,
+       "group": 1
+      },
+      {
+       "name": "Sebzeli Tavuk Şiş",
+       "kcal": null,
+       "group": 2
+      },
+      {
+       "name": "Ekmek Arası Izgara Köfte",
+       "kcal": null,
+       "group": 2
+      },
+      {
+       "name": "Kereviz Yemeği",
+       "kcal": null,
+       "group": 2
+      },
+      {
+       "name": "Tereyağlı Beyaz Peynirli Erişte",
+       "kcal": null
+      },
+      {
+       "name": "Akdeniz Salata",
+       "kcal": null
+      },
+      {
+       "name": "500 ml Su",
+       "kcal": null,
+       "extra": true
+      },
+      {
+       "name": "Çeyrek Ekmek",
+       "kcal": null,
+       "extra": true
+      }
+     ],
+     "range": "1100-1500"
+    }
+   }
+  },
+  "2026-12-15": {
+   "uni": {
+    "normal": [
+     {
+      "name": "Brokoli Çorba",
+      "kcal": 122
+     },
+     {
+      "name": "Gar.Et Döner",
+      "kcal": 548
+     },
+     {
+      "name": "Kadınbudu Köfte (Ezmeli)",
+      "kcal": 350
+     },
+     {
+      "name": "ETSİZ TAZE FASULYE (MERKEZ YEMEKHANEDE)",
+      "kcal": null
+     },
+     {
+      "name": "Bulgur Pilavı",
+      "kcal": 281
+     },
+     {
+      "name": "Komposto",
+      "kcal": 177
+     }
+    ],
+    "diyet": [
+     {
+      "name": "Sebze Çorba",
+      "kcal": 140
+     },
+     {
+      "name": "Dana Haşlama",
+      "kcal": 307
+     },
+     {
+      "name": "Zyt. Kırmızı Biber Dolma",
+      "kcal": null
+     },
+     {
+      "name": "Salata- Yoğurt",
+      "kcal": null
+     }
+    ]
+   },
+   "kyk": {
+    "kahvalti": {
+     "items": [
+      {
+       "name": "Sade Omlet",
+       "kcal": 115,
+       "est": true
+      },
+      {
+       "name": "Patates Kızartması",
+       "kcal": 330,
+       "est": true
+      },
+      {
+       "name": "Çikolatalı/Peynirli/Patatesli Milföy Börek",
+       "kcal": null
+      },
+      {
+       "name": "Beyaz Peynir",
+       "kcal": 124,
+       "est": true
+      },
+      {
+       "name": "Siyah/Yeşil Zeytin",
+       "kcal": 40,
+       "est": true
+      },
+      {
+       "name": "500 ml Su",
+       "kcal": null,
+       "extra": true
+      },
+      {
+       "name": "Çeyrek Ekmek",
+       "kcal": null,
+       "extra": true
+      }
+     ],
+     "range": "650-850"
+    },
+    "aksam": {
+     "items": [
+      {
+       "name": "Çeşmi Nigar Çorba",
+       "kcal": null,
+       "group": 1
+      },
+      {
+       "name": "Mantar Çorba",
+       "kcal": null,
+       "group": 1
+      },
+      {
+       "name": "Dana Hamburger",
+       "kcal": null,
+       "group": 2
+      },
+      {
+       "name": "Tavuk Hamburger",
+       "kcal": null,
+       "group": 2
+      },
+      {
+       "name": "Kaşarlı Mantar",
+       "kcal": null,
+       "group": 2
+      },
+      {
+       "name": "Patates Kızartması",
+       "kcal": 330,
+       "est": true
+      },
+      {
+       "name": "Ayran",
+       "kcal": 84,
+       "est": true
+      },
+      {
+       "name": "500 ml Su",
+       "kcal": null,
+       "extra": true
+      },
+      {
+       "name": "Çeyrek Ekmek",
+       "kcal": null,
+       "extra": true
+      }
+     ],
+     "range": "1100-1500"
+    }
+   }
+  },
+  "2026-12-16": {
+   "uni": {
+    "normal": [
+     {
+      "name": "Adana Çorba",
+      "kcal": 165
+     },
+     {
+      "name": "Mengen Musakka",
+      "kcal": 310
+     },
+     {
+      "name": "Fırında tavuk Baget (garnitür)",
+      "kcal": 335
+     },
+     {
+      "name": "Kuskus Salata",
+      "kcal": null
+     },
+     {
+      "name": "Yoğurtlu Karnabahar Kızartma (MERKEZ YEMEKHANEDE)",
+      "kcal": null
+     },
+     {
+      "name": "Cacık",
+      "kcal": 110
+     }
+    ],
+    "diyet": [
+     {
+      "name": "Yayla Çorba",
+      "kcal": 114
+     },
+     {
+      "name": "Etli Türlü",
+      "kcal": 349
+     },
+     {
+      "name": "Sebzeli Kuskus",
+      "kcal": null
+     },
+     {
+      "name": "Meyve- Yoğurt",
+      "kcal": null
+     }
+    ]
+   },
+   "kyk": {
+    "kahvalti": {
+     "items": [
+      {
+       "name": "Haşlanmış Yumurta",
+       "kcal": 90,
+       "est": true
+      },
+      {
+       "name": "Sosis Kızartması",
+       "kcal": 280,
+       "est": true
+      },
+      {
+       "name": "Simit",
+       "kcal": null
+      },
+      {
+       "name": "Çeçil-Dil-Tel-Tulum Peynir",
+       "kcal": null
+      },
+      {
+       "name": "Siyah/Yeşil Zeytin",
+       "kcal": 40,
+       "est": true
+      },
+      {
+       "name": "500 ml Su",
+       "kcal": null,
+       "extra": true
+      },
+      {
+       "name": "Çeyrek Ekmek",
+       "kcal": null,
+       "extra": true
+      }
+     ],
+     "range": "650-850"
+    },
+    "aksam": {
+     "items": [
+      {
+       "name": "Sarı Mercimek Çorba",
+       "kcal": null,
+       "group": 1
+      },
+      {
+       "name": "Yoğurt Çorba",
+       "kcal": null,
+       "group": 1
+      },
+      {
+       "name": "Tavuk Çökertme",
+       "kcal": null,
+       "group": 2
+      },
+      {
+       "name": "Et Çökertme",
+       "kcal": null,
+       "group": 2
+      },
+      {
+       "name": "Sebze Köftesi",
+       "kcal": null,
+       "group": 2
+      },
+      {
+       "name": "Salçalı Burgu Makarna",
+       "kcal": null
+      },
+      {
+       "name": "Kabak Tatlısı",
+       "kcal": null
+      },
+      {
+       "name": "500 ml Su",
+       "kcal": null,
+       "extra": true
+      },
+      {
+       "name": "Çeyrek Ekmek",
+       "kcal": null,
+       "extra": true
+      }
+     ],
+     "range": "1100-1500"
+    }
+   }
+  },
+  "2026-12-17": {
+   "uni": {
+    "normal": [
+     {
+      "name": "Ezogelin Ç.",
+      "kcal": 159
+     },
+     {
+      "name": "Mevsim Balık ( Roka-soğan gar.)",
+      "kcal": null
+     },
+     {
+      "name": "ETSİZ KAĞIT KEBABI (MERKEZ YEMEKHANEDE)",
+      "kcal": null
+     },
+     {
+      "name": "Susamlı Tavuk Kızartma",
+      "kcal": null
+     },
+     {
+      "name": "Fasülye Piyazı",
+      "kcal": null
+     },
+     {
+      "name": "Tahin Helva",
+      "kcal": 361
+     }
+    ],
+    "diyet": [
+     {
+      "name": "Ezogelin Çorba",
+      "kcal": 159
+     },
+     {
+      "name": "Mevsim Balık",
+      "kcal": 545
+     },
+     {
+      "name": "Fasülye Piyazı",
+      "kcal": null
+     },
+     {
+      "name": "Meyve",
+      "kcal": 56
+     }
+    ]
+   },
+   "kyk": {
+    "kahvalti": {
+     "items": [
+      {
+       "name": "Peynirli Omlet",
+       "kcal": 224
+      },
+      {
+       "name": "Patates Salatası",
+       "kcal": 271
+      },
+      {
+       "name": "Karışık Pizza",
+       "kcal": 280
+      },
+      {
+       "name": "Labne Peynir",
+       "kcal": 42
+      },
+      {
+       "name": "Siyah/Yeşil Zeytin",
+       "kcal": 40
+      },
+      {
+       "name": "500 ml Su",
+       "kcal": null,
+       "extra": true
+      },
+      {
+       "name": "Çeyrek Ekmek",
+       "kcal": null,
+       "extra": true
+      }
+     ],
+     "range": "857"
+    },
+    "aksam": {
+     "items": [
+      {
+       "name": "Ezogelin Çorba",
+       "kcal": 159,
+       "group": 1,
+       "est": true
+      },
+      {
+       "name": "Tel Şehriye Çorba",
+       "kcal": null,
+       "group": 1
+      },
+      {
+       "name": "Hasanpaşa Köfte",
+       "kcal": null,
+       "group": 2
+      },
+      {
+       "name": "Tavuk Şinitzel",
+       "kcal": null,
+       "group": 2
+      },
+      {
+       "name": "Ispanaklı Kiş",
+       "kcal": null,
+       "group": 2
+      },
+      {
+       "name": "Sebzeli Bulgur Pilavı",
+       "kcal": null
+      },
+      {
+       "name": "Babagannuş",
+       "kcal": null
+      },
+      {
+       "name": "500 ml Su",
+       "kcal": null,
+       "extra": true
+      },
+      {
+       "name": "Çeyrek Ekmek",
+       "kcal": null,
+       "extra": true
+      }
+     ],
+     "range": "1100-1500"
+    }
+   }
+  },
+  "2026-12-18": {
+   "kyk": {
+    "kahvalti": {
+     "items": [
+      {
+       "name": "Haşlanmış Yumurta",
+       "kcal": 90,
+       "est": true
+      },
+      {
+       "name": "Karışık Kızartma",
+       "kcal": null
+      },
+      {
+       "name": "Dere Otlu Poğaça",
+       "kcal": 292,
+       "est": true
+      },
+      {
+       "name": "Beyaz Peynir",
+       "kcal": 124,
+       "est": true
+      },
+      {
+       "name": "Siyah/Yeşil Zeytin",
+       "kcal": 40,
+       "est": true
+      },
+      {
+       "name": "500 ml Su",
+       "kcal": null,
+       "extra": true
+      },
+      {
+       "name": "Çeyrek Ekmek",
+       "kcal": null,
+       "extra": true
+      }
+     ],
+     "range": "650-850"
+    },
+    "aksam": {
+     "items": [
+      {
+       "name": "Tarhana Çorba",
+       "kcal": null,
+       "group": 1
+      },
+      {
+       "name": "Tavuk Çorba",
+       "kcal": null,
+       "group": 1
+      },
+      {
+       "name": "Nohut Yemeği",
+       "kcal": null,
+       "group": 2
+      },
+      {
+       "name": "Taze Fasulye Yemeği",
+       "kcal": null,
+       "group": 2
+      },
+      {
+       "name": "Arpa Şehriyeli Pirinç Pilavı",
+       "kcal": null
+      },
+      {
+       "name": "Cevizli Baklava/Kadayıf",
+       "kcal": null
+      },
+      {
+       "name": "Karışık Turşu",
+       "kcal": null
+      },
+      {
+       "name": "500 ml Su",
+       "kcal": null,
+       "extra": true
+      },
+      {
+       "name": "Çeyrek Ekmek",
+       "kcal": null,
+       "extra": true
+      }
+     ],
+     "range": "1100-1500"
+    }
+   }
+  },
+  "2026-12-19": {
+   "kyk": {
+    "kahvalti": {
+     "items": [
+      {
+       "name": "Sucuklu Omlet",
+       "kcal": 175,
+       "est": true
+      },
+      {
+       "name": "Cevizli Zeytinli Kuru Domates Salatası",
+       "kcal": null
+      },
+      {
+       "name": "Peynirli/Ispanaklı Börek",
+       "kcal": 350,
+       "est": true
+      },
+      {
+       "name": "Kaşar Peyniri",
+       "kcal": 120,
+       "est": true
+      },
+      {
+       "name": "Siyah/Yeşil Zeytin",
+       "kcal": 40,
+       "est": true
+      },
+      {
+       "name": "500 ml Su",
+       "kcal": null,
+       "extra": true
+      },
+      {
+       "name": "Çeyrek Ekmek",
+       "kcal": null,
+       "extra": true
+      }
+     ],
+     "range": "650-850"
+    },
+    "aksam": {
+     "items": [
+      {
+       "name": "Ezogelin Çorba",
+       "kcal": 159,
+       "group": 1,
+       "est": true
+      },
+      {
+       "name": "Toyga Çorba",
+       "kcal": null,
+       "group": 1
+      },
+      {
+       "name": "Tavuk Külbastı",
+       "kcal": null,
+       "group": 2
+      },
+      {
+       "name": "Beyti Kebap",
+       "kcal": null,
+       "group": 2
+      },
+      {
+       "name": "Karnabahar Kızartma",
+       "kcal": null,
+       "group": 2
+      },
+      {
+       "name": "Kremalı Kelebek Makarna",
+       "kcal": null
+      },
+      {
+       "name": "Çiğ Köfte",
+       "kcal": null
+      },
+      {
+       "name": "500 ml Su",
+       "kcal": null,
+       "extra": true
+      },
+      {
+       "name": "Çeyrek Ekmek",
+       "kcal": null,
+       "extra": true
+      }
+     ],
+     "range": "1100-1500"
+    }
+   }
+  },
+  "2026-12-20": {
+   "kyk": {
+    "kahvalti": {
+     "items": [
+      {
+       "name": "Haşlanmış Yumurta",
+       "kcal": 90,
+       "est": true
+      },
+      {
+       "name": "Patates Kavurması",
+       "kcal": null
+      },
+      {
+       "name": "Pişi+Domates-Salatalık",
+       "kcal": null
+      },
+      {
+       "name": "Beyaz Peynir",
+       "kcal": 124,
+       "est": true
+      },
+      {
+       "name": "Siyah/Yeşil Zeytin",
+       "kcal": 40,
+       "est": true
+      },
+      {
+       "name": "500 ml Su",
+       "kcal": null,
+       "extra": true
+      },
+      {
+       "name": "Çeyrek Ekmek",
+       "kcal": null,
+       "extra": true
+      }
+     ],
+     "range": "650-850"
+    },
+    "aksam": {
+     "items": [
+      {
+       "name": "Kırmızı Mercimek Çorba",
+       "kcal": 180,
+       "group": 1,
+       "est": true
+      },
+      {
+       "name": "Sebze Çorbası",
+       "kcal": null,
+       "group": 1
+      },
+      {
+       "name": "Antep Tava",
+       "kcal": null,
+       "group": 2
+      },
+      {
+       "name": "Tavuk Köfte",
+       "kcal": null,
+       "group": 2
+      },
+      {
+       "name": "Bezelye Yemeği",
+       "kcal": null,
+       "group": 2
+      },
+      {
+       "name": "Tel Şehriyeli Pirinç Pilavı",
+       "kcal": null
+      },
+      {
+       "name": "Ayran",
+       "kcal": 84,
+       "est": true
+      },
+      {
+       "name": "500 ml Su",
+       "kcal": null,
+       "extra": true
+      },
+      {
+       "name": "Çeyrek Ekmek",
+       "kcal": null,
+       "extra": true
+      }
+     ],
+     "range": "1100-1500"
+    }
+   }
+  },
+  "2026-12-21": {
+   "kyk": {
+    "kahvalti": {
+     "items": [
+      {
+       "name": "Kaşarlı Omlet",
+       "kcal": 224
+      },
+      {
+       "name": "Salçalı Sosis",
+       "kcal": 250
+      },
+      {
+       "name": "Zeytinli/Peynirli Açma",
+       "kcal": 381
+      },
+      {
+       "name": "Kaşar Peyniri",
+       "kcal": 120
+      },
+      {
+       "name": "Siyah/Yeşil Zeytin",
+       "kcal": 40
+      },
+      {
+       "name": "500 ml Su",
+       "kcal": null,
+       "extra": true
+      },
+      {
+       "name": "Çeyrek Ekmek",
+       "kcal": null,
+       "extra": true
+      }
+     ],
+     "range": "1015"
+    },
+    "aksam": {
+     "items": [
+      {
+       "name": "Domates Çorba",
+       "kcal": null,
+       "group": 1
+      },
+      {
+       "name": "Mantar Çorba",
+       "kcal": null,
+       "group": 1
+      },
+      {
+       "name": "Tavuk Pirzola",
+       "kcal": null,
+       "group": 2
+      },
+      {
+       "name": "Sebzeli Şiş Köfte",
+       "kcal": null,
+       "group": 2
+      },
+      {
+       "name": "Pırasa Yemeği",
+       "kcal": null,
+       "group": 2
+      },
+      {
+       "name": "Fırın Makarna",
+       "kcal": null
+      },
+      {
+       "name": "Gelin Pastası",
+       "kcal": null
+      },
+      {
+       "name": "500 ml Su",
+       "kcal": null,
+       "extra": true
+      },
+      {
+       "name": "Çeyrek Ekmek",
+       "kcal": null,
+       "extra": true
+      }
+     ],
+     "range": "1100-1500"
+    }
+   }
+  },
+  "2026-12-22": {
+   "kyk": {
+    "kahvalti": {
+     "items": [
+      {
+       "name": "Haşlanmış Yumurta",
+       "kcal": 90,
+       "est": true
+      },
+      {
+       "name": "Patates Kızartması",
+       "kcal": 330,
+       "est": true
+      },
+      {
+       "name": "Sade Kek",
+       "kcal": null
+      },
+      {
+       "name": "Beyaz Peynir",
+       "kcal": 124,
+       "est": true
+      },
+      {
+       "name": "Siyah/Yeşil Zeytin",
+       "kcal": 40,
+       "est": true
+      },
+      {
+       "name": "500 ml Su",
+       "kcal": null,
+       "extra": true
+      },
+      {
+       "name": "Çeyrek Ekmek",
+       "kcal": null,
+       "extra": true
+      }
+     ],
+     "range": "650-850"
+    },
+    "aksam": {
+     "items": [
+      {
+       "name": "Sarı Mercimek Çorba",
+       "kcal": null,
+       "group": 1
+      },
+      {
+       "name": "Yüksük Çorbası",
+       "kcal": null,
+       "group": 1
+      },
+      {
+       "name": "Lavaşta Et Tantuni",
+       "kcal": null,
+       "group": 2
+      },
+      {
+       "name": "Tavuk Tantuni",
+       "kcal": null,
+       "group": 2
+      },
+      {
+       "name": "Ispanak Graten",
+       "kcal": null,
+       "group": 2
+      },
+      {
+       "name": "Pirinç Pilavı",
+       "kcal": null
+      },
+      {
+       "name": "Çiğ Köfte",
+       "kcal": null
+      },
+      {
+       "name": "500 ml Su",
+       "kcal": null,
+       "extra": true
+      },
+      {
+       "name": "Çeyrek Ekmek",
+       "kcal": null,
+       "extra": true
+      }
+     ],
+     "range": "1100-1500"
+    }
+   }
+  },
+  "2026-12-23": {
+   "kyk": {
+    "kahvalti": {
+     "items": [
+      {
+       "name": "Menemen",
+       "kcal": null
+      },
+      {
+       "name": "Yumurtalı Ekmek",
+       "kcal": null
+      },
+      {
+       "name": "Simit",
+       "kcal": null
+      },
+      {
+       "name": "Krem Peynir",
+       "kcal": null
+      },
+      {
+       "name": "Siyah/Yeşil Zeytin",
+       "kcal": 40,
+       "est": true
+      },
+      {
+       "name": "500 ml Su",
+       "kcal": null,
+       "extra": true
+      },
+      {
+       "name": "Çeyrek Ekmek",
+       "kcal": null,
+       "extra": true
+      }
+     ],
+     "range": "650-850"
+    },
+    "aksam": {
+     "items": [
+      {
+       "name": "Erişteli Yeşil Mercimek Çorbası",
+       "kcal": null,
+       "group": 1
+      },
+      {
+       "name": "Tavuk Çorba",
+       "kcal": null,
+       "group": 1
+      },
+      {
+       "name": "Fırında Palamut",
+       "kcal": null,
+       "group": 2
+      },
+      {
+       "name": "İzmir Köfte",
+       "kcal": null,
+       "group": 2
+      },
+      {
+       "name": "Lahana Dolması",
+       "kcal": null,
+       "group": 2
+      },
+      {
+       "name": "İrmik Helvası",
+       "kcal": null
+      },
+      {
+       "name": "Bahçe Salata",
+       "kcal": null
+      },
+      {
+       "name": "500 ml Su",
+       "kcal": null,
+       "extra": true
+      },
+      {
+       "name": "Çeyrek Ekmek",
+       "kcal": null,
+       "extra": true
+      }
+     ],
+     "range": "1100-1500"
+    }
+   }
+  },
+  "2026-12-24": {
+   "kyk": {
+    "kahvalti": {
+     "items": [
+      {
+       "name": "Haşlanmış Yumurta+Domates-Salatalık",
+       "kcal": null
+      },
+      {
+       "name": "Patates Kroket",
+       "kcal": 120,
+       "est": true
+      },
+      {
+       "name": "Peynirli/Ispanaklı Börek",
+       "kcal": 350,
+       "est": true
+      },
+      {
+       "name": "Kaşar Peyniri",
+       "kcal": 120,
+       "est": true
+      },
+      {
+       "name": "Siyah/Yeşil Zeytin",
+       "kcal": 40,
+       "est": true
+      },
+      {
+       "name": "500 ml Su",
+       "kcal": null,
+       "extra": true
+      },
+      {
+       "name": "Çeyrek Ekmek",
+       "kcal": null,
+       "extra": true
+      }
+     ],
+     "range": "650-850"
+    },
+    "aksam": {
+     "items": [
+      {
+       "name": "Domates Çorba",
+       "kcal": null,
+       "group": 1
+      },
+      {
+       "name": "Kırmızı Mercimek Çorba",
+       "kcal": 180,
+       "group": 1,
+       "est": true
+      },
+      {
+       "name": "Dana Hamburger",
+       "kcal": null,
+       "group": 2
+      },
+      {
+       "name": "Tavuk Hamburger",
+       "kcal": null,
+       "group": 2
+      },
+      {
+       "name": "Kaşarlı Mantar",
+       "kcal": null,
+       "group": 2
+      },
+      {
+       "name": "Patates Kızartması",
+       "kcal": 330,
+       "est": true
+      },
+      {
+       "name": "Acılı Ezme",
+       "kcal": null
+      },
+      {
+       "name": "500 ml Su",
+       "kcal": null,
+       "extra": true
+      },
+      {
+       "name": "Çeyrek Ekmek",
+       "kcal": null,
+       "extra": true
+      }
+     ],
+     "range": "1100-1500"
+    }
+   }
+  },
+  "2026-12-25": {
+   "kyk": {
+    "kahvalti": {
+     "items": [
+      {
+       "name": "Sade Omlet",
+       "kcal": 115,
+       "est": true
+      },
+      {
+       "name": "Tepsi Kumpir",
+       "kcal": null
+      },
+      {
+       "name": "Pankek+Sürülebilir Çikolata",
+       "kcal": null
+      },
+      {
+       "name": "Çeçil-Dil-Tel-Tulum Peynir",
+       "kcal": null
+      },
+      {
+       "name": "Siyah/Yeşil Zeytin",
+       "kcal": 40,
+       "est": true
+      },
+      {
+       "name": "500 ml Su",
+       "kcal": null,
+       "extra": true
+      },
+      {
+       "name": "Çeyrek Ekmek",
+       "kcal": null,
+       "extra": true
+      }
+     ],
+     "range": "650-850"
+    },
+    "aksam": {
+     "items": [
+      {
+       "name": "Tarhana Çorba",
+       "kcal": null,
+       "group": 1
+      },
+      {
+       "name": "Tavuk Çorba",
+       "kcal": null,
+       "group": 1
+      },
+      {
+       "name": "Kuru Fasulye",
+       "kcal": null,
+       "group": 2
+      },
+      {
+       "name": "Tepsi Kumpir",
+       "kcal": null,
+       "group": 2
+      },
+      {
+       "name": "Arpa Şehriyeli Pirinç Pilavı",
+       "kcal": null
+      },
+      {
+       "name": "Yoğurt",
+       "kcal": 164,
+       "est": true
+      },
+      {
+       "name": "Kıbrıs Tatlısı",
+       "kcal": null
+      },
+      {
+       "name": "500 ml Su",
+       "kcal": null,
+       "extra": true
+      },
+      {
+       "name": "Çeyrek Ekmek",
+       "kcal": null,
+       "extra": true
+      }
+     ],
+     "range": "1100-1500"
+    }
+   }
+  },
+  "2026-12-26": {
+   "kyk": {
+    "kahvalti": {
+     "items": [
+      {
+       "name": "Haşlanmış Yumurta",
+       "kcal": 90,
+       "est": true
+      },
+      {
+       "name": "Mevsim Sebzeleri Söğüş",
+       "kcal": null
+      },
+      {
+       "name": "Sade Poğaça+Bal+Tereyağ",
+       "kcal": null
+      },
+      {
+       "name": "Beyaz Peynir",
+       "kcal": 124,
+       "est": true
+      },
+      {
+       "name": "Siyah/Yeşil Zeytin",
+       "kcal": 40,
+       "est": true
+      },
+      {
+       "name": "500 ml Su",
+       "kcal": null,
+       "extra": true
+      },
+      {
+       "name": "Çeyrek Ekmek",
+       "kcal": null,
+       "extra": true
+      }
+     ],
+     "range": "650-850"
+    },
+    "aksam": {
+     "items": [
+      {
+       "name": "Ezogelin Çorba",
+       "kcal": 159,
+       "group": 1,
+       "est": true
+      },
+      {
+       "name": "Yüksük Çorbası",
+       "kcal": null,
+       "group": 1
+      },
+      {
+       "name": "Tavuk Taco",
+       "kcal": null,
+       "group": 2
+      },
+      {
+       "name": "Et Taco",
+       "kcal": null,
+       "group": 2
+      },
+      {
+       "name": "Sebze Graten",
+       "kcal": null,
+       "group": 2
+      },
+      {
+       "name": "Yoğurtlu Garnitürlü Boncuk Makarna",
+       "kcal": null
+      },
+      {
+       "name": "Çiğ Köfte",
+       "kcal": null
+      },
+      {
+       "name": "500 ml Su",
+       "kcal": null,
+       "extra": true
+      },
+      {
+       "name": "Çeyrek Ekmek",
+       "kcal": null,
+       "extra": true
+      }
+     ],
+     "range": "1100-1500"
+    }
+   }
+  },
+  "2026-12-27": {
+   "kyk": {
+    "kahvalti": {
+     "items": [
+      {
+       "name": "Peynirli Omlet",
+       "kcal": 224,
+       "est": true
+      },
+      {
+       "name": "Patates Salatası",
+       "kcal": 271,
+       "est": true
+      },
+      {
+       "name": "Çikolatalı/Peynirli/Patatesli Milföy Börek",
+       "kcal": null
+      },
+      {
+       "name": "Kaşar Peyniri",
+       "kcal": 120,
+       "est": true
+      },
+      {
+       "name": "Siyah/Yeşil Zeytin",
+       "kcal": 40,
+       "est": true
+      },
+      {
+       "name": "500 ml Su",
+       "kcal": null,
+       "extra": true
+      },
+      {
+       "name": "Çeyrek Ekmek",
+       "kcal": null,
+       "extra": true
+      }
+     ],
+     "range": "650-850"
+    },
+    "aksam": {
+     "items": [
+      {
+       "name": "Domates Çorba",
+       "kcal": null,
+       "group": 1
+      },
+      {
+       "name": "Çeşmi Nigar Çorba",
+       "kcal": null,
+       "group": 1
+      },
+      {
+       "name": "Arnavut Ciğer",
+       "kcal": null,
+       "group": 2
+      },
+      {
+       "name": "Sebzeli Tavuk Şiş",
+       "kcal": null,
+       "group": 2
+      },
+      {
+       "name": "Lavaşta Harran Kubbe",
+       "kcal": null,
+       "group": 2
+      },
+      {
+       "name": "Tel Şehriyeli Pirinç Pilavı",
+       "kcal": null
+      },
+      {
+       "name": "Meyveli Roka Salata",
+       "kcal": null
+      },
+      {
+       "name": "500 ml Su",
+       "kcal": null,
+       "extra": true
+      },
+      {
+       "name": "Çeyrek Ekmek",
+       "kcal": null,
+       "extra": true
+      }
+     ],
+     "range": "1100-1500"
+    }
+   }
+  },
+  "2026-12-28": {
+   "kyk": {
+    "kahvalti": {
+     "items": [
+      {
+       "name": "Haşlanmış Yumurta",
+       "kcal": 90,
+       "est": true
+      },
+      {
+       "name": "Sosis Kızartması",
+       "kcal": 280,
+       "est": true
+      },
+      {
+       "name": "Dere Otlu Poğaça",
+       "kcal": 292,
+       "est": true
+      },
+      {
+       "name": "Çeçil-Dil-Tel-Tulum Peynir",
+       "kcal": null
+      },
+      {
+       "name": "Siyah/Yeşil Zeytin",
+       "kcal": 40,
+       "est": true
+      },
+      {
+       "name": "500 ml Su",
+       "kcal": null,
+       "extra": true
+      },
+      {
+       "name": "Çeyrek Ekmek",
+       "kcal": null,
+       "extra": true
+      }
+     ],
+     "range": "650-850"
+    },
+    "aksam": {
+     "items": [
+      {
+       "name": "Kırmızı Mercimek Çorba",
+       "kcal": 180,
+       "group": 1,
+       "est": true
+      },
+      {
+       "name": "Mantar Çorba",
+       "kcal": null,
+       "group": 1
+      },
+      {
+       "name": "Dana Hamburger",
+       "kcal": null,
+       "group": 2
+      },
+      {
+       "name": "Tavuk Hamburger",
+       "kcal": null,
+       "group": 2
+      },
+      {
+       "name": "Bezelye Yemeği",
+       "kcal": null,
+       "group": 2
+      },
+      {
+       "name": "Patates Kızartması",
+       "kcal": 330,
+       "est": true
+      },
+      {
+       "name": "Ayran/Meyve Suyu",
+       "kcal": null
+      },
+      {
+       "name": "500 ml Su",
+       "kcal": null,
+       "extra": true
+      },
+      {
+       "name": "Çeyrek Ekmek",
+       "kcal": null,
+       "extra": true
+      }
+     ],
+     "range": "1100-1500"
+    }
+   }
+  },
+  "2026-12-29": {
+   "kyk": {
+    "kahvalti": {
+     "items": [
+      {
+       "name": "Sucuklu Omlet",
+       "kcal": 175,
+       "est": true
+      },
+      {
+       "name": "Patates Kavurması",
+       "kcal": null
+      },
+      {
+       "name": "Pişi+Reçel",
+       "kcal": null
+      },
+      {
+       "name": "Beyaz Peynir",
+       "kcal": 124,
+       "est": true
+      },
+      {
+       "name": "Siyah/Yeşil Zeytin",
+       "kcal": 40,
+       "est": true
+      },
+      {
+       "name": "500 ml Su",
+       "kcal": null,
+       "extra": true
+      },
+      {
+       "name": "Çeyrek Ekmek",
+       "kcal": null,
+       "extra": true
+      }
+     ],
+     "range": "650-850"
+    },
+    "aksam": {
+     "items": [
+      {
+       "name": "Tarhana Çorba",
+       "kcal": null,
+       "group": 1
+      },
+      {
+       "name": "Düğün Çorba",
+       "kcal": null,
+       "group": 1
+      },
+      {
+       "name": "Nohut Yemeği",
+       "kcal": null,
+       "group": 2
+      },
+      {
+       "name": "Karnabahar Kızartması",
+       "kcal": null,
+       "group": 2
+      },
+      {
+       "name": "Arpa Şehriyeli Pirinç Pilavı",
+       "kcal": null
+      },
+      {
+       "name": "Cevizli Baklava-Kadayıf",
+       "kcal": null
+      },
+      {
+       "name": "Karışık Turşu",
+       "kcal": null
+      },
+      {
+       "name": "500 ml Su",
+       "kcal": null,
+       "extra": true
+      },
+      {
+       "name": "Çeyrek Ekmek",
+       "kcal": null,
+       "extra": true
+      }
+     ],
+     "range": "1100-1500"
+    }
+   }
+  },
+  "2026-12-30": {
+   "kyk": {
+    "kahvalti": {
+     "items": [
+      {
+       "name": "Haşlanmış Yumurta",
+       "kcal": 90,
+       "est": true
+      },
+      {
+       "name": "Kızarmış Peynir Çubukları/Patates Kroket",
+       "kcal": null
+      },
+      {
+       "name": "Karışık Pizza",
+       "kcal": 280,
+       "est": true
+      },
+      {
+       "name": "Labne Peynir",
+       "kcal": 42,
+       "est": true
+      },
+      {
+       "name": "Siyah/Yeşil Zeytin",
+       "kcal": 40,
+       "est": true
+      },
+      {
+       "name": "500 ml Su",
+       "kcal": null,
+       "extra": true
+      },
+      {
+       "name": "Çeyrek Ekmek",
+       "kcal": null,
+       "extra": true
+      }
+     ],
+     "range": "650-850"
+    },
+    "aksam": {
+     "items": [
+      {
+       "name": "Kırmızı Mercimek Çorba",
+       "kcal": 180,
+       "group": 1,
+       "est": true
+      },
+      {
+       "name": "Tutmaç Çorba",
+       "kcal": 185,
+       "group": 1,
+       "est": true
+      },
+      {
+       "name": "Piliç Roti",
+       "kcal": null,
+       "group": 2
+      },
+      {
+       "name": "Lavaşta Adana Kebap",
+       "kcal": null,
+       "group": 2
+      },
+      {
+       "name": "Kuru Dolma",
+       "kcal": null,
+       "group": 2
+      },
+      {
+       "name": "Köri Soslu Burgu Makarna",
+       "kcal": null
+      },
+      {
+       "name": "Çoban Salata",
+       "kcal": null
+      },
+      {
+       "name": "500 ml Su",
+       "kcal": null,
+       "extra": true
+      },
+      {
+       "name": "Çeyrek Ekmek",
+       "kcal": null,
+       "extra": true
+      }
+     ],
+     "range": "1100-1500"
+    }
+   }
+  },
+  "2026-12-31": {
+   "kyk": {
+    "kahvalti": {
+     "items": [
+      {
+       "name": "Kaşarlı Omlet",
+       "kcal": 224
+      },
+      {
+       "name": "Patates Kızartması",
+       "kcal": 330
+      },
+      {
+       "name": "Peynirli/Ispanaklı Börek",
+       "kcal": 350
+      },
+      {
+       "name": "Beyaz Peynir",
+       "kcal": 124
+      },
+      {
+       "name": "Siyah/Yeşil Zeytin",
+       "kcal": 40
+      },
+      {
+       "name": "500 ml Su",
+       "kcal": null,
+       "extra": true
+      },
+      {
+       "name": "Çeyrek Ekmek",
+       "kcal": null,
+       "extra": true
+      }
+     ],
+     "range": "1068"
+    },
+    "aksam": {
+     "items": [
+      {
+       "name": "Sarı Mercimek Çorba",
+       "kcal": null,
+       "group": 1
+      },
+      {
+       "name": "Domates Çorba",
+       "kcal": null,
+       "group": 1
+      },
+      {
+       "name": "Antep Tava",
+       "kcal": null,
+       "group": 2
+      },
+      {
+       "name": "Tavuklu Sultan Kebabı",
+       "kcal": null,
+       "group": 2
+      },
+      {
+       "name": "Kuru Fasulye",
+       "kcal": null,
+       "group": 2
+      },
+      {
+       "name": "Pirinç Pilavı",
+       "kcal": null
+      },
+      {
+       "name": "Muzlu Magnolya",
+       "kcal": null
+      },
+      {
+       "name": "500 ml Su",
+       "kcal": null,
+       "extra": true
+      },
+      {
+       "name": "Çeyrek Ekmek",
+       "kcal": null,
+       "extra": true
+      }
+     ],
+     "range": "1100-1500"
+    }
+   }
+  }
+ },
+ "kcalDb": {
+  "adana çorba": 165,
+  "ayran": 84,
+  "beyaz peynir": 124,
+  "brokoli çorba": 122,
+  "bulgur pilavı": 281,
+  "cacık": 110,
+  "dana haşlama": 307,
+  "dere otlu poğaça": 292,
+  "et sote": 360,
+  "etli nohut": 298,
+  "etli türlü": 349,
+  "etsiz bamya yemeği (merkez yemekhane)": 200,
+  "ezogelin ç.": 159,
+  "ezogelin çorba": 159,
+  "fırında tavuk baget (garnitür)": 335,
+  "gar.et döner": 548,
+  "haşlanmış yumurta": 90,
+  "kadınbudu köfte (ezmeli)": 350,
+  "karışık pizza": 280,
+  "kaşar peyniri": 120,
+  "kaşarlı omlet": 224,
+  "kırmızı mercimek çorba": 180,
+  "kıymalı ıspanak graten": 285,
+  "komposto": 177,
+  "labne peynir": 42,
+  "mengen musakka": 310,
+  "mevsim balık": 545,
+  "meyve": 56,
+  "mozaik kek": 170,
+  "patates kızartması": 330,
+  "patates kroket": 120,
+  "patates salatası": 271,
+  "peynirli omlet": 224,
+  "peynirli/ıspanaklı börek": 350,
+  "sade omlet": 115,
+  "sade pirinç pilavı": 320,
+  "salçalı sosis": 250,
+  "sebze çorba": 140,
+  "siyah/yeşil zeytin": 40,
+  "sosis kızartması": 280,
+  "sucuklu omlet": 175,
+  "tahin helva": 361,
+  "tutmaç çorba": 185,
+  "yayla çorba": 114,
+  "yeşil mercimek çorba": 202,
+  "yoğurt": 164,
+  "zeytinli/peynirli açma": 381
+ }
+}
