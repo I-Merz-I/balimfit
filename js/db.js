@@ -11,10 +11,11 @@
 // periods:  { id, start, end? }
 // program:  { id, name, order, items: [...] }                    spor programı günleri
 // workouts: { id, date, programId?, name, items, minutes, kcal, finishedAt }
+// cycleDays: { date, flow?, symptoms?: [], moods?: [], note? }    regl günlük kaydı (v3)
 
 const DB_NAME = "kalori-takibi";
-const DB_VERSION = 2;
-const STORES = ["entries", "settings", "myFoods", "meals", "weights", "periods", "program", "workouts"];
+const DB_VERSION = 3;
+const STORES = ["entries", "settings", "myFoods", "meals", "weights", "periods", "program", "workouts", "cycleDays"];
 let dbPromise;
 
 function open() {
@@ -34,8 +35,15 @@ function open() {
       if (!has("periods")) db.createObjectStore("periods", { keyPath: "id" });
       if (!has("program")) db.createObjectStore("program", { keyPath: "id" });
       if (!has("workouts")) db.createObjectStore("workouts", { keyPath: "id" }).createIndex("date", "date");
+      // v3
+      if (!has("cycleDays")) db.createObjectStore("cycleDays", { keyPath: "date" });
     };
-    req.onsuccess = () => resolve(req.result);
+    req.onsuccess = () => {
+      const db = req.result;
+      // başka sekmede yeni sürüm açılırsa bağlantıyı bırak (yükseltme beklemesin)
+      db.onversionchange = () => db.close();
+      resolve(db);
+    };
     req.onerror = () => reject(req.error);
   });
   return dbPromise;
@@ -223,6 +231,18 @@ export const allPeriods = () => getAll("periods").then((l) => l.sort((a, b) => a
 export const savePeriod = (p) => put("periods", { id: p.id || uid(), start: p.start, ...(p.end ? { end: p.end } : {}) });
 export const deletePeriod = (id) => del("periods", id);
 
+/** Regl günlük kayıtları: { [date]: kayıt } */
+export const allCycleDays = () => getAll("cycleDays").then((l) => Object.fromEntries(l.map((d) => [d.date, d])));
+/** Günlük kaydı yaz; içi boşsa sil */
+export function saveCycleDay(d) {
+  const rec = { date: d.date };
+  if (d.flow) rec.flow = d.flow;
+  if (d.symptoms?.length) rec.symptoms = d.symptoms;
+  if (d.moods?.length) rec.moods = d.moods;
+  if (d.note?.trim()) rec.note = d.note.trim();
+  return Object.keys(rec).length > 1 ? put("cycleDays", rec) : del("cycleDays", d.date);
+}
+
 // ---------- spor ----------
 
 export const allProgram = () => getAll("program").then((l) => l.sort((a, b) => (a.order ?? 0) - (b.order ?? 0)));
@@ -250,7 +270,7 @@ export function setSetting(key, value) {
 // ---------- yedek ----------
 
 export async function exportAll() {
-  const data = { app: "kalori-takibi", version: 2, exportedAt: new Date().toISOString() };
+  const data = { app: "kalori-takibi", version: 3, exportedAt: new Date().toISOString() };
   for (const st of STORES) data[st] = await getAll(st);
   return data;
 }
@@ -269,6 +289,7 @@ export async function importAll(data) {
     periods: (p) => p?.id && p.start,
     program: (p) => p?.id,
     workouts: (w) => w?.id && w.date,
+    cycleDays: (d) => d?.date,
   };
   for (const st of STORES) {
     const list = Array.isArray(data[st]) ? data[st] : [];

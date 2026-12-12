@@ -44,7 +44,12 @@ Alt sekmeler: **Yemek · Menü · Spor · Regl · Ayarlar**.
 - **Spor:** kullanıcının kendi programı (set × tekrar × kg, koşu bandı dk/hız/eğim, bisiklet), hareketin nasıl
   yapıldığı (2 kareli görsel). Yapılan güne **"Yaptım"** tiki; "ayrıntı" ile yapılmayan hareket çıkarılır, kardiyo
   dakikası düzeltilir. Net kalori **son 7 güne yayılır**: her günün hedefine son 7 günün spor kalorisi ÷ 7 eklenir.
-- **Regl (geçici sade sürüm):** başladı / bitti, geçmiş tarih girişi, ortalama döngü ve tahmini sonraki tarih.
+- **Regl:** döngü halkası (kaçıncı gün, evre, sonraki regl / gecikme), "Regl başladı / bitti", ay takvimi
+  (regl, tahmini regl, doğurgan günler, yumurtlama), güne dokununca akıntı (lekelenme–yoğun), belirti, ruh hali ve not.
+  Tahmin son 6 döngünün ortalamasıyla yapılır; kayıt yokken girilen döngü/regl süresi kullanılır. Yumurtlama ≈ sonraki
+  regl − 14 gün, doğurgan pencere 6 gün (takvim yöntemi; doğum kontrolü için kullanılamaz). Son 6 ayda düzensiz, seyrek,
+  uzun regl ya da sık lekelenme varsa not gösterir (Apple Sağlık ve FIGO ölçütleri). Regl ve regl öncesi günlerde Yemek
+  sekmesinde kısa not çıkar. Hesaplar `js/cycle.js`, testleri `scripts/test-cycle.mjs`.
 - **Akşam bildirimi (~21:00):** öğün eksikse "kaydetmeyi unuttun mu?", değilse günün özeti. GitHub içeriksiz bir
   sinyal gönderir, metni telefon kendi kayıtlarından oluşturur (kayıtlar telefondan çıkmaz).
 
@@ -68,10 +73,11 @@ Alt sekmeler: **Yemek · Menü · Spor · Regl · Ayarlar**.
 | `js/add.js` | Ekle → "Başka yerden": arama, barkod, yazı/foto, kayıtlı öğünler; menüde "değiştir" seçicisi |
 | `js/weight.js` | Kilo kartı, tartı penceresi, grafik |
 | `js/sport.js` | Spor programı, hareket seçici, "Yaptım" tiki ve ayrıntısı |
-| `js/regl.js` | Regl sekmesi |
+| `js/regl.js` | Regl sekmesi (halka, takvim, gün kaydı, istatistik) |
+| `js/cycle.js` | Döngü hesapları: tahmin, evreler, takvim işaretleri, sapmalar |
 | `js/core.js` | Ortak yardımcılar, durum, veri yükleme, pencere (modal), günün hedefi |
 | `js/goal.js` | Hedef, trend, uyarlama ve spor kalorisi hesapları (saf fonksiyonlar) |
-| `js/db.js` | Telefondaki veritabanı (öğünler, yiyeceklerim, tartı, regl, program, antrenman, yedek) |
+| `js/db.js` | Telefondaki veritabanı (öğünler, yiyeceklerim, tartı, regl ve regl günlükleri, program, antrenman, yedek) |
 | `js/search.js`, `js/outside-foods.js`, `js/foods.js` | Birleşik arama, dışarıda yenenler listesi, genel liste + tahmin |
 | `js/push.js`, `scripts/send-push.mjs` | Akşam bildirimi: telefonda abonelik, GitHub'dan sinyal gönderme |
 | `js/gemini.js`, `js/websearch.js`, `js/barcode.js`, `js/vendor/zxing.min.js` | Yazı/foto tahmini, internet araması (Tavily), barkod okuma (ZXing, Apache-2.0) |
@@ -81,6 +87,7 @@ Alt sekmeler: **Yemek · Menü · Spor · Regl · Ayarlar**.
 | `scripts/build-food-db.mjs` | Yemek veritabanı + kontrol raporu → `data/foods-db.json`, `data/foods-lite.json`, `data/kalori-kontrol.md` |
 | `scripts/build-exercises.mjs` | Hareket listesi (free-exercise-db, serbest lisans) + Türkçe adlar → `data/exercises.json` |
 | `scripts/test-goal.mjs` | Hedef hesabı testleri |
+| `scripts/test-cycle.mjs` | Regl / döngü hesabı testleri |
 | `scripts/lib/nutrition.mjs` | Yemeklerin 100 g besin değerleri + porsiyon tablosu |
 | `scripts/lib/estimate.mjs`, `dish-parse.mjs` | Yemek adını çözümleme ("Gar.Tav.Şinitzel", "A + B") ve hesap |
 | `data/kyk-gramaj.json` | KYK resmi yemek gramaj listesi (GSB) |
@@ -101,6 +108,7 @@ node scripts/collect-history.mjs   # geçmiş menüleri güncelle (aylık bakım
 node scripts/build-food-db.mjs     # veritabanını + kontrol raporunu yeniden kur
 node scripts/build-exercises.mjs   # hareket listesini yeniden kur
 node scripts/test-goal.mjs         # hedef hesabı testleri
+node scripts/test-cycle.mjs        # regl / döngü testleri
 ```
 
 ## Bakım notları
@@ -111,7 +119,7 @@ node scripts/test-goal.mjs         # hedef hesabı testleri
 - **Üniversite menüsü** `menu.sabis.sakarya.edu.tr/Home/GetirGunlukMenu` adresinden alınır.
 - GitHub, 60 gün boyunca hiç işlem görmeyen depolarda zamanlanmış görevleri kapatabilir. Menüler gelmemeye başlarsa
   depodaki **Actions** sekmesinden görevi yeniden etkinleştir.
-- Arayüz değişikliklerinden sonra `sw.js` içindeki `CACHE` sürümünü artırmak iyi olur (şu an `kalori-v13`).
+- Arayüz değişikliklerinden sonra `sw.js` içindeki `CACHE` sürümünü artırmak iyi olur (şu an `kalori-v14`).
 - **Porsiyonlar:** KYK için GSB'nin resmi gramaj listesi (`data/kyk-gramaj.json`; kaynak: kepce açık kaynak
   projesindeki İstanbul İl Müdürlüğü listesi, gramajları Bakanlık belirler). SAÜ resmi gramaj yayımlamıyor; SAÜ
   sitesindeki değerlerden yemek türü başına ortanca oranla kalibre edildi (raporda tablo var).

@@ -13,7 +13,7 @@ import {
 import { openFoodPicker, renderAdd, bindAdd } from "./add.js";
 import { renderWeightCard, bindWeight } from "./weight.js";
 import { renderSport, bindSport } from "./sport.js";
-import { renderRegl, bindRegl } from "./regl.js";
+import { renderRegl, bindRegl, cycleNoteHtml } from "./regl.js";
 import { typeOf, typeGroup } from "./search.js";
 
 const RING_C = 2 * Math.PI * 52;
@@ -203,6 +203,12 @@ async function renderNotes(targets, tot, entries) {
         notes.push(`<div class="note good-note"><span class="ico">📊</span><div class="note-body">Dün hedefin içindeydin (${diff <= 0 ? `${fmtNum(-diff)} kcal altında` : "tam sınırda"})${weekTxt}.</div></div>`);
       }
     }
+  }
+
+  // Regl sırasında / öncesinde kısa not
+  if (isToday && state.profile?.sex !== "erkek") {
+    const c = await cycleNoteHtml();
+    if (c) notes.push(c);
   }
 
   // Menüden öneri (kalan kalori / protein'e göre)
