@@ -1,12 +1,14 @@
-// Ekle ekranı: birleşik arama, barkod, yazı/foto (Gemini), elle giriş, kayıtlı öğünler, benim yiyeceklerim.
+// Ekle penceresinin "Başka yerden" adımı: birleşik arama, barkod, yazı/foto (Gemini), elle giriş, kayıtlı öğünler,
+// benim yiyeceklerim. Öğün, pencerenin ilk adımında seçilir (state.addMeal).
 // Ayrıca menüde "değiştir" / "menüde olmayan" için ortak yemek seçici (openFoodPicker).
 import * as db from "./db.js";
-import { $, esc, state, MEALS, mealLabel, fmtNum, fmtMacros, parseNum, toast, render, openModal, closeModal } from "./core.js";
+import { $, esc, state, mealLabel, fmtNum, fmtMacros, parseNum, toast, render, openModal, closeModal } from "./core.js";
 import { searchAll, ORIGIN_LABEL } from "./search.js";
 import { estimateFood, getKey } from "./gemini.js";
 import { startScanner, lookupBarcode } from "./barcode.js";
 
 let openSheet = () => {};
+let afterAdd = () => {};
 let searchSeq = 0;
 let lastResults = [];
 let myCache = [];
@@ -17,10 +19,6 @@ const r1 = (n) => Math.round(n * 10) / 10;
 // ---------- görünüm ----------
 
 export async function renderAdd() {
-  $("#mealChips").innerHTML = MEALS.map(
-    (m) => `<button type="button" class="chip ${m.id === state.addMeal ? "on" : ""}" role="radio" aria-checked="${m.id === state.addMeal}" data-meal="${m.id}">${m.label}</button>`,
-  ).join("");
-
   [myCache, mealsCache] = await Promise.all([db.rankedMyFoods(40), db.allMeals()]);
   const q = $("#searchInput").value.trim();
   $("#addLists").hidden = !!q;
@@ -88,7 +86,7 @@ async function addPer100(food, grams, label) {
   const k = (food.per100.kcal * grams) / 100;
   const m = (v) => r1(((v ?? 0) * grams) / 100);
   const portion = label || `${fmtNum(grams)} g`;
-  await db.addEntries([{
+  const ids = await db.addEntries([{
     date: state.date, meal: state.addMeal, name: food.name, kcalPer: Math.round(k), qty: 1, source: "barkod", place: "disarida",
     proteinPer: m(food.per100.p), carbPer: m(food.per100.c), fatPer: m(food.per100.f), portion,
   }]);
@@ -97,9 +95,8 @@ async function addPer100(food, grams, label) {
     portion, per100: food.per100, servingG: food.servingG ?? undefined, packageG: food.packageG ?? undefined,
     barcode: food.barcode, lastGrams: grams, source: "barkod",
   });
-  toast(`${mealLabel(state.addMeal)}: ${food.name} (${portion}) +${fmtNum(k)} kcal`);
   $("#searchInput").value = "";
-  render();
+  afterAdd(ids, `${mealLabel(state.addMeal)}: ${food.name} (${portion}) +${fmtNum(k)} kcal`);
 }
 
 // ---------- miktar (gram / adet) ----------
@@ -344,15 +341,14 @@ function showAIResult(out, r, place, pickOne) {
       const x = sel[0];
       return pickOne({ name: x.name, kcal: x.kcal, p: x.p, c: x.c, f: x.f });
     }
-    await db.addEntries(sel.map((x) => ({
+    const ids = await db.addEntries(sel.map((x) => ({
       date: state.date, meal: state.addMeal, name: x.name, kcalPer: x.kcal, qty: 1, source: "ai", place: "disarida",
       proteinPer: x.p, carbPer: x.c, fatPer: x.f, portion: x.portion,
     })));
     for (const x of sel) await db.saveMyFood({ name: x.name, place: place || undefined, kcal: x.kcal, p: x.p, c: x.c, f: x.f, portion: x.portion, source: "ai" });
     closeModal();
     $("#searchInput").value = "";
-    toast(`${mealLabel(state.addMeal)}: +${fmtNum(sel.reduce((t, x) => t + x.kcal, 0))} kcal eklendi`);
-    render();
+    afterAdd(ids, `${mealLabel(state.addMeal)}: +${fmtNum(sel.reduce((t, x) => t + x.kcal, 0))} kcal eklendi`);
   };
 }
 
@@ -416,19 +412,11 @@ export function openFoodPicker({ title, hint, prefGroup, prefSrc, onPick }) {
 
 export function bindAdd(deps) {
   openSheet = deps.openSheet;
+  afterAdd = deps.afterAdd;
   let timer;
   $("#searchInput").addEventListener("input", () => {
     clearTimeout(timer);
     timer = setTimeout(runSearch, 120);
-  });
-  $("#mealChips").addEventListener("click", (ev) => {
-    const c = ev.target.closest("[data-meal]");
-    if (!c) return;
-    state.addMeal = c.dataset.meal;
-    $("#mealChips").querySelectorAll("[data-meal]").forEach((b) => {
-      b.classList.toggle("on", b === c);
-      b.setAttribute("aria-checked", b === c);
-    });
   });
   $("#barcodeBtn").onclick = openBarcode;
   $("#aiBtn").onclick = () => openAI($("#searchInput").value.trim());
@@ -478,8 +466,7 @@ export function bindAdd(deps) {
     const b = ev.target.closest("[data-meal-add]");
     const m = b && mealsCache[Number(b.dataset.mealAdd)];
     if (!m) return;
-    await db.addEntries(m.items.map((it) => ({ ...it, date: state.date, meal: state.addMeal })));
-    toast(`${mealLabel(state.addMeal)}: ${m.name} eklendi`);
-    render();
+    const ids = await db.addEntries(m.items.map((it) => ({ ...it, date: state.date, meal: state.addMeal })));
+    afterAdd(ids, `${mealLabel(state.addMeal)}: ${m.name} eklendi`);
   });
 }

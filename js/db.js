@@ -91,11 +91,17 @@ function normEntry(e, now) {
   return out;
 }
 
+/** Kayıtları ekler; eklenenlerin id'lerini döndürür (geri al için) */
 export function addEntries(list) {
   const now = Date.now();
+  const ids = [];
   return tx("entries", "readwrite", (s) => {
-    for (const e of list) s.put(normEntry(e, now));
-  });
+    for (const e of list) {
+      const n = normEntry(e, now);
+      ids.push(n.id);
+      s.put(n);
+    }
+  }).then(() => ids);
 }
 
 export function updateEntry(id, patch) {
@@ -225,6 +231,9 @@ export const deleteProgramDay = (id) => del("program", id);
 
 export const allWorkouts = () => getAll("workouts").then((l) => l.sort((a, b) => (a.finishedAt ?? 0) - (b.finishedAt ?? 0)));
 export const workoutsFor = (date) => tx("workouts", "readonly", (s) => reqP(s.index("date").getAll(date)));
+/** from..to (dahil) arasındaki antrenmanlar */
+export const workoutsBetween = (from, to) =>
+  tx("workouts", "readonly", (s) => reqP(s.index("date").getAll(IDBKeyRange.bound(from, to))));
 export const saveWorkout = (w) => put("workouts", { ...w, id: w.id || uid() });
 export const deleteWorkout = (id) => del("workouts", id);
 

@@ -4,7 +4,7 @@
 // Akşam bildirimi: GitHub Actions içeriksiz bir sinyal (push) gönderir; bildirim metni burada, telefondaki
 // kayıtlara bakılarak oluşturulur (kişisel veri telefondan çıkmaz).
 
-const CACHE = "kalori-v12";
+const CACHE = "kalori-v13";
 const IMG_CACHE = "kalori-img-v1";
 const SHELL = [
   "./",
@@ -20,6 +20,7 @@ const SHELL = [
   "js/add.js",
   "js/weight.js",
   "js/sport.js",
+  "js/regl.js",
   "js/gemini.js",
   "js/websearch.js",
   "js/push.js",
@@ -107,6 +108,11 @@ function localISO(d = new Date()) {
   const p = (x) => String(x).padStart(2, "0");
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 }
+const daysAgoISO = (n) => {
+  const d = new Date();
+  d.setDate(d.getDate() - n);
+  return localISO(d);
+};
 
 /** Uygulamanın veritabanından oku (sürüm verilmez: uygulama hangi sürümdeyse o açılır) */
 function readDb(fn) {
@@ -129,7 +135,10 @@ async function eveningSummary() {
     const tx = db.transaction(names.includes("workouts") ? ["entries", "settings", "workouts"] : ["entries", "settings"], "readonly");
     const entries = await getReq(tx.objectStore("entries"), (s) => s.index("date").getAll(today));
     const goal = (await getReq(tx.objectStore("settings"), (s) => s.get("todayGoal")))?.value ?? null;
-    const workouts = names.includes("workouts") ? await getReq(tx.objectStore("workouts"), (s) => s.index("date").getAll(today)) : [];
+    // spor hedefe son 7 günün ortalaması olarak eklenir (uygulamadaki exerciseFor ile aynı)
+    const workouts = names.includes("workouts")
+      ? await getReq(tx.objectStore("workouts"), (s) => s.index("date").getAll(IDBKeyRange.bound(daysAgoISO(6), today)))
+      : [];
     return { entries, goal, workouts };
   });
   if (!data) return { title: "Kalori Takibi", body: "Bugünü kaydetmeyi unutma." };
@@ -143,9 +152,9 @@ async function eveningSummary() {
       body: meals.length ? `Bugün yalnızca ${MEAL_NAMES[meals[0]] ?? meals[0]} kaydedildi (${n0(kcal)} kcal).` : "Bugün hiç öğün kaydetmedin.",
     };
   }
-  // hedef: uygulama bugün açıldıysa o günün hedefi (spor dahil); değilse son bilinen hedef + bugünkü spor
+  // hedef: uygulama bugün açıldıysa o günün hedefi (spor dahil); değilse son bilinen hedef + son 7 günün spor ortalaması
   let target = goal?.goal ?? null;
-  if (goal && goal.date !== today) target = (goal.base ?? goal.goal) + workouts.reduce((a, w) => a + (w.kcal || 0), 0);
+  if (goal && goal.date !== today) target = (goal.base ?? goal.goal) + Math.round(workouts.reduce((a, w) => a + (w.kcal || 0), 0) / 7);
   let body = `${n0(kcal)} kcal`;
   if (target) {
     const left = target - kcal;

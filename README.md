@@ -23,19 +23,28 @@ iPhone (Safari / ana ekran) ← GitHub Pages ← index.html + js/ ─┘
 
 ## Özellikler
 
-- **Bugün:** kalori + protein halkası, P/K/Y, "protein düşük" uyarısı, dün aşım + haftalık toplam (yalnızca bilgi),
-  kalan kaloriye göre açık menüden öneri, son 7 gün özeti, kilo kartı, spor özeti.
-- **Menüler:** öğün başına yer (KYK / SAÜ / dışarıda, hatırlanır); tik + porsiyon ½·1·1½·2 veya gram;
-  "değiştir" (o gün başka yemek çıktıysa; önce aynı tür), "menüde olmayan ekle", KYK Al Götür paketleri.
-- **Ekle:** tek arama (benim yiyeceklerim → dışarıda listesi → yemekhane veritabanı → genel liste), barkod
-  (Open Food Facts; yoksa etiketten 100 g değerleri, hatırlanır), yazı + foto (Tavily ile internette resmi değer aranır, Gemini hesaplar; sonuç düzeltilip kaydedilir),
-  kayıtlı öğünler. Sık yenenler en üstte (kullanım sayısı, 30 günde yarılanır).
+Alt sekmeler: **Yemek · Menü · Spor · Regl · Ayarlar**.
+
+- **Yemek:** kalori + protein halkası, P/K/Y, "protein düşük" uyarısı, dün aşım + haftalık toplam (yalnızca bilgi),
+  kalan kaloriye göre açık menüden öneri, son 7 gün özeti, kilo kartı, günün öğünleri, spor özeti.
+- **＋ Ekle penceresi:** öğün (saate göre önerilir) → nereden: KYK kahvaltı (Al Götür dahil) / SAÜ normal / SAÜ diyet /
+  KYK akşam / **başka yerden** (ara öğün doğrudan buraya). Son seçim hatırlanır; o gün menü yoksa seçenek kapalıdır;
+  aynı menüden ikinci kez eklerken uyarır; ekledikten sonra "Geri al".
+  - Menüden: tik + porsiyon ½·1·1½·2 veya gram; "değiştir" (o gün başka yemek çıktıysa; önce aynı tür),
+    "menüde olmayan ekle", KYK Al Götür paketleri.
+  - Başka yerden: tek arama (benim yiyeceklerim → dışarıda listesi → yemekhane veritabanı → genel liste), barkod
+    (Open Food Facts; yoksa etiketten 100 g değerleri, hatırlanır), yazı + foto (Tavily ile internette resmi değer aranır,
+    Gemini hesaplar; sonuç düzeltilip kaydedilir), kayıtlı öğünler. Sık yenenler en üstte (kullanım sayısı, 30 günde yarılanır).
+- **Menü:** seçilen günün üç menüsü (KYK kahvaltı, SAÜ öğle normal/diyet, KYK akşam), kalori, makro ve tipik tabak
+  toplamı. Yalnızca görüntüleme.
 - **Hedef:** Mifflin-St Jeor × adım katsayısı − seçilen açık (alt sınır 1200/1500), protein 1,4 g × min(kilo, BMI 25 kilosu).
   En az 21 gün kayıt + haftada 2 tartı olunca gerçek harcama hesaplanıp yeni hedef **önerilir** (onaylı).
   Ayrıntı: Ayarlar → "Nasıl hesaplandı?", formüller ve testler `js/goal.js`, `scripts/test-goal.mjs`.
-- **Kilo:** tartı, %10 üstel ortalama trend, regl işaretleme (o günler trendi az etkiler), beklenen vs gerçek.
-- **Spor:** kullanıcının kendi programı (set × tekrar × kg, koşu bandı dk/hız/eğim, bisiklet), hareket görselleri,
-  antrenman modu (set tikleri, dinlenme sayacı, ekran açık kalır). Net kalori o günün hedefine eklenir.
+- **Kilo:** tartı, %10 üstel ortalama trend (regl günleri az etkiler), beklenen vs gerçek.
+- **Spor:** kullanıcının kendi programı (set × tekrar × kg, koşu bandı dk/hız/eğim, bisiklet), hareketin nasıl
+  yapıldığı (2 kareli görsel). Yapılan güne **"Yaptım"** tiki; "ayrıntı" ile yapılmayan hareket çıkarılır, kardiyo
+  dakikası düzeltilir. Net kalori **son 7 güne yayılır**: her günün hedefine son 7 günün spor kalorisi ÷ 7 eklenir.
+- **Regl (geçici sade sürüm):** başladı / bitti, geçmiş tarih girişi, ortalama döngü ve tahmini sonraki tarih.
 - **Akşam bildirimi (~21:00):** öğün eksikse "kaydetmeyi unuttun mu?", değilse günün özeti. GitHub içeriksiz bir
   sinyal gönderir, metni telefon kendi kayıtlarından oluşturur (kayıtlar telefondan çıkmaz).
 
@@ -55,10 +64,11 @@ iPhone (Safari / ana ekran) ← GitHub Pages ← index.html + js/ ─┘
 | Dosya | Ne işe yarar |
 |---|---|
 | `index.html`, `styles.css` | Arayüz |
-| `js/app.js` | Bugün, Menüler, Ayarlar ekranları + yemek düzenleme sayfası |
-| `js/add.js` | Ekle ekranı: arama, barkod, yazı/foto, kayıtlı öğünler; menüde "değiştir" seçicisi |
-| `js/weight.js` | Kilo kartı, tartı/regl penceresi, grafik |
-| `js/sport.js` | Spor programı, hareket seçici, antrenman modu |
+| `js/app.js` | Yemek, Menü, Ayarlar ekranları, Ekle penceresi (öğün → nereden → menü) + yemek düzenleme sayfası |
+| `js/add.js` | Ekle → "Başka yerden": arama, barkod, yazı/foto, kayıtlı öğünler; menüde "değiştir" seçicisi |
+| `js/weight.js` | Kilo kartı, tartı penceresi, grafik |
+| `js/sport.js` | Spor programı, hareket seçici, "Yaptım" tiki ve ayrıntısı |
+| `js/regl.js` | Regl sekmesi |
 | `js/core.js` | Ortak yardımcılar, durum, veri yükleme, pencere (modal), günün hedefi |
 | `js/goal.js` | Hedef, trend, uyarlama ve spor kalorisi hesapları (saf fonksiyonlar) |
 | `js/db.js` | Telefondaki veritabanı (öğünler, yiyeceklerim, tartı, regl, program, antrenman, yedek) |
@@ -101,7 +111,7 @@ node scripts/test-goal.mjs         # hedef hesabı testleri
 - **Üniversite menüsü** `menu.sabis.sakarya.edu.tr/Home/GetirGunlukMenu` adresinden alınır.
 - GitHub, 60 gün boyunca hiç işlem görmeyen depolarda zamanlanmış görevleri kapatabilir. Menüler gelmemeye başlarsa
   depodaki **Actions** sekmesinden görevi yeniden etkinleştir.
-- Arayüz değişikliklerinden sonra `sw.js` içindeki `CACHE` sürümünü artırmak iyi olur (şu an `kalori-v12`).
+- Arayüz değişikliklerinden sonra `sw.js` içindeki `CACHE` sürümünü artırmak iyi olur (şu an `kalori-v13`).
 - **Porsiyonlar:** KYK için GSB'nin resmi gramaj listesi (`data/kyk-gramaj.json`; kaynak: kepce açık kaynak
   projesindeki İstanbul İl Müdürlüğü listesi, gramajları Bakanlık belirler). SAÜ resmi gramaj yayımlamıyor; SAÜ
   sitesindeki değerlerden yemek türü başına ortanca oranla kalibre edildi (raporda tablo var).

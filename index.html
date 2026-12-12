@@ -29,7 +29,7 @@
   </header>
 
   <main>
-    <!-- BUGÜN -->
+    <!-- YEMEK -->
     <section class="view" id="view-today" data-view="today">
       <div class="card summary">
         <div class="ring-wrap">
@@ -61,6 +61,8 @@
         <div class="macro-row" id="macroRow"></div>
       </div>
 
+      <button class="btn primary big-add" id="addBtn">＋ Ekle</button>
+
       <div id="todayNotes"></div>
 
       <div class="week" id="week" aria-label="Son 7 gün"></div>
@@ -71,39 +73,20 @@
       <div id="todaySport"></div>
     </section>
 
-    <!-- MENÜLER -->
+    <!-- MENÜ (yalnızca görüntüleme) -->
     <section class="view" id="view-menus" data-view="menus" hidden>
-      <div class="card place-card" id="placeBar"></div>
       <p class="muted small" id="menuStatus">Menüler yükleniyor…</p>
-      <div id="menuCards"></div>
-    </section>
-
-    <!-- EKLE -->
-    <section class="view" id="view-add" data-view="add" hidden>
-      <div class="chips" id="mealChips" role="radiogroup" aria-label="Öğün"></div>
-
-      <div class="search">
-        <input type="search" id="searchInput" placeholder="Ara… (ör. döner, mercimek, latte)" autocomplete="off" enterkeyhint="search" />
-      </div>
-      <div class="actions3">
-        <button class="btn" id="barcodeBtn">▥ Barkod</button>
-        <button class="btn" id="aiBtn">✨ Yaz / Foto</button>
-        <button class="btn" id="manualBtn">✎ Elle gir</button>
-      </div>
-      <ul class="list" id="searchResults"></ul>
-
-      <div id="addLists">
-        <h3 class="section-title" id="savedMealsTitle" hidden>Kayıtlı öğünler</h3>
-        <ul class="list" id="savedMeals"></ul>
-        <h3 class="section-title" id="myFoodsTitle" hidden>Benim yiyeceklerim <span class="small muted" style="font-weight:400">· silmek için basılı tut</span></h3>
-        <ul class="list" id="myFoodsList"></ul>
-        <p class="muted small center" id="addEmptyHint">Barkodla, yazarak/fotoğrafla veya elle eklediklerin burada birikir; sık yediklerin en üstte çıkar.</p>
-      </div>
+      <div id="menuView"></div>
     </section>
 
     <!-- SPOR -->
     <section class="view" id="view-sport" data-view="sport" hidden>
       <div id="sportBody"></div>
+    </section>
+
+    <!-- REGL -->
+    <section class="view" id="view-regl" data-view="regl" hidden>
+      <div id="reglBody"></div>
     </section>
 
     <!-- AYARLAR -->
@@ -222,12 +205,44 @@
   </main>
 
   <nav class="tabbar" role="tablist">
-    <button class="tab active" data-tab="today" role="tab"><span class="tab-ico">◎</span>Bugün</button>
-    <button class="tab" data-tab="menus" role="tab"><span class="tab-ico">🍽</span>Menüler</button>
-    <button class="tab" data-tab="add" role="tab"><span class="tab-ico">＋</span>Ekle</button>
+    <button class="tab active" data-tab="today" role="tab"><span class="tab-ico">◎</span>Yemek</button>
+    <button class="tab" data-tab="menus" role="tab"><span class="tab-ico">🍽</span>Menü</button>
     <button class="tab" data-tab="sport" role="tab"><span class="tab-ico">🏋</span>Spor</button>
+    <button class="tab" data-tab="regl" role="tab"><span class="tab-ico">🌸</span>Regl</button>
     <button class="tab" data-tab="settings" role="tab"><span class="tab-ico">⚙︎</span>Ayarlar</button>
   </nav>
+
+  <!-- EKLE penceresi: öğün → nereden → menüden tik / başka yerden -->
+  <div class="flow" id="addFlow" role="dialog" aria-modal="true" aria-labelledby="flowTitle" hidden>
+    <div class="flow-head">
+      <button class="icon-btn" id="flowBack" aria-label="Geri">‹</button>
+      <div class="flow-title"><strong id="flowTitle">Ekle</strong><small id="flowSub"></small></div>
+      <button class="icon-btn" id="flowClose" aria-label="Kapat">✕</button>
+    </div>
+    <div class="flow-body">
+      <div id="flowPick"></div>
+      <div id="menuCards"></div>
+      <div id="flowOther" hidden>
+        <div class="search">
+          <input type="search" id="searchInput" placeholder="Ara… (ör. döner, mercimek, latte)" autocomplete="off" enterkeyhint="search" />
+        </div>
+        <div class="actions3">
+          <button class="btn" id="barcodeBtn">▥ Barkod</button>
+          <button class="btn" id="aiBtn">✨ Yaz / Foto</button>
+          <button class="btn" id="manualBtn">✎ Elle gir</button>
+        </div>
+        <ul class="list" id="searchResults"></ul>
+
+        <div id="addLists">
+          <h3 class="section-title" id="savedMealsTitle" hidden>Kayıtlı öğünler</h3>
+          <ul class="list" id="savedMeals"></ul>
+          <h3 class="section-title" id="myFoodsTitle" hidden>Benim yiyeceklerim <span class="small muted" style="font-weight:400">· silmek için basılı tut</span></h3>
+          <ul class="list" id="myFoodsList"></ul>
+          <p class="muted small center" id="addEmptyHint">Barkodla, yazarak/fotoğrafla veya elle eklediklerin burada birikir; sık yediklerin en üstte çıkar.</p>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- Alt sayfa (yemek ekle / düzenle) -->
   <div class="sheet-backdrop" id="sheetBackdrop" hidden></div>

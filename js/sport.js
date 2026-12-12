@@ -1,7 +1,11 @@
-// Spor: kullanıcının kendi programı (gün → hareketler + kardiyo), hareket seçici (free-exercise-db görselleri),
-// antrenman modu (set tikleri, dinlenme sayacı, ekran açık), yakılan net kalori o günün hedefine eklenir.
+// Spor: kullanıcının kendi programı (gün → hareketler + kardiyo), hareket seçici (free-exercise-db görselleri).
+// Antrenman modu yok: programdaki güne "Yaptım" tiki atılır, istersen ayrıntıdan yapılmayan hareket çıkarılır /
+// kardiyo dakikası değiştirilir. Yakılan net kalori son 7 güne yayılarak hedefe eklenir (core.js exerciseFor).
 import * as db from "./db.js";
-import { $, esc, state, todayISO, fmtShort, fmtNum, fmtKg, parseNum, toast, render, openModal, closeModal, loadExercises, weightAt } from "./core.js";
+import {
+  $, esc, state, todayISO, fmtShort, fmtLong, fmtNum, fmtKg, parseNum, toast, render, openModal, closeModal, loadExercises,
+  weightAt, exerciseFor, EXERCISE_DAYS,
+} from "./core.js";
 import { treadmillKcal, metKcal, MET, strengthMinutes, WALK_MAX_KMH } from "./goal.js";
 
 const MACHINES = { bant: "Koşu bandı", bisiklet: "Bisiklet" };
@@ -9,9 +13,7 @@ const BIKE_LEVEL = { hafif: "Hafif", orta: "Orta", zor: "Zor" };
 const DEFAULT_REST = 90;
 
 let editing = null; // düzenlenen gün
-let restTimer = null;
-let clockTimer = null;
-let wakeLock = null;
+let prefetched = false;
 
 const imgUrl = (ex, i) => (ex?.img?.[i] ? state.exercises.imgBase + ex.img[i] : null);
 const exName = (ex) => ex?.tr || ex?.n || "";
@@ -19,6 +21,8 @@ const num = (v, d = 0) => {
   const n = parseNum(v);
   return Number.isFinite(n) && n >= 0 ? n : d;
 };
+/** Tiklerin yazılacağı gün: üstteki tarih (ileri tarihse bugün) */
+const logDate = () => (state.date > todayISO() ? todayISO() : state.date);
 
 // ---------- kalori ----------
 
@@ -27,16 +31,16 @@ function cardioKcal(it, kg) {
   return treadmillKcal({ speedKmh: it.speed, inclinePct: it.incline, minutes: it.minutes, kg });
 }
 
-/** items: program kalemleri ya da antrenmanda yapılanlar. Döner { kcal, minutes, sets } */
-function estimate(items, kg, { doneOnly = false } = {}) {
+/** items: program kalemleri ya da yapılanlar (skip: true olanlar sayılmaz). Döner { kcal, minutes, sets } */
+function estimate(items, kg) {
   let kcal = 0, minutes = 0, sets = 0, restSum = 0;
   for (const it of items) {
+    if (it.skip) continue;
     if (it.kind === "cardio") {
-      if (doneOnly && !it.done) continue;
       kcal += cardioKcal(it, kg);
       minutes += Number(it.minutes) || 0;
     } else {
-      const n = doneOnly ? (it.log ?? []).filter((s) => s.done).length : Number(it.sets) || 0;
+      const n = Number(it.sets) || 0;
       sets += n;
       restSum += n * (Number(it.restSec) || DEFAULT_REST);
     }
@@ -63,42 +67,56 @@ function itemSummary(it) {
 
 export async function renderSport() {
   const box = $("#sportBody");
-  if (!state.workout) {
-    const saved = await db.getSetting("activeWorkout", null);
-    if (saved) state.workout = saved;
-  }
   try {
     await loadExercises();
   } catch {
     state.exercises ??= { imgBase: "", list: [], byId: new Map() };
   }
-  if (state.workout) return renderWorkout(box);
+  // eski antrenman modundan kalan yarım kayıt
+  if (await db.getSetting("activeWorkout", null)) db.setSetting("activeWorkout", null);
 
-  const [program, workouts, kg] = await Promise.all([db.allProgram(), db.allWorkouts(), weightAt(todayISO())]);
+  const date = logDate();
+  const [program, workouts, dayWos, kg, ex] = await Promise.all([
+    db.allProgram(), db.allWorkouts(), db.workoutsFor(date), weightAt(date), exerciseFor(date),
+  ]);
   const w = kg || 70;
+  if (!prefetched && program.length) {
+    prefetched = true;
+    prefetchImages(program.flatMap((d) => d.items));
+  }
+
   const days = program.map((d) => {
+    const done = dayWos.find((x) => x.dayId === d.id);
+    const items = done?.items ?? d.items;
     const est = estimate(d.items, w);
-    const thumbs = d.items
-      .filter((it) => it.kind !== "cardio" && it.ex)
-      .slice(0, 5)
-      .map((it) => {
-        const u = imgUrl(state.exercises.byId.get(it.ex), 0);
-        return u ? `<img class="ex-thumb" src="${esc(u)}" alt="" loading="lazy" />` : "";
-      }).join("");
-    return `<div class="card prog-day">
+    const rows = items.map((it, i) => {
+      const exo = it.kind === "cardio" ? null : state.exercises.byId.get(it.ex);
+      const u = imgUrl(exo, 0);
+      return `<button type="button" class="${it.skip ? "skipped" : ""}" ${exo ? `data-exinfo="${d.id}:${i}"` : ""}>
+        ${u ? `<img class="ex-thumb" src="${esc(u)}" alt="" loading="lazy" />` : `<span>${it.kind === "cardio" ? "🏃" : "🏋"}</span>`}
+        <span>${esc(itemSummary(it))}</span>${exo ? `<span class="info">nasıl?</span>` : ""}</button>`;
+    }).join("");
+    return `<div class="card prog-day ${done ? "done" : ""}">
       <div class="prog-head"><h3>${esc(d.name)}</h3><span class="small muted">~${fmtNum(est.minutes)} dk · ~${fmtNum(est.kcal)} kcal</span></div>
-      ${thumbs ? `<div style="display:flex;gap:6px;padding:0 16px 6px">${thumbs}</div>` : ""}
-      <div class="prog-items">${d.items.map((it) => `<div>${it.kind === "cardio" ? "🏃" : "🏋"} ${esc(itemSummary(it))}</div>`).join("") || "<div>Hareket yok</div>"}</div>
-      <div class="prog-foot"><button class="btn" data-edit-day="${d.id}">Düzenle</button><button class="btn primary" data-start-day="${d.id}" ${d.items.length ? "" : "disabled"}>Başla</button></div>
+      ${done ? `<div class="done-line">✓ ${esc(fmtShort(date))} yapıldı · ${fmtNum(done.kcal)} kcal <button class="linkbtn" data-wo-detail="${done.id}">ayrıntı</button></div>` : ""}
+      <div class="prog-items">${rows || "<div>Hareket yok</div>"}</div>
+      <div class="prog-foot"><button class="btn" data-edit-day="${d.id}">Düzenle</button>
+        <button class="btn done-btn ${done ? "on" : ""}" data-done-day="${d.id}" ${d.items.length ? "" : "disabled"}>${done ? "✓ Yaptım" : "Yaptım"}</button></div>
     </div>`;
   }).join("");
 
   const hist = [...workouts].reverse().slice(0, 12).map((x) => `<div class="hist-row"><span>${esc(fmtShort(x.date))} · ${esc(x.name)}</span>
-    <span>${fmtNum(x.minutes)} dk · <b>+${fmtNum(x.kcal)}</b> kcal <button class="linkbtn" data-del-wo="${x.id}" style="color:var(--bad);margin-left:6px">sil</button></span></div>`).join("");
+    <span>${fmtNum(x.minutes)} dk · <b>${fmtNum(x.kcal)}</b> kcal <button class="linkbtn" data-del-wo="${x.id}" style="color:var(--bad);margin-left:6px">sil</button></span></div>`).join("");
 
   box.innerHTML = `
-    ${program.length ? "" : `<div class="note info-note"><span class="ico">🏋</span><div class="note-body">Programını kendin oluştur: her antrenman günü için hareketleri (set × tekrar × kg) ve kardiyoyu (dakika, hız, eğim) gir.
-      Antrenmanda setleri tikle; bitince yaktığın kalori o günün hedefine eklenir.</div></div>`}
+    <div class="card week-card">
+      <div class="wnum">${fmtNum(ex.days)}<span class="small muted" style="font-weight:500"> gün</span></div>
+      <div class="small">Son ${EXERCISE_DAYS} günde spor · <b>${fmtNum(ex.week)} kcal</b><br>
+        <span class="muted">Hedefine her gün <b>+${fmtNum(ex.avg)} kcal</b> eklenir (toplamın 1/${EXERCISE_DAYS}'si).</span></div>
+    </div>
+    ${program.length ? `<p class="small muted" style="margin:0 2px 10px">Tikler <b>${esc(fmtLong(date))}</b> için. Başka bir günü işaretlemek için üstten tarihi değiştir.</p>`
+      : `<div class="note info-note"><span class="ico">🏋</span><div class="note-body">Programını kendin oluştur: her antrenman günü için hareketleri (set × tekrar × kg) ve kardiyoyu (dakika, hız, eğim) gir.
+      Yaptığın gün "Yaptım"a dokun; yaktığın kalori son 7 güne yayılarak hedefine eklenir.</div></div>`}
     ${days}
     <button class="btn primary" data-new-day="1" style="width:100%;margin-bottom:10px">＋ Antrenman günü ekle</button>
     <button class="btn" data-quick="1" style="width:100%">🏃 Programsız kardiyo kaydet</button>
@@ -106,6 +124,103 @@ export async function renderSport() {
     <p class="small muted" style="margin-top:12px">Kalori net hesaplanır (dinlenirken zaten harcadığın çıkarılır): koşu bandı ACSM denklemi, bisiklet ve ağırlık Compendium MET değerleri.
       Günlük adımın hedefte zaten var; koşu bandında telefon cebinde değilse çift sayılmaz.
       Hareket görselleri: free-exercise-db (serbest lisans).</p>`;
+}
+
+// ---------- tik: "Yaptım" ----------
+
+async function toggleDone(dayId) {
+  const date = logDate();
+  const existing = (await db.workoutsFor(date)).find((x) => x.dayId === dayId);
+  if (existing) {
+    await db.deleteWorkout(existing.id);
+    render();
+    return toast("Tik kaldırıldı", 5000, { label: "Geri al", fn: async () => {
+      await db.saveWorkout(existing);
+      render();
+    } });
+  }
+  const day = (await db.allProgram()).find((d) => d.id === dayId);
+  if (!day?.items.length) return;
+  const kg = (await weightAt(date)) || 70;
+  const items = day.items.map((it) => ({ ...it }));
+  const e = estimate(items, kg);
+  await db.saveWorkout({ date, dayId, name: day.name, items, minutes: e.minutes, kcal: e.kcal, finishedAt: Date.now() });
+  render();
+  toast(`${day.name}: ${fmtNum(e.kcal)} kcal · hedefe günde +${fmtNum(Math.round(e.kcal / EXERCISE_DAYS))}`);
+}
+
+/** Yapılanı düzelt: yapılmayan hareketi çıkar, kardiyo dakikasını değiştir */
+async function openDoneDetail(woId) {
+  const wo = (await db.allWorkouts()).find((x) => x.id === woId);
+  if (!wo) return;
+  const items = structuredClone(wo.items ?? []);
+  const kg = (await weightAt(wo.date)) || 70;
+  openModal({
+    title: `${wo.name} · ${fmtShort(wo.date)}`,
+    html: `
+      <form class="form" id="doneForm">
+        <p class="small muted" style="margin:0">Yapmadığın hareketin tikini kaldır; kardiyoda süre farklıysa düzelt.</p>
+        <div>${items.map((it, i) => `<div class="chk-row">
+          <input type="checkbox" data-ci="${i}" ${it.skip ? "" : "checked"} />
+          <span class="grow">${it.kind === "cardio" ? "🏃" : "🏋"} ${esc(it.kind === "cardio" ? MACHINES[it.machine] ?? it.machine : it.name)}
+            <span class="small muted">${esc(it.kind === "cardio" ? "" : `${it.sets}×${it.reps}${it.kg ? ` · ${fmtKg(it.kg, it.kg % 1 ? 1 : 0)} kg` : ""}`)}</span></span>
+          ${it.kind === "cardio" ? `<input class="inp" data-cm="${i}" inputmode="decimal" value="${fmtNum(it.minutes)}" aria-label="Dakika" /> dk` : ""}
+        </div>`).join("")}</div>
+        <p class="sheet-total" id="doneTotal"></p>
+        <button class="btn primary" type="submit">Kaydet</button>
+        <button class="btn danger" type="button" data-undo="1">Tiki kaldır</button>
+      </form>`,
+    onMount: (root) => {
+      const f = root.querySelector("#doneForm");
+      const read = () => {
+        f.querySelectorAll("[data-ci]").forEach((c) => (items[Number(c.dataset.ci)].skip = !c.checked));
+        f.querySelectorAll("[data-cm]").forEach((c) => (items[Number(c.dataset.cm)].minutes = num(c.value)));
+        return estimate(items, kg);
+      };
+      const upd = () => (root.querySelector("#doneTotal").textContent = `${fmtNum(read().kcal)} kcal`);
+      f.addEventListener("input", upd);
+      f.addEventListener("change", upd);
+      f.addEventListener("click", async (ev) => {
+        if (!ev.target.dataset.undo) return;
+        await db.deleteWorkout(wo.id);
+        closeModal();
+        toast("Tik kaldırıldı");
+        render();
+      });
+      f.addEventListener("submit", async (ev) => {
+        ev.preventDefault();
+        const e = read();
+        if (items.every((it) => it.skip)) return toast("Hiçbiri yapılmadıysa \"Tiki kaldır\"a bas");
+        await db.saveWorkout({ ...wo, items, kcal: e.kcal, minutes: e.minutes });
+        closeModal();
+        toast(`Güncellendi: ${fmtNum(e.kcal)} kcal`);
+        render();
+      });
+      upd();
+    },
+  });
+}
+
+/** Hareketin nasıl yapıldığı: 2 kare animasyon + kaslar + ekipman + programdaki hedef */
+async function openExerciseInfo(key) {
+  const [dayId, i] = key.split(":");
+  const date = logDate();
+  const done = (await db.workoutsFor(date)).find((x) => x.dayId === dayId);
+  const day = (await db.allProgram()).find((d) => d.id === dayId);
+  const it = (done?.items ?? day?.items)?.[Number(i)];
+  const ex = it && state.exercises.byId.get(it.ex);
+  if (!ex) return;
+  openModal({
+    title: exName(ex),
+    html: `${animHtml(ex)}
+      <div class="kv" style="margin-top:10px">
+        ${ex.m?.length ? `<span>Çalışan bölge</span><span>${esc(ex.m.join(", "))}</span>` : ""}
+        ${ex.e ? `<span>Ekipman</span><span>${esc(ex.e)}</span>` : ""}
+        <span>Programın</span><span>${esc(`${it.sets}×${it.reps}${it.kg ? ` · ${fmtKg(it.kg, it.kg % 1 ? 1 : 0)} kg` : ""}`)} · dinlenme ${fmtNum(it.restSec || DEFAULT_REST)} sn</span>
+      </div>
+      ${ex.a ? `<p class="small muted">${esc(ex.a)}</p>` : ""}
+      ${ex.tr && ex.n !== ex.tr ? `<p class="small muted" style="margin:0">İngilizce adı: ${esc(ex.n)} (salonda ya da videoda aramak için)</p>` : ""}`,
+  });
 }
 
 // ---------- gün düzenleyici ----------
@@ -301,11 +416,12 @@ function openQuickCardio() {
           <label class="bant">Eğim %<input class="inp" name="incline" inputmode="decimal" value="5" /></label>
           <label class="bis" hidden>Zorluk<select class="inp" name="level">${Object.entries(BIKE_LEVEL).map(([k, l]) => `<option value="${k}" ${k === "orta" ? "selected" : ""}>${l}</option>`).join("")}</select></label></div>
         <p class="sheet-total" id="qcTotal"></p>
-        <button class="btn primary" type="submit">Kaydet (${esc(fmtShort(todayISO()))})</button>
+        <button class="btn primary" type="submit">Kaydet (${esc(fmtShort(logDate()))})</button>
       </form>`,
     onMount: async (root) => {
       const f = root.querySelector("#qcForm");
-      const kg = (await weightAt(todayISO())) || 70;
+      const date = logDate();
+      const kg = (await weightAt(date)) || 70;
       let machine = "bant";
       const item = () => ({ kind: "cardio", machine, minutes: num(f.minutes.value), speed: num(f.speed.value), incline: num(f.incline.value), level: f.level.value, done: true });
       const upd = () => (root.querySelector("#qcTotal").textContent = `+${fmtNum(cardioKcal(item(), kg))} kcal${machine === "bant" && num(f.speed.value) > WALK_MAX_KMH ? " (koşu)" : ""}`);
@@ -324,177 +440,14 @@ function openQuickCardio() {
         const it = item();
         if (!(it.minutes > 0)) return toast("Dakikayı gir");
         const kcal = cardioKcal(it, kg);
-        await db.saveWorkout({ date: todayISO(), name: MACHINES[machine], items: [it], minutes: Math.round(it.minutes), kcal, finishedAt: Date.now() });
+        await db.saveWorkout({ date, name: MACHINES[machine], items: [it], minutes: Math.round(it.minutes), kcal, finishedAt: Date.now() });
         closeModal();
-        toast(`+${fmtNum(kcal)} kcal bugünün hedefine eklendi`);
+        toast(`Kardiyo kaydedildi: ${fmtNum(kcal)} kcal (7 güne yayılır)`);
         render();
       });
       upd();
     },
   });
-}
-
-// ---------- antrenman modu ----------
-
-async function lastLogFor(it) {
-  const all = (await db.allWorkouts()).reverse();
-  for (const w of all) {
-    const prev = w.items?.find((x) => x.kind !== "cardio" && ((it.ex && x.ex === it.ex) || x.name === it.name) && x.log?.some((s) => s.done));
-    if (prev) return { date: w.date, sets: prev.log.filter((s) => s.done) };
-  }
-  return null;
-}
-
-async function startWorkout(dayId) {
-  const day = (await db.allProgram()).find((d) => d.id === dayId);
-  if (!day) return;
-  const items = [];
-  for (const it of day.items) {
-    if (it.kind === "cardio") items.push({ ...it, done: false });
-    else {
-      const last = await lastLogFor(it);
-      items.push({
-        ...it,
-        last: last ? `${fmtShort(last.date)}: ${last.sets.map((s) => `${s.reps}×${fmtKg(s.kg, s.kg % 1 ? 1 : 0)}`).join(", ")}` : null,
-        log: Array.from({ length: it.sets }, () => ({ reps: it.reps, kg: it.kg, done: false })),
-      });
-    }
-  }
-  state.workout = { dayId, name: day.name, date: todayISO(), startedAt: Date.now(), items };
-  await saveActive();
-  prefetchImages(day.items);
-  render();
-}
-
-const saveActive = () => db.setSetting("activeWorkout", state.workout);
-
-async function requestWakeLock() {
-  try {
-    if ("wakeLock" in navigator && !wakeLock && document.visibilityState === "visible") {
-      wakeLock = await navigator.wakeLock.request("screen");
-      wakeLock.addEventListener("release", () => (wakeLock = null));
-    }
-  } catch { /* desteklenmiyor */ }
-}
-function releaseWakeLock() {
-  wakeLock?.release().catch(() => {});
-  wakeLock = null;
-}
-
-const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
-
-async function renderWorkout(box) {
-  const wo = state.workout;
-  const kg = (await weightAt(wo.date)) || 70;
-  const cards = wo.items.map((it, i) => {
-    if (it.kind === "cardio") {
-      return `<div class="card wo-card" data-i="${i}">
-        <h4>🏃 ${esc(MACHINES[it.machine])}</h4>
-        <div class="wo-target">Hedef: ${esc(itemSummary(it))}</div>
-        <div class="set-row" style="grid-template-columns:1fr 1fr 1fr 44px">
-          <input class="inp" data-cf="minutes" inputmode="decimal" value="${it.minutes}" aria-label="Dakika" />
-          ${it.machine === "bisiklet"
-            ? `<select class="inp" data-cf="level" style="grid-column:span 2">${Object.entries(BIKE_LEVEL).map(([k, l]) => `<option value="${k}" ${it.level === k ? "selected" : ""}>${l}</option>`).join("")}</select>`
-            : `<input class="inp" data-cf="speed" inputmode="decimal" value="${String(it.speed).replace(".", ",")}" aria-label="Hız" />
-               <input class="inp" data-cf="incline" inputmode="decimal" value="${it.incline}" aria-label="Eğim" />`}
-          <button class="ok" data-cdone="${i}" aria-label="Tamam">✓</button>
-        </div>
-        <div class="small muted" style="margin-top:4px">dk · ${it.machine === "bisiklet" ? "zorluk" : "km/s · eğim %"} — <span data-ckcal="${i}">${fmtNum(cardioKcal(it, kg))}</span> kcal</div>
-      </div>`;
-    }
-    const ex = state.exercises.byId.get(it.ex);
-    return `<div class="card wo-card" data-i="${i}">
-      ${ex ? animHtml(ex) : ""}
-      <h4>${esc(it.name)}</h4>
-      <div class="wo-target">Hedef: ${it.sets}×${it.reps}${it.kg ? ` · ${fmtKg(it.kg, it.kg % 1 ? 1 : 0)} kg` : ""} · dinlenme ${it.restSec || DEFAULT_REST} sn${it.last ? `<br>Geçen sefer ${esc(it.last)}` : ""}</div>
-      <div class="set-row small muted" style="margin-top:6px"><span></span><span class="center">tekrar</span><span class="center">kg</span><span></span></div>
-      ${it.log.map((s, j) => `<div class="set-row ${s.done ? "done" : ""}" data-set="${i}:${j}">
-        <span class="sn">${j + 1}</span>
-        <input class="inp" data-sf="reps" inputmode="numeric" value="${s.reps}" />
-        <input class="inp" data-sf="kg" inputmode="decimal" value="${String(s.kg ?? 0).replace(".", ",")}" />
-        <button class="ok" data-sdone="${i}:${j}" aria-label="Set ${j + 1} tamam">✓</button>
-      </div>`).join("")}
-      <button class="linkbtn" data-addset="${i}" style="margin-top:8px">＋ set</button>
-    </div>`;
-  }).join("");
-
-  box.innerHTML = `
-    <div class="wo-top"><div><div class="small muted">${esc(wo.name)}</div><div class="clock" id="woClock">0:00</div></div>
-      <div style="display:flex;gap:8px"><button class="btn danger" data-wo-cancel="1">Vazgeç</button><button class="btn primary" data-wo-finish="1">Bitir</button></div></div>
-    <div class="rest-bar" id="restBar" hidden><span id="restText">Dinlenme</span><span><button data-rest="30">+30 sn</button> <button data-rest="skip">Geç</button></span></div>
-    ${cards}
-    <p class="small muted center" id="woEst"></p>`;
-  wo.items.forEach((it, i) => {
-    if (it.kind === "cardio" && it.done) box.querySelector(`[data-cdone="${i}"]`)?.closest(".set-row").classList.add("done");
-  });
-  updateEst(kg);
-  clearInterval(clockTimer);
-  const tick = () => {
-    const el = $("#woClock");
-    if (!el || !state.workout) return clearInterval(clockTimer);
-    el.textContent = mmss((Date.now() - state.workout.startedAt) / 1000);
-  };
-  tick();
-  clockTimer = setInterval(tick, 1000);
-  requestWakeLock();
-}
-
-function updateEst(kg) {
-  const el = $("#woEst");
-  if (!el || !state.workout) return;
-  const e = estimate(state.workout.items, kg, { doneOnly: true });
-  el.textContent = `Şu ana kadar: ${e.sets} set${e.kcal ? ` · ~${fmtNum(e.kcal)} kcal` : ""}`;
-}
-
-function startRest(sec) {
-  clearInterval(restTimer);
-  const bar = $("#restBar");
-  if (!bar) return;
-  let end = Date.now() + sec * 1000;
-  bar.hidden = false;
-  const tick = () => {
-    const left = Math.round((end - Date.now()) / 1000);
-    const t = $("#restText");
-    if (!t) return clearInterval(restTimer);
-    if (left <= 0) {
-      t.textContent = "Dinlenme bitti — sıradaki set!";
-      navigator.vibrate?.([200, 100, 200]);
-      clearInterval(restTimer);
-      setTimeout(() => ($("#restBar") && ($("#restBar").hidden = true)), 4000);
-      return;
-    }
-    t.textContent = `Dinlenme ${mmss(left)}`;
-  };
-  startRest.add = (s) => (end += s * 1000);
-  tick();
-  restTimer = setInterval(tick, 500);
-}
-
-async function finishWorkout() {
-  const wo = state.workout;
-  const kg = (await weightAt(wo.date)) || 70;
-  const e = estimate(wo.items, kg, { doneOnly: true });
-  if (!e.sets && !wo.items.some((it) => it.kind === "cardio" && it.done)) {
-    if (!confirm("Hiç set ya da kardiyo tiklenmedi. Yine de bitirilsin mi? (kaydedilmez)")) return;
-    return endWorkout();
-  }
-  const elapsed = Math.round((Date.now() - wo.startedAt) / 60000);
-  await db.saveWorkout({
-    date: wo.date, dayId: wo.dayId, name: wo.name, startedAt: wo.startedAt, finishedAt: Date.now(),
-    minutes: e.minutes || elapsed, kcal: e.kcal,
-    items: wo.items.map(({ last, ...it }) => it),
-  });
-  toast(`Antrenman kaydedildi: +${fmtNum(e.kcal)} kcal hedefe eklendi`, 3500);
-  await endWorkout();
-}
-
-async function endWorkout() {
-  state.workout = null;
-  clearInterval(clockTimer);
-  clearInterval(restTimer);
-  releaseWakeLock();
-  await db.setSetting("activeWorkout", null);
-  render();
 }
 
 // ---------- olaylar ----------
@@ -507,69 +460,14 @@ export function bindSport() {
     const ds = t.dataset;
     if (ds.newDay) return openEditor(null);
     if (ds.editDay) return openEditor((await db.allProgram()).find((d) => d.id === ds.editDay));
-    if (ds.startDay) return startWorkout(ds.startDay);
+    if (ds.doneDay) return toggleDone(ds.doneDay);
+    if (ds.woDetail) return openDoneDetail(ds.woDetail);
+    if (ds.exinfo) return openExerciseInfo(ds.exinfo);
     if (ds.quick) return openQuickCardio();
     if (ds.delWo) {
       if (!confirm("Bu antrenman kaydı silinsin mi? (kalorisi hedeften düşer)")) return;
       await db.deleteWorkout(ds.delWo);
       return render();
     }
-    const wo = state.workout;
-    if (!wo) return;
-    if (ds.woFinish) return finishWorkout();
-    if (ds.woCancel) {
-      if (confirm("Antrenman kaydedilmeden kapatılsın mı?")) endWorkout();
-      return;
-    }
-    if (ds.rest) {
-      if (ds.rest === "skip") {
-        clearInterval(restTimer);
-        $("#restBar").hidden = true;
-      } else startRest.add?.(30);
-      return;
-    }
-    if (ds.sdone) {
-      const [i, j] = ds.sdone.split(":").map(Number);
-      const s = wo.items[i].log[j];
-      s.done = !s.done;
-      t.closest(".set-row").classList.toggle("done", s.done);
-      if (s.done) startRest(wo.items[i].restSec || DEFAULT_REST);
-      await saveActive();
-      return updateEst((await weightAt(wo.date)) || 70);
-    }
-    if (ds.cdone) {
-      const it = wo.items[Number(ds.cdone)];
-      it.done = !it.done;
-      t.closest(".set-row").classList.toggle("done", it.done);
-      await saveActive();
-      return updateEst((await weightAt(wo.date)) || 70);
-    }
-    if (ds.addset) {
-      const it = wo.items[Number(ds.addset)];
-      const prev = it.log[it.log.length - 1] ?? { reps: it.reps, kg: it.kg };
-      it.log.push({ reps: prev.reps, kg: prev.kg, done: false });
-      await saveActive();
-      return render();
-    }
-  });
-  box.addEventListener("input", async (ev) => {
-    const wo = state.workout;
-    const inp = ev.target;
-    if (!wo) return;
-    if (inp.dataset.sf) {
-      const [i, j] = inp.closest("[data-set]").dataset.set.split(":").map(Number);
-      wo.items[i].log[j][inp.dataset.sf] = num(inp.value);
-    } else if (inp.dataset.cf) {
-      const i = Number(inp.closest("[data-i]").dataset.i);
-      const it = wo.items[i];
-      it[inp.dataset.cf] = inp.dataset.cf === "level" ? inp.value : num(inp.value);
-      const kg = (await weightAt(wo.date)) || 70;
-      const k = box.querySelector(`[data-ckcal="${i}"]`);
-      if (k) k.textContent = fmtNum(cardioKcal(it, kg));
-    } else return;
-    saveActive();
-  });
-  document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible" && state.workout && state.view === "sport") requestWakeLock();
   });
 }

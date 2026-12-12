@@ -1,10 +1,11 @@
-// Kilo: Bugün ekranındaki kart, tartı girişi, trend grafiği, regl işaretleme, beklenen vs gerçek.
+// Kilo: Yemek ekranındaki kart, tartı girişi, trend grafiği (regl günleri işaretli), beklenen vs gerçek.
+// Regl işaretleme Regl sekmesinde (js/regl.js).
 import * as db from "./db.js";
 import { $, esc, state, todayISO, addDays, fmtShort, fmtKg, parseNum, toast, render, openModal, closeModal } from "./core.js";
 import { weightTrend, expectedVsActual, periodDaySet, PERIOD_DEFAULT_DAYS, daysBetween } from "./goal.js";
 
 /** Şu an süren regl (bitişi girilmemiş ve varsayılan süresi dolmamış) */
-function activePeriod(periods, today) {
+export function activePeriod(periods, today) {
   return [...periods].reverse().find((p) => p.start <= today && !p.end && daysBetween(p.start, today) < PERIOD_DEFAULT_DAYS + 5);
 }
 
@@ -76,14 +77,13 @@ async function openWeightModal() {
   const date = state.date > today ? today : state.date;
   const existing = weights.find((w) => w.date === date);
   const female = state.profile?.sex !== "erkek";
-  const pActive = female ? activePeriod(periods, today) : null;
 
   let chart = `<p class="small muted">Grafik için birkaç gün tartı gir.</p>`;
   let info = "";
   if (weights.length >= 2) {
     const tr = weightTrend(weights, periods, today).slice(-60);
     chart = chartSvg(tr, periodDaySet(periods, today)) +
-      `<p class="small muted" style="margin:2px 0 0">Çizgi: ortalama (günlük su/tuz dalgalanması süzülür). Noktalar: tartılar.${female ? " Pembe: regl ve öncesi 2 gün (az etkiler)." : ""}</p>`;
+      `<p class="small muted" style="margin:2px 0 0">Çizgi: ortalama (günlük su/tuz dalgalanması süzülür). Noktalar: tartılar.${female ? " Pembe: regl ve öncesi 2 gün (az etkiler; Regl sekmesinden işaretlenir)." : ""}</p>`;
     if (state.profile) {
       const stats = await db.dailyStats();
       const to = addDays(today, -1);
@@ -99,7 +99,6 @@ async function openWeightModal() {
   }
 
   const list = [...weights].reverse().slice(0, 14).map((w) => `<div class="hist-row"><span>${esc(fmtShort(w.date))}</span><span>${fmtKg(w.kg)} kg <button class="linkbtn" data-wdel="${w.date}" style="color:var(--bad);margin-left:8px">sil</button></span></div>`).join("");
-  const plist = [...periods].reverse().slice(0, 6).map((p) => `<div class="hist-row"><span>${esc(fmtShort(p.start))} – ${p.end ? esc(fmtShort(p.end)) : `(${PERIOD_DEFAULT_DAYS} gün varsayıldı)`}</span><button class="linkbtn" data-pdel="${p.id}" style="color:var(--bad)">sil</button></div>`).join("");
 
   openModal({
     title: "Tartı",
@@ -113,17 +112,6 @@ async function openWeightModal() {
         <button class="btn primary" type="submit">Kaydet</button>
         <p class="small muted" style="margin:0">En iyisi sabah, tuvaletten sonra, aç karnına. Her gün tartılmak şart değil; haftada 2–3 yeter.</p>
       </form>
-      ${female ? `<div class="card" style="margin:12px 0;padding:12px 14px">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-          <span>🩸 Regl ${pActive ? `<b>${esc(fmtShort(pActive.start))}</b>'de başladı` : ""}</span>
-          ${pActive ? `<button class="btn" data-pend="${pActive.id}">Bitti</button>` : `<button class="btn" data-pstart="1">Bugün başladı</button>`}
-        </div>
-        <p class="small muted" style="margin:6px 0 0">Regl öncesi ve sırasında su tutulur (~0,5 kg). Bu günler ortalamayı az etkiler; uyarlama önerisi beklemeye alınır. Bitişi girmezsen ${PERIOD_DEFAULT_DAYS} gün sayılır.</p>
-        <details class="sub-details" style="margin-top:6px"><summary>Geçmiş tarih gir</summary>
-          <div class="row" style="margin-top:6px"><input class="inp" type="date" id="pDate" max="${today}" /><button class="btn" data-pstart="past">Başladı</button></div>
-        </details>
-        ${plist ? `<div style="margin-top:6px">${plist}</div>` : ""}
-      </div>` : ""}
       ${chart}
       ${info}
       ${list ? `<h3 class="section-title">Tartılar</h3><div class="card" style="padding:6px 14px">${list}</div>` : ""}`,
@@ -144,24 +132,6 @@ async function openWeightModal() {
         if (t.dataset.wdel) {
           if (!confirm(`${fmtShort(t.dataset.wdel)} tartısı silinsin mi?`)) return;
           await db.deleteWeight(t.dataset.wdel);
-          return openWeightModal().then(render);
-        }
-        if (t.dataset.pdel) {
-          await db.deletePeriod(t.dataset.pdel);
-          return openWeightModal().then(render);
-        }
-        if (t.dataset.pstart) {
-          const start = t.dataset.pstart === "past" ? root.querySelector("#pDate").value : today;
-          if (!start) return toast("Tarih seç");
-          if (periods.some((p) => p.start === start)) return toast("Bu tarih zaten kayıtlı");
-          await db.savePeriod({ start });
-          toast("Regl başlangıcı kaydedildi");
-          return openWeightModal().then(render);
-        }
-        if (t.dataset.pend) {
-          const p = periods.find((x) => x.id === t.dataset.pend);
-          if (p) await db.savePeriod({ ...p, end: today });
-          toast("Regl bitişi kaydedildi");
           return openWeightModal().then(render);
         }
       });

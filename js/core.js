@@ -74,12 +74,24 @@ export function pretty(name) {
 export const lower = (s) => String(s ?? "").toLocaleLowerCase("tr-TR");
 
 let toastTimer;
-export function toast(msg, ms = 2400) {
+/** Kısa bildirim. action: { label, fn } verilirse yanında düğme çıkar (ör. "Geri al"). */
+export function toast(msg, ms = 2400, action = null) {
   const t = $("#toast");
-  t.textContent = msg;
+  t.replaceChildren(document.createTextNode(msg));
+  t.classList.toggle("has-action", !!action);
+  if (action) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = action.label;
+    b.onclick = () => {
+      t.hidden = true;
+      action.fn();
+    };
+    t.append(b);
+  }
   t.hidden = false;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => (t.hidden = true), ms);
+  toastTimer = setTimeout(() => (t.hidden = true), action ? Math.max(ms, 5000) : ms);
 }
 
 // ---------- durum ----------
@@ -95,11 +107,12 @@ export const state = {
   exercises: null,
   addMeal: defaultMeal(),
   sel: {}, // menü seçimleri: { "tarih:kart": { checked: {idx: qty}, swaps: {idx: food}, extras: [food], tab } }
+  flow: null, // açık Ekle penceresi: { step: "meal"|"place"|"menu"|"other", meal, cardId }
+  menuTab: "normal", // Menü sekmesinde SAÜ normal/diyet
   sheet: null,
   modal: null,
   profile: null,
   legacyGoal: 2000,
-  workout: null, // devam eden antrenman
 };
 
 // ---------- görünüm kaydı ----------
@@ -108,13 +121,23 @@ const views = {};
 export const registerView = (name, fn) => (views[name] = fn);
 let headerFn = () => {};
 export const registerHeader = (fn) => (headerFn = fn);
+let flowFn = () => {};
+export const registerFlow = (fn) => (flowFn = fn);
 
+/** Ekle penceresi açıksa yalnızca onu, değilse geçerli sekmeyi yeniden çizer */
 export async function render() {
   headerFn();
+  if (state.flow) return flowFn();
   await views[state.view]?.();
 }
 
 export function setView(view) {
+  if (state.flow) {
+    // sekme değişirse Ekle penceresi kapanır
+    state.flow = null;
+    $("#addFlow").hidden = true;
+    document.body.classList.remove("flow-open");
+  }
   state.view = view;
   $$(".view").forEach((v) => (v.hidden = v.dataset.view !== view));
   $$(".tab").forEach((t) => t.classList.toggle("active", t.dataset.tab === view));
@@ -195,16 +218,23 @@ export async function weightAt(date) {
   return Number(state.profile?.weight) || null;
 }
 
-/** Günün hedefleri (profil yoksa eski sabit hedef) */
+/** Sporun hedefe etkisi: o gün dahil son 7 günün spor kalorisi ÷ 7 (yemek hedefi günden güne zıplamaz) */
+export const EXERCISE_DAYS = 7;
+export async function exerciseFor(date) {
+  const list = await db.workoutsBetween(addDays(date, -(EXERCISE_DAYS - 1)), date);
+  const week = list.reduce((t, w) => t + (w.kcal || 0), 0);
+  return { avg: Math.round(week / EXERCISE_DAYS), week, days: new Set(list.map((w) => w.date)).size };
+}
+
+/** Günün hedefleri (profil yoksa eski sabit hedef). exerciseKcal: 7 günlük spor ortalaması */
 export async function targetsFor(date) {
-  const workouts = await db.workoutsFor(date);
-  const exercise = workouts.reduce((t, w) => t + (w.kcal || 0), 0);
-  if (!hasProfile()) {
-    return { goal: state.legacyGoal + exercise, legacy: true, exerciseKcal: exercise, protein: null, proteinMin: null };
-  }
+  const ex = await exerciseFor(date);
+  const exercise = ex.avg;
+  const legacy = { goal: state.legacyGoal + exercise, legacy: true, exerciseKcal: exercise, exerciseWeek: ex.week, protein: null, proteinMin: null };
+  if (!hasProfile()) return legacy;
   const kg = await weightAt(date);
-  if (!kg) return { goal: state.legacyGoal + exercise, legacy: true, exerciseKcal: exercise, protein: null, proteinMin: null };
-  return { ...computeTargets(state.profile, kg, exercise), kg, legacy: false };
+  if (!kg) return legacy;
+  return { ...computeTargets(state.profile, kg, exercise), kg, exerciseWeek: ex.week, legacy: false };
 }
 
 // ---------- alt pencere (modal) ----------
