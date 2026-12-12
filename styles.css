@@ -444,7 +444,7 @@ details > summary { list-style-position: inside; }
 .edit-item { border-top: 1px solid var(--line); padding: 10px 0; display: flex; gap: 10px; align-items: flex-start; }
 .edit-item:first-child { border-top: 0; }
 .edit-item .grow { flex: 1; min-width: 0; }
-.edit-item .nums { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 6px; }
+.edit-item .nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 6px; }
 .edit-item .nums label { font-size: 11px; color: var(--muted); display: flex; flex-direction: column; gap: 2px; }
 .edit-item .inp { padding: 7px 8px; font-size: 15px; border-radius: 9px; }
 .edit-item .del { border: 0; background: none; color: var(--bad); font-size: 18px; }

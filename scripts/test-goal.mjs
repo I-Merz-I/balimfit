@@ -59,7 +59,7 @@ t("Koşu bandı ACSM: 71 kg, 5,5 km/h, %8, 30 dk ≈ 240 net", () => {
 });
 t("MET: ağırlık 45 dk normal ≈ 133; süre tahmini", () => {
   assert.equal(G.metKcal(G.MET.agirlik.normal, 45, 71), 133);
-  assert.equal(G.strengthMinutes(15, 90), 33);
+  assert.equal(G.strengthMinutes(15, 180), 32); // 5 hareket × 3 set × 12 tekrar
 });
 t("Trend: %10 üstel ortalama, boş günler doğrusal", () => {
   const tr = G.weightTrend([{ date: "2026-12-01", kg: 70 }, { date: "2026-12-03", kg: 72 }], [], "2026-12-05");

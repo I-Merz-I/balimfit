@@ -10,7 +10,6 @@ import { treadmillKcal, metKcal, MET, strengthMinutes, WALK_MAX_KMH } from "./go
 
 const MACHINES = { bant: "Koşu bandı", bisiklet: "Bisiklet" };
 const BIKE_LEVEL = { hafif: "Hafif", orta: "Orta", zor: "Zor" };
-const DEFAULT_REST = 90;
 
 let editing = null; // düzenlenen gün
 let prefetched = false;
@@ -33,7 +32,7 @@ function cardioKcal(it, kg) {
 
 /** items: program kalemleri ya da yapılanlar (skip: true olanlar sayılmaz). Döner { kcal, minutes, sets } */
 function estimate(items, kg) {
-  let kcal = 0, minutes = 0, sets = 0, restSum = 0;
+  let kcal = 0, minutes = 0, sets = 0, reps = 0;
   for (const it of items) {
     if (it.skip) continue;
     if (it.kind === "cardio") {
@@ -42,11 +41,11 @@ function estimate(items, kg) {
     } else {
       const n = Number(it.sets) || 0;
       sets += n;
-      restSum += n * (Number(it.restSec) || DEFAULT_REST);
+      reps += n * (Number(it.reps) || 0);
     }
   }
   if (sets) {
-    const sm = strengthMinutes(sets, restSum / sets);
+    const sm = strengthMinutes(sets, reps);
     minutes += sm;
     kcal += metKcal(MET.agirlik.normal, sm, kg);
   }
@@ -121,7 +120,7 @@ export async function renderSport() {
     <button class="btn primary" data-new-day="1" style="width:100%;margin-bottom:10px">＋ Antrenman günü ekle</button>
     <button class="btn" data-quick="1" style="width:100%">🏃 Programsız kardiyo kaydet</button>
     ${hist ? `<h3 class="section-title">Geçmiş</h3><div class="card" style="padding:6px 14px">${hist}</div>` : ""}
-    <p class="small muted" style="margin-top:12px">Kalori net hesaplanır (dinlenirken zaten harcadığın çıkarılır): koşu bandı ACSM denklemi, bisiklet ve ağırlık Compendium MET değerleri.
+    <p class="small muted" style="margin-top:12px">Kalori net hesaplanır (dinlenirken zaten harcadığın çıkarılır): koşu bandı ACSM denklemi, bisiklet ve ağırlık Compendium MET değerleri. Ağırlıkta süre set × tekrardan tahmin edilir (dinlenme girilmez).
       Günlük adımın hedefte zaten var; koşu bandında telefon cebinde değilse çift sayılmaz.
       Hareket görselleri: free-exercise-db (serbest lisans).</p>`;
 }
@@ -216,7 +215,7 @@ async function openExerciseInfo(key) {
       <div class="kv" style="margin-top:10px">
         ${ex.m?.length ? `<span>Çalışan bölge</span><span>${esc(ex.m.join(", "))}</span>` : ""}
         ${ex.e ? `<span>Ekipman</span><span>${esc(ex.e)}</span>` : ""}
-        <span>Programın</span><span>${esc(`${it.sets}×${it.reps}${it.kg ? ` · ${fmtKg(it.kg, it.kg % 1 ? 1 : 0)} kg` : ""}`)} · dinlenme ${fmtNum(it.restSec || DEFAULT_REST)} sn</span>
+        <span>Programın</span><span>${esc(`${it.sets}×${it.reps}${it.kg ? ` · ${fmtKg(it.kg, it.kg % 1 ? 1 : 0)} kg` : ""}`)}</span>
       </div>
       ${ex.a ? `<p class="small muted">${esc(ex.a)}</p>` : ""}
       ${ex.tr && ex.n !== ex.tr ? `<p class="small muted" style="margin:0">İngilizce adı: ${esc(ex.n)} (salonda ya da videoda aramak için)</p>` : ""}`,
@@ -241,9 +240,9 @@ function showEditor() {
           <div class="nums">
             <label>Dakika<input class="inp" data-f="minutes" inputmode="decimal" value="${it.minutes ?? ""}" /></label>
             ${it.machine === "bisiklet"
-              ? `<label style="grid-column:span 3">Zorluk<select class="inp" data-f="level">${Object.entries(BIKE_LEVEL).map(([k, l]) => `<option value="${k}" ${it.level === k ? "selected" : ""}>${l}</option>`).join("")}</select></label>`
+              ? `<label style="grid-column:span 2">Zorluk<select class="inp" data-f="level">${Object.entries(BIKE_LEVEL).map(([k, l]) => `<option value="${k}" ${it.level === k ? "selected" : ""}>${l}</option>`).join("")}</select></label>`
               : `<label>Hız km/s<input class="inp" data-f="speed" inputmode="decimal" value="${it.speed != null ? String(it.speed).replace(".", ",") : ""}" /></label>
-                 <label>Eğim %<input class="inp" data-f="incline" inputmode="decimal" value="${it.incline ?? ""}" /></label><span></span>`}
+                 <label>Eğim %<input class="inp" data-f="incline" inputmode="decimal" value="${it.incline ?? ""}" /></label>`}
           </div>
         </div>
         <button type="button" class="del" data-rm="${i}" aria-label="Kaldır">✕</button>
@@ -259,7 +258,6 @@ function showEditor() {
           <label>Set<input class="inp" data-f="sets" inputmode="numeric" value="${it.sets ?? ""}" /></label>
           <label>Tekrar<input class="inp" data-f="reps" inputmode="numeric" value="${it.reps ?? ""}" /></label>
           <label>Kg<input class="inp" data-f="kg" inputmode="decimal" value="${it.kg ? String(it.kg).replace(".", ",") : ""}" /></label>
-          <label>Dinlen. sn<input class="inp" data-f="restSec" inputmode="numeric" value="${it.restSec ?? DEFAULT_REST}" /></label>
         </div>
         <div class="ex-prev" data-prev-box="${i}"></div>
       </div>
@@ -286,7 +284,7 @@ function showEditor() {
           const it = editing.items[Number(row.dataset.i)];
           row.querySelectorAll("[data-f]").forEach((inp) => {
             const f = inp.dataset.f;
-            it[f] = f === "level" ? inp.value : num(inp.value, f === "restSec" ? DEFAULT_REST : 0);
+            it[f] = f === "level" ? inp.value : num(inp.value, 0);
           });
         });
       };
@@ -389,10 +387,10 @@ function openExercisePicker() {
         const b = ev.target.closest("button.pick");
         if (!b) return;
         if (b.dataset.custom) {
-          editing.items.push({ kind: "strength", ex: null, name: input.value.trim(), sets: 3, reps: 12, kg: 0, restSec: DEFAULT_REST });
+          editing.items.push({ kind: "strength", ex: null, name: input.value.trim(), sets: 3, reps: 12, kg: 0 });
         } else {
           const x = results[Number(b.dataset.i)];
-          editing.items.push({ kind: "strength", ex: x.i, name: exName(x), sets: 3, reps: 12, kg: 0, restSec: DEFAULT_REST });
+          editing.items.push({ kind: "strength", ex: x.i, name: exName(x), sets: 3, reps: 12, kg: 0 });
         }
         showEditor();
       });

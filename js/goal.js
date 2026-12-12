@@ -309,7 +309,13 @@ export const MET = {
 
 export const metKcal = (met, minutes, kg) => (met > 1 && minutes > 0 && kg > 0 ? Math.round((met - 1) * kg * (minutes / 60)) : 0);
 
-/** Ağırlık antrenmanı süresi tahmini: set başına ~40 sn iş + dinlenme */
-export function strengthMinutes(totalSets, restSec = 90) {
-  return Math.round((totalSets * (40 + restSec)) / 60);
+/**
+ * Ağırlık antrenmanı süresi tahmini, yalnızca set ve tekrardan: tekrar başına ~3 sn iş + set başına ~90 sn
+ * (hazırlık + toparlanma; ağırlık MET değeri setler arası molaları da içeren normal bir antrenmana göredir).
+ * Dinlenme süresi girilmez, gün gün değişebildiği için sabit ortalama kullanılır.
+ */
+export const REP_SEC = 3;
+export const SET_OVERHEAD_SEC = 90;
+export function strengthMinutes(totalSets, totalReps) {
+  return Math.round((totalReps * REP_SEC + totalSets * SET_OVERHEAD_SEC) / 60);
 }
