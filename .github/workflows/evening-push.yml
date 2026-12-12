@@ -1,0 +1,29 @@
+name: Akşam bildirimi
+
+on:
+  schedule:
+    - cron: "0 18 * * *" # her gün 21:00 (Türkiye saati); GitHub birkaç dakika geciktirebilir
+  workflow_dispatch: # GitHub'da "Run workflow" ile elle deneme
+
+permissions:
+  contents: read
+
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Bildirim sinyalini gönder
+        env:
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          PUSH_SUBSCRIPTION: ${{ secrets.PUSH_SUBSCRIPTION }}
+        run: node scripts/send-push.mjs

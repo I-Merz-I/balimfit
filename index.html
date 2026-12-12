@@ -182,6 +182,21 @@
         <button class="btn primary" type="submit">Kaydet</button>
       </form>
 
+      <div class="card form" id="pushCard">
+        <h3 class="card-title">Akşam bildirimi</h3>
+        <p class="small muted">Her akşam ~21:00'de: öğün eksikse "kaydetmeyi unuttun mu?", değilse günün özeti. Bildirimi telefon kendi kayıtlarından hazırlar; kayıtların hiçbir yere gitmez.</p>
+        <p class="small" id="pushStatus">—</p>
+        <button class="btn primary" type="button" id="pushBtn" hidden>Bildirimleri aç</button>
+        <div id="pushSetup" hidden>
+          <p class="small muted">Tek seferlik kurulum: aşağıdaki metni kopyala → GitHub'da depo → <b>Settings → Secrets and variables → Actions → New repository secret</b> → ad: <b>PUSH_SUBSCRIPTION</b>, değer: bu metin. Bildirimleri kapatıp açarsan metin değişir; sırrı güncelle.</p>
+          <textarea id="pushSubText" readonly rows="3" style="width:100%;font-size:11px"></textarea>
+          <div class="row">
+            <button class="btn" type="button" id="pushCopy">Kopyala</button>
+            <button class="btn" type="button" id="pushTest">Şimdi dene</button>
+          </div>
+        </div>
+      </div>
+
       <div class="card">
         <h3 class="card-title">Menü verisi</h3>
         <p class="small" id="dataStatus">—</p>

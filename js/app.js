@@ -1,4 +1,5 @@
 import * as db from "./db.js";
+import * as push from "./push.js";
 import {
   $, $$, esc, state, MEALS, MAX_FUTURE_DAYS, mealDat, mealLabel, todayISO, addDays, isoToDate, fmtLong, fmtDayLetter,
   fmtQty, fmtNum, fmtKg, fmtMacros, parseNum, defaultMeal, pretty, lower, toast, registerView, registerHeader, render,
@@ -74,6 +75,10 @@ registerView("today", async () => {
   const tot = sumEntries(entries);
   const goal = targets.goal;
   const left = goal - tot.kcal;
+  // akşam bildirimi (service worker) bugünün hedefini buradan okur
+  if (state.date === todayISO() && !targets.legacy) {
+    db.setSetting("todayGoal", { date: state.date, goal, base: goal - (targets.exerciseKcal || 0), protein: targets.protein || 0 });
+  }
 
   $("#eatenKcal").textContent = fmtNum(tot.kcal);
   $("#goalKcal").textContent = fmtNum(goal);
@@ -658,6 +663,7 @@ registerView("settings", async () => {
   $("#geminiStatus").textContent = key ? `Kayıtlı (${(await db.getSetting("geminiModel", "")) || "model ilk kullanımda seçilecek"}).` : "Anahtar yok: yazı/foto ile ekleme kapalı.";
 
   $("#aiMode").value = await db.getSetting("aiMode", "hizli");
+  await renderPush();
   const tkey = await db.getSetting("tavilyKey", "");
   $("#tavilyForm").key.value = tkey ? "••••••••" + tkey.slice(-4) : "";
   $("#tavilyStatus").textContent = tkey ? "Kayıtlı: yapay zekâ önce internette arar." : "Anahtar yok: yapay zekâ internette aramadan tahmin eder.";
@@ -969,6 +975,36 @@ function bindEvents() {
     toast(v ? "Anahtar kaydedildi" : "Anahtar silindi");
     render();
   });
+  $("#pushBtn").onclick = async () => {
+    try {
+      if (await push.currentSubscription()) {
+        await push.disablePush();
+        await db.setSetting("pushSub", null);
+        toast("Bildirimler kapatıldı");
+      } else {
+        const sub = await push.enablePush();
+        await db.setSetting("pushSub", sub);
+        toast("Bildirimler açıldı");
+      }
+    } catch (err) {
+      toast(err.message || String(err));
+    }
+    renderPush();
+  };
+  $("#pushCopy").onclick = async () => {
+    const t = $("#pushSubText");
+    try {
+      await navigator.clipboard.writeText(t.value);
+      toast("Kopyalandı");
+    } catch {
+      t.select();
+      toast("Seçildi: Kopyala'ya bas");
+    }
+  };
+  $("#pushTest").onclick = async () => {
+    await push.testNotification();
+    toast("Deneme bildirimi gönderildi");
+  };
   $("#aiMode").addEventListener("change", async (ev) => {
     await db.setSetting("aiMode", ev.target.value);
     toast(ev.target.value === "dikkatli" ? "Dikkatli mod: en güçlü model (yavaş)" : "Hızlı mod");
@@ -1021,6 +1057,23 @@ function bindEvents() {
     await loadMenu();
     if (!state.workout) render();
   });
+}
+
+/** Ayarlar → Akşam bildirimi kartı */
+async function renderPush() {
+  const status = $("#pushStatus"), btn = $("#pushBtn"), setup = $("#pushSetup");
+  if (!push.pushSupported()) {
+    status.textContent = push.isStandalone() ? "Bu cihaz bildirimleri desteklemiyor (iOS 16.4 ve sonrası gerekir)." : "Önce uygulamayı Ana Ekrana ekle ve oradan aç; iPhone bildirimleri yalnızca öyle izin veriyor.";
+    btn.hidden = true;
+    setup.hidden = true;
+    return;
+  }
+  const sub = await push.currentSubscription().catch(() => null);
+  btn.hidden = false;
+  btn.textContent = sub ? "Bildirimleri kapat" : "Bildirimleri aç";
+  status.textContent = sub ? "Açık. Her akşam ~21:00'de gelir (GitHub birkaç dakika geciktirebilir)." : "Kapalı.";
+  setup.hidden = !sub;
+  if (sub) $("#pushSubText").value = JSON.stringify(sub.toJSON());
 }
 
 async function exportBackup() {

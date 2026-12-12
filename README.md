@@ -36,6 +36,19 @@ iPhone (Safari / ana ekran) ← GitHub Pages ← index.html + js/ ─┘
 - **Kilo:** tartı, %10 üstel ortalama trend, regl işaretleme (o günler trendi az etkiler), beklenen vs gerçek.
 - **Spor:** kullanıcının kendi programı (set × tekrar × kg, koşu bandı dk/hız/eğim, bisiklet), hareket görselleri,
   antrenman modu (set tikleri, dinlenme sayacı, ekran açık kalır). Net kalori o günün hedefine eklenir.
+- **Akşam bildirimi (~21:00):** öğün eksikse "kaydetmeyi unuttun mu?", değilse günün özeti. GitHub içeriksiz bir
+  sinyal gönderir, metni telefon kendi kayıtlarından oluşturur (kayıtlar telefondan çıkmaz).
+
+## Yayın ve bildirim kurulumu
+
+1. Uygulama GitHub Pages'ta yayında: `https://i-merz-i.github.io/kalori-takibi/`. iPhone'da Safari ile aç →
+   Paylaş → **Ana Ekrana Ekle**.
+2. Bildirim (iOS 16.4+, yalnızca ana ekrandan açılan uygulamada): Ayarlar → **Akşam bildirimi → Bildirimleri aç** →
+   çıkan metni kopyala → GitHub'da depo → Settings → Secrets and variables → Actions → New repository secret:
+   ad `PUSH_SUBSCRIPTION`, değer bu metin. "Şimdi dene" bildirimin nasıl görüneceğini hemen gösterir.
+3. `VAPID_PRIVATE_KEY` sırrı bir kez eklendi (açık eşi `js/push.js` içinde). Kaybolursa yeni çift üret
+   (`npx web-push generate-vapid-keys`), açık anahtarı `js/push.js`'e, gizliyi sırra koy, bildirimleri telefonda kapatıp aç.
+4. Deneme: depoda Actions → **Akşam bildirimi** → Run workflow.
 
 ## Dosyalar
 
@@ -50,6 +63,7 @@ iPhone (Safari / ana ekran) ← GitHub Pages ← index.html + js/ ─┘
 | `js/goal.js` | Hedef, trend, uyarlama ve spor kalorisi hesapları (saf fonksiyonlar) |
 | `js/db.js` | Telefondaki veritabanı (öğünler, yiyeceklerim, tartı, regl, program, antrenman, yedek) |
 | `js/search.js`, `js/outside-foods.js`, `js/foods.js` | Birleşik arama, dışarıda yenenler listesi, genel liste + tahmin |
+| `js/push.js`, `scripts/send-push.mjs` | Akşam bildirimi: telefonda abonelik, GitHub'dan sinyal gönderme |
 | `js/gemini.js`, `js/websearch.js`, `js/barcode.js`, `js/vendor/zxing.min.js` | Yazı/foto tahmini, internet araması (Tavily), barkod okuma (ZXing, Apache-2.0) |
 | `sw.js`, `manifest.webmanifest`, `icons/` | Ana ekrana eklenme ve çevrimdışı çalışma |
 | `scripts/fetch-menus.mjs` | Menüleri çeker → `data/menu.json` (KYK: kepce.org, yedek kykyemek.com) |
@@ -60,11 +74,12 @@ iPhone (Safari / ana ekran) ← GitHub Pages ← index.html + js/ ─┘
 | `scripts/lib/nutrition.mjs` | Yemeklerin 100 g besin değerleri + porsiyon tablosu |
 | `scripts/lib/estimate.mjs`, `dish-parse.mjs` | Yemek adını çözümleme ("Gar.Tav.Şinitzel", "A + B") ve hesap |
 | `data/kyk-gramaj.json` | KYK resmi yemek gramaj listesi (GSB) |
-| `data/kyk-algotur.json` | KYK Al Götür paketlerinin içeriği (boşsa uygulama kaloriyi sorar) |
+| `data/kyk-algotur.json` | KYK Al Götür paketlerinin içeriği (kalem kalem seçilebilir) |
 | `data/overrides.json` | (isteğe bağlı) Elle kalori düzeltmeleri, en yüksek öncelik |
 | `scripts/make-icons.mjs` | İkonları üretir |
 | `.github/workflows/menus.yml` | Menüleri her gün çeker |
 | `.github/workflows/maintenance.yml` | Her ayın 1'i: geçmiş menüler + yemek veritabanı + hareket listesi |
+| `.github/workflows/evening-push.yml` | Her akşam 21:00 bildirim sinyali |
 
 ## Bilgisayarda çalıştırma
 
@@ -86,7 +101,7 @@ node scripts/test-goal.mjs         # hedef hesabı testleri
 - **Üniversite menüsü** `menu.sabis.sakarya.edu.tr/Home/GetirGunlukMenu` adresinden alınır.
 - GitHub, 60 gün boyunca hiç işlem görmeyen depolarda zamanlanmış görevleri kapatabilir. Menüler gelmemeye başlarsa
   depodaki **Actions** sekmesinden görevi yeniden etkinleştir.
-- Arayüz değişikliklerinden sonra `sw.js` içindeki `CACHE` sürümünü artırmak iyi olur (şu an `kalori-v11`).
+- Arayüz değişikliklerinden sonra `sw.js` içindeki `CACHE` sürümünü artırmak iyi olur (şu an `kalori-v12`).
 - **Porsiyonlar:** KYK için GSB'nin resmi gramaj listesi (`data/kyk-gramaj.json`; kaynak: kepce açık kaynak
   projesindeki İstanbul İl Müdürlüğü listesi, gramajları Bakanlık belirler). SAÜ resmi gramaj yayımlamıyor; SAÜ
   sitesindeki değerlerden yemek türü başına ortanca oranla kalibre edildi (raporda tablo var).
