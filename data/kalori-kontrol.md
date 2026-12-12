@@ -1,6 +1,6 @@
 # Kalori kontrol raporu
 
-Oluşturma: 2026-12-11 — `node scripts/build-food-db.mjs`
+Oluşturma: 2026-12-12 — `node scripts/build-food-db.mjs`
 
 ## Özet
 - Toplam **1132** yemek (SAÜ 669, KYK 463); sitede kalorisi olan: **513**.
@@ -200,6 +200,7 @@ Oluşturma: 2026-12-11 — `node scripts/build-food-db.mjs`
 | KYK | Çikolatalı Muzlu Yaş Pasta | 460 | 348 | **348** | +32% | çikolatalı muzlu yaş pasta 120g=348 | site değeri %25'ten fazla farklı; hesaplanan kullanıldı |
 | SAU | Acılı Köylü Çorba | 200 | 151 | **151** | +32% | acılı köylü çorba 250g=138 + ×1.1 (SAÜ porsiyon) | site değeri %25'ten fazla farklı; hesaplanan kullanıldı |
 | KYK | Kaşarlı Omlet | 224 | 323 | **323** | -31% | kaşarlı omlet 150g=323 | site değeri %25'ten fazla farklı; hesaplanan kullanıldı |
+| KYK | Tavuklu Sultan Kebabı | 310 | 450 | **450** | -31% | tavuklu sultan kebap 250g=450 | site değeri %25'ten fazla farklı; hesaplanan kullanıldı |
 | SAU | Fırında Tavuk But (Garnitür) | 400 | 581 | **581** | -31% | fırında tavuk but 250g=475 + garnitür (yan) 100g=130 + ×0.96 (SAÜ porsiyon) | site değeri %25'ten fazla farklı; hesaplanan kullanıldı |
 | SAU | Köylü Çorba | 198 | 151 | **151** | +31% | köylü çorba 250g=138 + ×1.1 (SAÜ porsiyon) | site değeri %25'ten fazla farklı; hesaplanan kullanıldı |
 | SAU | Rosto Köfte | 270 | 392 | **392** | -31% | rosto köfte 250g=450 + ×0.87 (SAÜ porsiyon) | site değeri %25'ten fazla farklı; hesaplanan kullanıldı |
@@ -213,7 +214,6 @@ Oluşturma: 2026-12-11 — `node scripts/build-food-db.mjs`
 | SAU | Zey.Yağ. Brokoli | 133 | 190 | **190** | -30% | zeytinyağlı brokoli 200g=130 + ×1.46 (SAÜ porsiyon) | site değeri %25'ten fazla farklı; hesaplanan kullanıldı |
 | KYK | Kuru Dolma | 198 | 280 | **280** | -29% | kuru dolma 200g=280 | site değeri %25'ten fazla farklı; hesaplanan kullanıldı |
 | KYK | Tavuk Külbastı + Elma Dilim Patates | 400 | 560 | **560** | -29% | tavuk külbastı 200g=360 + elma dilim patates (yan) 100g=200 | site değeri %25'ten fazla farklı; hesaplanan kullanıldı |
-| KYK | Tavuklu Sultan Kebabı | 310 | 438 | **438** | -29% | tavuklu sultan kebap 250g=438 | site değeri %25'ten fazla farklı; hesaplanan kullanıldı |
 | SAU | Balık Izgara *(diyet)* | 310 | 240 | **240** | +29% | balık ızgara 150g=270 + ×0.89 (diyet, SAÜ porsiyon) | site değeri %25'ten fazla farklı; hesaplanan kullanıldı |
 | SAU | Elma | 116 | 90 | **90** | +29% | elma 170g=88 + ×1.02 (SAÜ porsiyon) | site değeri %25'ten fazla farklı; hesaplanan kullanıldı |
 | SAU | Fırın Makarna | 339 | 263 | **263** | +29% | fırın makarna 150g=263 | site değeri %25'ten fazla farklı; hesaplanan kullanıldı |
@@ -695,7 +695,7 @@ Oluşturma: 2026-12-11 — `node scripts/build-food-db.mjs`
 | SAU | Etli Kabak Dolma (Yoğurtlu) *(diyet)* | – | 200 | **200** |  | etli kabak dolma 200g=220 + yoğurt sos (yan) 50g=30 + ×0.8 (diyet) |  |
 | SAU | Etli Kış Türlüsü *(diyet)* | – | 215 | **215** |  | etli kış türlü 200g=184 + ×1.17 (diyet, SAÜ porsiyon) |  |
 | SAU | Etli Patates *(diyet)* | – | 245 | **245** |  | etli patates 200g=210 + ×1.17 (diyet, SAÜ porsiyon) |  |
-| KYK | Etli Sultan Kebabı | – | 475 | **475** |  | etli sultan kebap 250g=475 |  |
+| KYK | Etli Sultan Kebabı | – | 480 | **480** |  | etli sultan kebap 250g=480 |  |
 | SAU | ETSİZ BARBUNYA YEMEĞİ (MERKEZ YEMEKHANEDE) | – | 278 | **278** |  | etsiz barbunya 200g=230 + ×1.21 (SAÜ porsiyon) |  |
 | SAU | ETSİZ BARBUNYA YEMEĞİ (MERKEZ YEMEKHANEDE) | – | 278 | **278** |  | etsiz barbunya 200g=230 + ×1.21 (SAÜ porsiyon) |  |
 | SAU | ETSİZ BEZELYE YEMEĞİ (MERKEZ YEMEKHANEDE) | – | 248 | **248** |  | etsiz bezelye 200g=170 + ×1.46 (SAÜ porsiyon) |  |
@@ -756,7 +756,7 @@ Oluşturma: 2026-12-11 — `node scripts/build-food-db.mjs`
 | KYK | Hasanpaşa Köfte | – | 340 | **340** |  | hasanpaşa köfte 200g=340 |  |
 | KYK | Haşlanmış Patates + Domates-Salatalık | – | 146 | **146** |  | haşlanmış patates 150g=128 + domates-salatalık (yan) 100g=18 |  |
 | KYK | Hatay Usulü Biberli Ekmek | – | 383 | **383** |  | hatay usulü biberli ekmek 150g=383 |  |
-| KYK | Havuç Aysberg Salatası | – | 18 | **18** |  | havuç aysberg salata 50g=18 |  |
+| KYK | Havuç Aysberg Salatası | – | 40 | **40** |  | havuç aysberg salata 50g=40 |  |
 | KYK | Haydari | – | 125 | **125** |  | haydari 100g=125 |  |
 | KYK | Helva | – | 200 | **200** |  | helva 40g=200 |  |
 | SAU | hindi etli çardak kebabı | – | 324 | **324** |  | hindi etli çardak kebap 250g=338 + ×0.96 (SAÜ porsiyon) |  |
@@ -1030,7 +1030,7 @@ Oluşturma: 2026-12-11 — `node scripts/build-food-db.mjs`
 | KYK | Spagetti Napoliten | – | 300 | **300** |  | spagetti napoliten 200g=300 |  |
 | KYK | Su | – | 0 | **0** |  | su 500g=0 |  |
 | KYK | Sucuklu Yumurta | – | 375 | **375** |  | sucuklu yumurta 150g=375 |  |
-| KYK | Sultan Kebabı | – | 475 | **475** |  | sultan kebap 250g=475 |  |
+| KYK | Sultan Kebabı | – | 480 | **480** |  | sultan kebap 250g=480 |  |
 | KYK | Supangle | – | 240 | **240** |  | supangle 150g=240 |  |
 | SAU | Susamlı Tavuk Kavurma | – | 408 | **408** |  | tavuk kavurma 250g=425 + ×0.96 (SAÜ porsiyon) |  |
 | SAU | Susamlı Tavuk Kızartma | – | 576 | **576** |  | tavuk kızartma 250g=600 + ×0.96 (SAÜ porsiyon) |  |
@@ -1076,7 +1076,7 @@ Oluşturma: 2026-12-11 — `node scripts/build-food-db.mjs`
 | SAU | Tavuk Etli Ağa Kebabı (Garnitürlü) | – | 485 | **485** |  | tavuk etli ağa kebap 250g=375 + garnitür (yan) 100g=130 + ×0.96 (SAÜ porsiyon) |  |
 | SAU | Tavuk Etli Çökertme Kebabı | – | 437 | **437** |  | çökertme kebap 250g=475 + ×0.92 (SAÜ porsiyon) |  |
 | SAU | Tavuk Etli Mengen Kebabı | – | 336 | **336** |  | tavuk etli mengen kebap 250g=350 + ×0.96 (SAÜ porsiyon) |  |
-| SAU | Tavuk Etli Sultan Kebabı | – | 437 | **437** |  | etli sultan kebap 250g=475 + ×0.92 (SAÜ porsiyon) |  |
+| SAU | Tavuk Etli Sultan Kebabı | – | 442 | **442** |  | etli sultan kebap 250g=480 + ×0.92 (SAÜ porsiyon) |  |
 | SAU | Tavuk Etli Şehriyeli Güveç | – | 336 | **336** |  | tavuk etli şehriyeli güveç 250g=350 + ×0.96 (SAÜ porsiyon) |  |
 | KYK | Tavuk Fajita | – | 425 | **425** |  | tavuk fajita 250g=425 |  |
 | KYK | Tavuk Fajita + Fırında Elma Dilim Patates | – | 600 | **600** |  | tavuk fajita 250g=425 + fırında elma dilim patates (yan) 100g=175 |  |

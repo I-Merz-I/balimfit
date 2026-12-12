@@ -1,0 +1,53 @@
+name: Aylık bakım (yemek ve hareket veritabanı)
+
+on:
+  schedule:
+    - cron: "0 3 1 * *" # her ayın 1'i 06:00 (Türkiye saati)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: menus # menü göreviyle aynı anda depoya yazmasın
+  cancel-in-progress: false
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Geçmiş menüleri tamamla (yalnızca eksik/güncel aylar)
+        run: node scripts/collect-history.mjs
+
+      - name: Yemek veritabanını yeniden kur + kontrol raporu
+        run: node scripts/build-food-db.mjs
+
+      - name: Hareket listesini güncelle
+        run: node scripts/build-exercises.mjs
+        continue-on-error: true # kaynak geçici olarak açılmazsa eski liste kalır
+
+      - name: Hedef hesabı testleri
+        run: node scripts/test-goal.mjs
+
+      - name: Değişiklik varsa kaydet
+        run: |
+          git add data/raw data/foods-db.json data/foods-lite.json data/kalori-kontrol.md data/exercises.json
+          if git diff --cached --quiet; then
+            echo "Değişiklik yok."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Aylık bakım: yemek veritabanı $(TZ=Europe/Istanbul date +'%Y-%m')"
+          git pull --rebase
+          git push

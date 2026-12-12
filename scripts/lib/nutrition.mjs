@@ -356,8 +356,10 @@ export const TABLE = {
   "etsiz kağıt kebap": [100, 2, 10, 6, "sebze"],
   "sebzeli kebap": [130, 10, 6, 7.3, "et"],
   "şehzade kebap": [190, 12, 12, 10.5, "et"],
-  "sultan kebap": [190, 12, 10, 11.5, "et"],
-  "etli sultan kebap": [190, 12, 10, 11.5, "et"],
+  // KYK sultan kebabı lavaşa sarılı geliyor, içi çoğunlukla patates/bezelye/havuç, et az (12.12.2026 fotoğrafı):
+  // 250 g ≈ lavaş 60 g + et 50 g + patates 50 g + bezelye/havuç 40 g + sos + yağ 8 g + üstü yumurta/kaşar
+  "sultan kebap": [192, 8.8, 19.2, 8.8, "et"],
+  "etli sultan kebap": [192, 8.8, 19.2, 8.8, "et"],
   "köfteli islim kebap": [150, 8, 6, 10.5, "et"],
   "patlıcanlı islim köfte": [150, 8, 6, 10.5, "et"],
   "islim köfte": [150, 8, 6, 10.5, "et"],
@@ -470,7 +472,7 @@ export const TABLE = {
   "hindi etli çardak kebap": [135, 12, 6, 7, "tavuk"],
   "tavuk etli ağa kebap": [150, 13, 8, 7.4, "tavuk"],
   "hindi etli orman kebap": [115, 12, 6, 4.8, "tavuk"],
-  "tavuklu sultan kebap": [175, 12, 11, 9.4, "tavuk"],
+  "tavuklu sultan kebap": [180, 9.8, 20, 7, "tavuk"], // etli sultan gibi lavaş sarma, tavuklu
   "tavuk döner": [190, 13, 15, 8.5, "tavukdoner"],
   "tavuk tantuni": [185, 11, 17, 8, "tantuni"],
   "tavuk taco": [195, 11, 18, 8.8, "burger"],
@@ -519,7 +521,7 @@ export const TABLE = {
   "yeşil salata": [35, 1.3, 3.5, 2, "salata1"],
   "bahçe salata": [40, 1.2, 4.5, 2.2, "salata1"],
   "aysberg salata": [32, 0.9, 3, 2, "salata1"],
-  "havuç aysberg salata": [35, 0.9, 4, 2, "salata1"],
+  "havuç aysberg salata": [80, 1.8, 6, 5.5, "salata1"], // KYK'da yoğurtlu/mayonezli sosla geliyor (12.12.2026 fotoğrafı)
   "kıvırcık salata": [32, 1.2, 3, 2, "salata1"],
   "marul salata": [32, 1.2, 3, 2, "salata1"],
   "roka salata": [38, 2, 3, 2.3, "salata1"],

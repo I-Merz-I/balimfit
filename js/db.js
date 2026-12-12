@@ -1,11 +1,20 @@
 // IndexedDB sarmalayıcı. Tüm kişisel veriler sadece bu cihazda tutulur.
 //
 // entries:  { id, date: "YYYY-MM-DD", meal: "kahvalti"|"ogle"|"aksam"|"ara",
-//             name, kcalPer, qty, kcal, source: "kyk"|"uni"|"elle"|"db", createdAt }
-// settings: { key, value }
+//             name, kcalPer, proteinPer?, carbPer?, fatPer?, qty, kcal,
+//             source: "kyk"|"uni"|"elle"|"db"|"my"|"ai"|"barkod",
+//             place?: "kyk"|"sau"|"disarida", swapOf?: "menüdeki ad", foodId?, createdAt }
+// settings: { key, value }   (profil: key "profile")
+// myFoods:  { id, key, name, place?, kcal, p, c, f, portion?, per100?, barcode?, source, uses, lastUsed, createdAt }
+// meals:    { id, name, items: [entry benzeri] }                 kayıtlı öğünler
+// weights:  { date, kg }
+// periods:  { id, start, end? }
+// program:  { id, name, order, items: [...] }                    spor programı günleri
+// workouts: { id, date, programId?, name, items, minutes, kcal, finishedAt }
 
 const DB_NAME = "kalori-takibi";
-const DB_VERSION = 1;
+const DB_VERSION = 2;
+const STORES = ["entries", "settings", "myFoods", "meals", "weights", "periods", "program", "workouts"];
 let dbPromise;
 
 function open() {
@@ -14,13 +23,17 @@ function open() {
     const req = indexedDB.open(DB_NAME, DB_VERSION);
     req.onupgradeneeded = () => {
       const db = req.result;
-      if (!db.objectStoreNames.contains("entries")) {
-        const s = db.createObjectStore("entries", { keyPath: "id" });
-        s.createIndex("date", "date");
-      }
-      if (!db.objectStoreNames.contains("settings")) {
-        db.createObjectStore("settings", { keyPath: "key" });
-      }
+      const has = (n) => db.objectStoreNames.contains(n);
+      // v1
+      if (!has("entries")) db.createObjectStore("entries", { keyPath: "id" }).createIndex("date", "date");
+      if (!has("settings")) db.createObjectStore("settings", { keyPath: "key" });
+      // v2
+      if (!has("myFoods")) db.createObjectStore("myFoods", { keyPath: "id" }).createIndex("key", "key", { unique: true });
+      if (!has("meals")) db.createObjectStore("meals", { keyPath: "id" });
+      if (!has("weights")) db.createObjectStore("weights", { keyPath: "date" });
+      if (!has("periods")) db.createObjectStore("periods", { keyPath: "id" });
+      if (!has("program")) db.createObjectStore("program", { keyPath: "id" });
+      if (!has("workouts")) db.createObjectStore("workouts", { keyPath: "id" }).createIndex("date", "date");
     };
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error);
@@ -49,28 +62,39 @@ const reqP = (req) =>
     req.onerror = () => reject(req.error);
   });
 
-const uid = () => (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`);
+export const uid = () => (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`);
+const getAll = (store) => tx(store, "readonly", (s) => reqP(s.getAll()));
+const put = (store, obj) => tx(store, "readwrite", (s) => s.put(obj)).then(() => obj);
+const del = (store, key) => tx(store, "readwrite", (s) => s.delete(key));
+
+export const foodKey = (name, place = "") => `${String(name).trim().toLocaleLowerCase("tr-TR")}|${place || ""}`;
+const num = (v) => (v == null || v === "" || !Number.isFinite(Number(v)) ? undefined : Number(v));
 
 // ---------- öğün kayıtları ----------
+
+function normEntry(e, now) {
+  const qty = Number(e.qty) || 1;
+  const kcalPer = Math.max(0, Number(e.kcalPer) || 0);
+  const out = {
+    id: e.id || uid(),
+    date: e.date,
+    meal: e.meal,
+    name: String(e.name).trim(),
+    kcalPer,
+    qty,
+    kcal: Math.round(kcalPer * qty),
+    source: e.source || "elle",
+    createdAt: e.createdAt || now,
+  };
+  for (const k of ["proteinPer", "carbPer", "fatPer"]) if (num(e[k]) != null) out[k] = num(e[k]);
+  for (const k of ["place", "swapOf", "foodId", "portion"]) if (e[k]) out[k] = e[k];
+  return out;
+}
 
 export function addEntries(list) {
   const now = Date.now();
   return tx("entries", "readwrite", (s) => {
-    for (const e of list) {
-      const qty = Number(e.qty) || 1;
-      const kcalPer = Math.max(0, Number(e.kcalPer) || 0);
-      s.put({
-        id: uid(),
-        date: e.date,
-        meal: e.meal,
-        name: String(e.name).trim(),
-        kcalPer,
-        qty,
-        kcal: Math.round(kcalPer * qty),
-        source: e.source || "elle",
-        createdAt: now,
-      });
-    }
+    for (const e of list) s.put(normEntry(e, now));
   });
 }
 
@@ -84,9 +108,7 @@ export function updateEntry(id, patch) {
   });
 }
 
-export function deleteEntry(id) {
-  return tx("entries", "readwrite", (s) => s.delete(id));
-}
+export const deleteEntry = (id) => del("entries", id);
 
 export function entriesFor(date) {
   return tx("entries", "readonly", (s) => reqP(s.index("date").getAll(date))).then((list) =>
@@ -94,29 +116,117 @@ export function entriesFor(date) {
   );
 }
 
-export function allEntries() {
-  return tx("entries", "readonly", (s) => reqP(s.getAll()));
+export const allEntries = () => getAll("entries");
+
+/** Bir kaydın makroları (porsiyon sayısıyla çarpılmış) */
+export function entryMacros(e) {
+  const q = Number(e.qty) || 1;
+  return { p: (e.proteinPer ?? 0) * q, c: (e.carbPer ?? 0) * q, f: (e.fatPer ?? 0) * q, known: e.proteinPer != null };
 }
 
-/** Son N günün günlük toplamları: { "YYYY-MM-DD": kcal } */
-export async function dailyTotals() {
-  const totals = {};
-  for (const e of await allEntries()) totals[e.date] = (totals[e.date] || 0) + e.kcal;
-  return totals;
-}
-
-/** Sık eklenenler (hızlı ekleme için) */
-export async function frequentFoods(limit = 12) {
-  const counts = new Map();
+/** Günlük özetler: { date: { kcal, p, c, f, meals, mealSet, exercise } } */
+export async function dailyStats() {
+  const out = {};
   for (const e of await allEntries()) {
-    const k = e.name.toLocaleLowerCase("tr-TR");
-    const c = counts.get(k) || { name: e.name, kcal: e.kcalPer, n: 0, last: 0 };
-    c.n++;
-    if (e.createdAt > c.last) Object.assign(c, { kcal: e.kcalPer, last: e.createdAt, name: e.name });
-    counts.set(k, c);
+    const d = (out[e.date] ??= { kcal: 0, p: 0, c: 0, f: 0, meals: 0, mealSet: new Set(), exercise: 0 });
+    d.kcal += e.kcal;
+    const m = entryMacros(e);
+    d.p += m.p;
+    d.c += m.c;
+    d.f += m.f;
+    d.mealSet.add(e.meal);
   }
-  return [...counts.values()].sort((a, b) => b.n - a.n || b.last - a.last).slice(0, limit);
+  for (const w of await allWorkouts()) {
+    const d = (out[w.date] ??= { kcal: 0, p: 0, c: 0, f: 0, meals: 0, mealSet: new Set(), exercise: 0 });
+    d.exercise += w.kcal || 0;
+  }
+  for (const d of Object.values(out)) d.meals = d.mealSet.size;
+  return out;
 }
+
+/** Geriye uyumluluk: { date: kcal } */
+export async function dailyTotals() {
+  const s = await dailyStats();
+  return Object.fromEntries(Object.entries(s).map(([d, v]) => [d, v.kcal]));
+}
+
+// ---------- benim yiyeceklerim ----------
+
+export const allMyFoods = () => getAll("myFoods");
+
+/** Sıklık + yakınlık puanı: her kullanım 1 puan, 30 günde yarıya iner */
+export function myFoodScore(f, now = Date.now()) {
+  const days = (now - (f.lastUsed || f.createdAt || now)) / 86400000;
+  return (f.uses || 0) * 0.5 ** (days / 30);
+}
+
+export async function rankedMyFoods(limit = 50) {
+  const now = Date.now();
+  return (await allMyFoods()).sort((a, b) => myFoodScore(b, now) - myFoodScore(a, now)).slice(0, limit);
+}
+
+/**
+ * Yiyeceği kaydet / güncelle (aynı ad + mekân tek kayıt). countUse: kullanım sayısını artır.
+ * food: { name, place?, kcal, p?, c?, f?, portion?, per100?, barcode?, source }
+ */
+export function saveMyFood(food, { countUse = true } = {}) {
+  const key = foodKey(food.name, food.place);
+  const now = Date.now();
+  return tx("myFoods", "readwrite", async (s) => {
+    const old = await reqP(s.index("key").get(key));
+    const rec = {
+      ...(old ?? { id: uid(), createdAt: now, uses: 0 }),
+      ...Object.fromEntries(Object.entries(food).filter(([, v]) => v !== undefined)),
+      key,
+      name: String(food.name).trim(),
+    };
+    if (countUse) {
+      rec.uses = (old?.uses || 0) + 1;
+      rec.lastUsed = now;
+    }
+    s.put(rec);
+    return rec;
+  });
+}
+
+export async function useMyFood(id) {
+  return tx("myFoods", "readwrite", async (s) => {
+    const f = await reqP(s.get(id));
+    if (!f) return;
+    f.uses = (f.uses || 0) + 1;
+    f.lastUsed = Date.now();
+    s.put(f);
+  });
+}
+
+export const deleteMyFood = (id) => del("myFoods", id);
+
+// ---------- kayıtlı öğünler ----------
+
+export const allMeals = () => getAll("meals");
+export const saveMeal = (m) => put("meals", { id: m.id || uid(), name: String(m.name).trim(), items: m.items });
+export const deleteMeal = (id) => del("meals", id);
+
+// ---------- tartı + regl ----------
+
+export const allWeights = () => getAll("weights").then((l) => l.sort((a, b) => a.date.localeCompare(b.date)));
+export const saveWeight = (date, kg) => put("weights", { date, kg: Math.round(Number(kg) * 10) / 10 });
+export const deleteWeight = (date) => del("weights", date);
+
+export const allPeriods = () => getAll("periods").then((l) => l.sort((a, b) => a.start.localeCompare(b.start)));
+export const savePeriod = (p) => put("periods", { id: p.id || uid(), start: p.start, ...(p.end ? { end: p.end } : {}) });
+export const deletePeriod = (id) => del("periods", id);
+
+// ---------- spor ----------
+
+export const allProgram = () => getAll("program").then((l) => l.sort((a, b) => (a.order ?? 0) - (b.order ?? 0)));
+export const saveProgramDay = (d) => put("program", { ...d, id: d.id || uid() });
+export const deleteProgramDay = (id) => del("program", id);
+
+export const allWorkouts = () => getAll("workouts").then((l) => l.sort((a, b) => (a.finishedAt ?? 0) - (b.finishedAt ?? 0)));
+export const workoutsFor = (date) => tx("workouts", "readonly", (s) => reqP(s.index("date").getAll(date)));
+export const saveWorkout = (w) => put("workouts", { ...w, id: w.id || uid() });
+export const deleteWorkout = (id) => del("workouts", id);
 
 // ---------- ayarlar ----------
 
@@ -131,28 +241,36 @@ export function setSetting(key, value) {
 // ---------- yedek ----------
 
 export async function exportAll() {
-  const [entries, settings] = await Promise.all([
-    allEntries(),
-    tx("settings", "readonly", (s) => reqP(s.getAll())),
-  ]);
-  return { app: "kalori-takibi", version: 1, exportedAt: new Date().toISOString(), entries, settings };
+  const data = { app: "kalori-takibi", version: 2, exportedAt: new Date().toISOString() };
+  for (const st of STORES) data[st] = await getAll(st);
+  return data;
 }
 
-/** Yedeği içe aktarır. Aynı id'li kayıtlar üzerine yazılır, diğerleri korunur. */
+/** Yedeği içe aktarır. Aynı anahtarlı kayıtlar üzerine yazılır, diğerleri korunur. v1 yedekleri de okunur. */
 export async function importAll(data) {
   if (!data || data.app !== "kalori-takibi" || !Array.isArray(data.entries)) {
     throw new Error("Bu dosya Kalori Takibi yedeği değil.");
   }
-  await tx("entries", "readwrite", (s) => {
-    for (const e of data.entries) if (e && e.id && e.date) s.put(e);
-  });
-  await tx("settings", "readwrite", (s) => {
-    for (const st of data.settings || []) if (st && st.key) s.put(st);
-  });
+  const valid = {
+    entries: (e) => e?.id && e.date,
+    settings: (s) => s?.key,
+    myFoods: (f) => f?.id && f.key,
+    meals: (m) => m?.id,
+    weights: (w) => w?.date && w.kg > 0,
+    periods: (p) => p?.id && p.start,
+    program: (p) => p?.id,
+    workouts: (w) => w?.id && w.date,
+  };
+  for (const st of STORES) {
+    const list = Array.isArray(data[st]) ? data[st] : [];
+    if (!list.length) continue;
+    await tx(st, "readwrite", (s) => {
+      for (const x of list) if (valid[st](x)) s.put(x);
+    });
+  }
   return data.entries.length;
 }
 
 export async function wipeAll() {
-  await tx("entries", "readwrite", (s) => s.clear());
-  await tx("settings", "readwrite", (s) => s.clear());
+  for (const st of STORES) await tx(st, "readwrite", (s) => s.clear());
 }

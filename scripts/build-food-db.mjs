@@ -125,7 +125,7 @@ for (const e of entries) {
   const r = compute(e.name, { diet: e.diet, portion, calib: e.source === "sau" ? sauCalib : null });
   if (e.source === "sau" && sauCalib[r.mainCat]) e.calib = sauCalib[r.mainCat];
   for (const m of r.missing) unmatched.set(m, (unmatched.get(m) ?? []).concat(e.name));
-  e.claude = { kcal: r.kcal, protein: r.protein, carb: r.carb, fat: r.fat, grams: r.grams };
+  e.claude = { kcal: r.kcal, protein: r.protein, carb: r.carb, fat: r.fat, grams: r.grams, type: r.mainCat };
   e.calc = r.lines.map((l) => `${l.key}${l.role === "yan" ? " (yan)" : ""} ${l.grams}g=${Math.round(l.kcal)}`);
   const mult = (e.diet ? DIET_FACTOR : 1) * (e.calib ?? 1);
   if (mult !== 1) e.calc.push(`×${+mult.toFixed(2)}${e.diet ? " (diyet" + (e.calib ? ", SAÜ porsiyon)" : ")") : " (SAÜ porsiyon)"}`);
@@ -193,6 +193,19 @@ const db = {
     })),
 };
 await writeFile(P("data", "foods-db.json"), JSON.stringify(db) + "\n", "utf8");
+
+// Telefon için küçük sürüm (menüde "değiştir" araması): aynı ad tek kayıt, en sık görülen
+const lite = new Map();
+for (const f of db.foods) {
+  if (!f.kcal) continue;
+  const k = f.name.toLocaleLowerCase("tr-TR");
+  const e = entries.find((x) => x.id === f.id);
+  const rec = { n: f.name, s: f.source === "sau" ? "u" : "k", t: e?.claude.type ?? "karisik", k: f.kcal,
+    p: f.protein, c: f.carb, f: f.fat, g: f.grams, x: f.count };
+  const old = lite.get(k);
+  if (!old || rec.x > old.x) lite.set(k, rec);
+}
+await writeFile(P("data", "foods-lite.json"), JSON.stringify({ updated: db.updated, foods: [...lite.values()] }) + "\n", "utf8");
 
 // Rapor
 const by = (s) => entries.filter((e) => e.status === s);

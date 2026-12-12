@@ -45,22 +45,35 @@
         <div class="summary-side">
           <div class="stat">
             <span class="stat-label">Hedef</span>
-            <span class="stat-value" id="goalKcal">2000</span>
+            <span class="stat-value" id="goalKcal">–</span>
+            <span class="stat-sub" id="goalSub"></span>
           </div>
           <div class="stat">
             <span class="stat-label" id="leftLabel">Kalan</span>
-            <span class="stat-value accent" id="leftKcal">2000</span>
+            <span class="stat-value accent" id="leftKcal">–</span>
           </div>
         </div>
       </div>
 
+      <div class="card macros" id="macroCard">
+        <div class="pbar-head"><span>Protein</span><span id="proteinText">–</span></div>
+        <div class="pbar"><span id="proteinBar"></span><i id="proteinMinMark"></i></div>
+        <div class="macro-row" id="macroRow"></div>
+      </div>
+
+      <div id="todayNotes"></div>
+
       <div class="week" id="week" aria-label="Son 7 gün"></div>
 
+      <div id="weightCard"></div>
+
       <div id="mealList"></div>
+      <div id="todaySport"></div>
     </section>
 
     <!-- MENÜLER -->
     <section class="view" id="view-menus" data-view="menus" hidden>
+      <div class="card place-card" id="placeBar"></div>
       <p class="muted small" id="menuStatus">Menüler yükleniyor…</p>
       <div id="menuCards"></div>
     </section>
@@ -70,28 +83,27 @@
       <div class="chips" id="mealChips" role="radiogroup" aria-label="Öğün"></div>
 
       <div class="search">
-        <input type="search" id="searchInput" placeholder="Yemek ara… (ör. mercimek, simit)" autocomplete="off" enterkeyhint="search" />
+        <input type="search" id="searchInput" placeholder="Ara… (ör. döner, mercimek, latte)" autocomplete="off" enterkeyhint="search" />
+      </div>
+      <div class="actions3">
+        <button class="btn" id="barcodeBtn">▥ Barkod</button>
+        <button class="btn" id="aiBtn">✨ Yaz / Foto</button>
+        <button class="btn" id="manualBtn">✎ Elle gir</button>
       </div>
       <ul class="list" id="searchResults"></ul>
 
-      <h3 class="section-title" id="freqTitle">Sık eklediklerin</h3>
-      <ul class="list" id="freqList"></ul>
+      <div id="addLists">
+        <h3 class="section-title" id="savedMealsTitle" hidden>Kayıtlı öğünler</h3>
+        <ul class="list" id="savedMeals"></ul>
+        <h3 class="section-title" id="myFoodsTitle" hidden>Benim yiyeceklerim <span class="small muted" style="font-weight:400">· silmek için basılı tut</span></h3>
+        <ul class="list" id="myFoodsList"></ul>
+        <p class="muted small center" id="addEmptyHint">Barkodla, yazarak/fotoğrafla veya elle eklediklerin burada birikir; sık yediklerin en üstte çıkar.</p>
+      </div>
+    </section>
 
-      <h3 class="section-title">Elle gir</h3>
-      <form class="card form" id="manualForm" autocomplete="off">
-        <label>Yemek adı
-          <input name="name" required maxlength="80" placeholder="ör. Ev yapımı kek" />
-        </label>
-        <div class="row">
-          <label>Kalori (1 porsiyon)
-            <input name="kcal" type="number" inputmode="numeric" min="0" max="5000" required placeholder="kcal" />
-          </label>
-          <label>Porsiyon
-            <input name="qty" type="number" inputmode="decimal" min="0.25" max="20" step="0.25" value="1" required />
-          </label>
-        </div>
-        <button class="btn primary" type="submit">Ekle</button>
-      </form>
+    <!-- SPOR -->
+    <section class="view" id="view-sport" data-view="sport" hidden>
+      <div id="sportBody"></div>
     </section>
 
     <!-- AYARLAR -->
@@ -101,10 +113,72 @@
         <p>Safari'de alttaki <b>Paylaş</b> düğmesine dokun → <b>Ana Ekrana Ekle</b>. Böylece uygulama gibi açılır ve verilerin kalıcı olur.</p>
       </div>
 
-      <form class="card form" id="goalForm">
-        <label>Günlük kalori hedefi
-          <input name="goal" type="number" inputmode="numeric" min="800" max="6000" step="50" required />
+      <form class="card form" id="profileForm" autocomplete="off">
+        <h3 class="card-title">Profil ve hedef</h3>
+        <div class="seg seg-wide" role="radiogroup" aria-label="Cinsiyet">
+          <label><input type="radio" name="sex" value="kadin" /><span>Kadın</span></label>
+          <label><input type="radio" name="sex" value="erkek" /><span>Erkek</span></label>
+        </div>
+        <div class="row3">
+          <label>Yaş<input name="age" type="number" inputmode="numeric" min="14" max="90" /></label>
+          <label>Boy (cm)<input name="heightCm" type="number" inputmode="numeric" min="120" max="220" /></label>
+          <label>Kilo (kg)<input name="weight" type="text" inputmode="decimal" placeholder="ör. 71,2" /></label>
+        </div>
+        <label>Günlük ortalama adım
+          <input name="steps" type="number" inputmode="numeric" min="0" max="40000" placeholder="iPhone Sağlık → Adımlar → haftalık ortalama" />
         </label>
+        <label>Adımını bilmiyorsan: günün çoğu nasıl geçiyor?
+          <select name="lifestyle">
+            <option value="">— seç —</option>
+            <option value="oturarak">Çoğunlukla oturarak</option>
+            <option value="yuruyerek">Ders/iş + günlük yürüyüş</option>
+            <option value="ayakta">Çoğunlukla ayakta / yürüyerek</option>
+          </select>
+        </label>
+        <label>Günlük kalori açığı
+          <select name="deficit">
+            <option value="">— seç —</option>
+          </select>
+        </label>
+        <p class="small muted" id="deficitPreview"></p>
+        <details class="sub-details">
+          <summary>Diyete daha önce başladıysan (isteğe bağlı)</summary>
+          <div class="row">
+            <label>Başlangıç tarihi<input name="dietStart" type="date" /></label>
+            <label>Başlangıç kilosu<input name="startWeight" type="text" inputmode="decimal" placeholder="ör. 76" /></label>
+          </div>
+        </details>
+        <button class="btn primary" type="submit">Kaydet</button>
+      </form>
+
+      <div class="card" id="goalExplainCard" hidden>
+        <h3 class="card-title">Hedefin</h3>
+        <div id="goalSummary"></div>
+        <details>
+          <summary>Nasıl hesaplandı?</summary>
+          <div class="small" id="goalExplain"></div>
+        </details>
+      </div>
+
+      <form class="card form" id="geminiForm" autocomplete="off">
+        <h3 class="card-title">Gemini (yazı/fotoğrafla kalori)</h3>
+        <p class="small muted">Ücretsiz anahtarı aistudio.google.com → <b>Get API key</b> ile al ve buraya yapıştır. Anahtar yalnızca bu telefonda saklanır.</p>
+        <label>API anahtarı<input name="key" type="password" autocomplete="off" placeholder="AIza…" /></label>
+        <p class="small muted" id="geminiStatus"></p>
+        <label>Tahmin modu (resmi değer bulunamayınca)
+          <select name="aiMode" id="aiMode">
+            <option value="hizli">Hızlı: Gemini Flash, en yüksek düşünme (~10–30 sn)</option>
+            <option value="dikkatli">Dikkatli: Gemini'nin en güçlü ücretsiz modeli (1–2 dk)</option>
+          </select>
+        </label>
+        <button class="btn primary" type="submit">Kaydet</button>
+      </form>
+
+      <form class="card form" id="tavilyForm" autocomplete="off">
+        <h3 class="card-title">İnternet araması (Tavily, ücretsiz)</h3>
+        <p class="small muted">Yapay zekâ markaların resmi besin değerlerini internetten bulsun diye. tavily.com'da ücretsiz hesap aç → <b>API Keys</b> → anahtarı kopyala (tvly-… ile başlar) ve buraya yapıştır. Kart istemez; ayda ~500 arama hakkı var. Anahtar yalnızca bu telefonda saklanır.</p>
+        <label>Tavily anahtarı<input name="key" type="password" autocomplete="off" placeholder="tvly-…" /></label>
+        <p class="small muted" id="tavilyStatus"></p>
         <button class="btn primary" type="submit">Kaydet</button>
       </form>
 
@@ -128,7 +202,7 @@
         <button class="btn danger" id="wipeBtn">Tüm verileri sil</button>
       </div>
 
-      <p class="muted small center">Kalori değerleri yaklaşık değerlerdir. ≈ işaretli olanlar tahmindir.<br />KYK menüsü kykyemek.com, üniversite menüsü SABİS'ten alınır.</p>
+      <p class="muted small center">Kalori değerleri yaklaşık değerlerdir. KYK menüsü kepce.org ve kykyemek.com'dan, üniversite menüsü SABİS'ten alınır. Ürün bilgileri Open Food Facts'ten, spor hareketleri free-exercise-db'den.</p>
     </section>
   </main>
 
@@ -136,10 +210,11 @@
     <button class="tab active" data-tab="today" role="tab"><span class="tab-ico">◎</span>Bugün</button>
     <button class="tab" data-tab="menus" role="tab"><span class="tab-ico">🍽</span>Menüler</button>
     <button class="tab" data-tab="add" role="tab"><span class="tab-ico">＋</span>Ekle</button>
+    <button class="tab" data-tab="sport" role="tab"><span class="tab-ico">🏋</span>Spor</button>
     <button class="tab" data-tab="settings" role="tab"><span class="tab-ico">⚙︎</span>Ayarlar</button>
   </nav>
 
-  <!-- Alt sayfa (düzenle / ekle) -->
+  <!-- Alt sayfa (yemek ekle / düzenle) -->
   <div class="sheet-backdrop" id="sheetBackdrop" hidden></div>
   <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" hidden>
     <div class="sheet-grip"></div>
@@ -160,6 +235,14 @@
           </div>
         </label>
       </div>
+      <details class="sub-details" id="sheetMacros">
+        <summary>Protein / karbonhidrat / yağ (1 porsiyon, g)</summary>
+        <div class="row3">
+          <label>Protein<input name="proteinPer" type="text" inputmode="decimal" /></label>
+          <label>Karb.<input name="carbPer" type="text" inputmode="decimal" /></label>
+          <label>Yağ<input name="fatPer" type="text" inputmode="decimal" /></label>
+        </div>
+      </details>
       <div class="chips" id="sheetMeals" role="radiogroup" aria-label="Öğün"></div>
       <p class="sheet-total" id="sheetTotal"></p>
       <div class="row">
@@ -167,6 +250,16 @@
         <button class="btn primary" type="submit" id="sheetSubmit">Kaydet</button>
       </div>
     </form>
+  </div>
+
+  <!-- Genel alt pencere -->
+  <div class="sheet modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
+    <div class="sheet-grip"></div>
+    <div class="modal-head">
+      <h3 id="modalTitle"></h3>
+      <button class="icon-btn" id="modalClose" aria-label="Kapat">✕</button>
+    </div>
+    <div id="modalBody"></div>
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>

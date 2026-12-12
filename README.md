@@ -11,7 +11,9 @@ GitHub Actions (her gün 05:00) → scripts/fetch-menus.mjs → data/menu.json
 iPhone (Safari / ana ekran) ← GitHub Pages ← index.html + js/ ─┘
 ```
 
-- **Kayıtların** (yediklerin, hedefin) sadece telefonda saklanır (IndexedDB). İnternete gönderilmez.
+- **Kayıtların** (yediklerin, tartı, regl, spor, hedefin) sadece telefonda saklanır (IndexedDB). İnternete gönderilmez.
+  Yalnızca barkod okutunca kod Open Food Facts'e, yazı/foto ile eklerken yazdığın/fotoğraf Google Gemini'ye,
+  yazdığın yemek adı da internet araması için Tavily'ye, bulunan marka sayfasının adresi de okunmak üzere Jina Reader'a gider. Gemini ve Tavily anahtarları Ayarlar'da girilir ve sadece telefonda durur. Ayarlar'dan yedek alınabilir.
 - **Menüler** `data/menu.json` dosyasındadır. Bu dosyayı GitHub her sabah yeniler.
 - **Kaloriler ve makrolar** `data/foods-db.json` yemek veritabanından gelir (SAÜ 2023+ ve KYK geçmişinden ~1100 yemek).
   Her yemek standart tarif × resmi porsiyon gramıyla hesaplanır; sitede değer varsa karşılaştırılır.
@@ -19,24 +21,50 @@ iPhone (Safari / ana ekran) ← GitHub Pages ← index.html + js/ ─┘
   **düzeltildi** (sitede açık hata). Ayrıntılar ve tüm karşılaştırma: `data/kalori-kontrol.md`.
 - Veritabanında olmayan yeni bir yemek aynı tabloyla hesaplanır; o da olmazsa `js/foods.js` ile tahmin edilir (≈).
 
+## Özellikler
+
+- **Bugün:** kalori + protein halkası, P/K/Y, "protein düşük" uyarısı, dün aşım + haftalık toplam (yalnızca bilgi),
+  kalan kaloriye göre açık menüden öneri, son 7 gün özeti, kilo kartı, spor özeti.
+- **Menüler:** öğün başına yer (KYK / SAÜ / dışarıda, hatırlanır); tik + porsiyon ½·1·1½·2 veya gram;
+  "değiştir" (o gün başka yemek çıktıysa; önce aynı tür), "menüde olmayan ekle", KYK Al Götür paketleri.
+- **Ekle:** tek arama (benim yiyeceklerim → dışarıda listesi → yemekhane veritabanı → genel liste), barkod
+  (Open Food Facts; yoksa etiketten 100 g değerleri, hatırlanır), yazı + foto (Tavily ile internette resmi değer aranır, Gemini hesaplar; sonuç düzeltilip kaydedilir),
+  kayıtlı öğünler. Sık yenenler en üstte (kullanım sayısı, 30 günde yarılanır).
+- **Hedef:** Mifflin-St Jeor × adım katsayısı − seçilen açık (alt sınır 1200/1500), protein 1,4 g × min(kilo, BMI 25 kilosu).
+  En az 21 gün kayıt + haftada 2 tartı olunca gerçek harcama hesaplanıp yeni hedef **önerilir** (onaylı).
+  Ayrıntı: Ayarlar → "Nasıl hesaplandı?", formüller ve testler `js/goal.js`, `scripts/test-goal.mjs`.
+- **Kilo:** tartı, %10 üstel ortalama trend, regl işaretleme (o günler trendi az etkiler), beklenen vs gerçek.
+- **Spor:** kullanıcının kendi programı (set × tekrar × kg, koşu bandı dk/hız/eğim, bisiklet), hareket görselleri,
+  antrenman modu (set tikleri, dinlenme sayacı, ekran açık kalır). Net kalori o günün hedefine eklenir.
+
 ## Dosyalar
 
 | Dosya | Ne işe yarar |
 |---|---|
 | `index.html`, `styles.css` | Arayüz |
-| `js/app.js` | Ekranlar ve uygulama mantığı |
-| `js/db.js` | Telefondaki veritabanı (öğünler, ayarlar, yedek) |
-| `js/foods.js` | Yemek → kalori listesi ve tahmin kuralları |
+| `js/app.js` | Bugün, Menüler, Ayarlar ekranları + yemek düzenleme sayfası |
+| `js/add.js` | Ekle ekranı: arama, barkod, yazı/foto, kayıtlı öğünler; menüde "değiştir" seçicisi |
+| `js/weight.js` | Kilo kartı, tartı/regl penceresi, grafik |
+| `js/sport.js` | Spor programı, hareket seçici, antrenman modu |
+| `js/core.js` | Ortak yardımcılar, durum, veri yükleme, pencere (modal), günün hedefi |
+| `js/goal.js` | Hedef, trend, uyarlama ve spor kalorisi hesapları (saf fonksiyonlar) |
+| `js/db.js` | Telefondaki veritabanı (öğünler, yiyeceklerim, tartı, regl, program, antrenman, yedek) |
+| `js/search.js`, `js/outside-foods.js`, `js/foods.js` | Birleşik arama, dışarıda yenenler listesi, genel liste + tahmin |
+| `js/gemini.js`, `js/websearch.js`, `js/barcode.js`, `js/vendor/zxing.min.js` | Yazı/foto tahmini, internet araması (Tavily), barkod okuma (ZXing, Apache-2.0) |
 | `sw.js`, `manifest.webmanifest`, `icons/` | Ana ekrana eklenme ve çevrimdışı çalışma |
-| `scripts/fetch-menus.mjs` | Menüleri sitelerden çekip `data/menu.json` yazar |
+| `scripts/fetch-menus.mjs` | Menüleri çeker → `data/menu.json` (KYK: kepce.org, yedek kykyemek.com) |
 | `scripts/collect-history.mjs` | Geçmiş menüleri toplar → `data/raw/` (SAÜ 2023+, KYK kepce.org, KYK site kalorileri) |
-| `scripts/build-food-db.mjs` | Yemek veritabanını kurar, site kalorilerini kontrol eder → `data/foods-db.json`, `data/kalori-kontrol.md` |
+| `scripts/build-food-db.mjs` | Yemek veritabanı + kontrol raporu → `data/foods-db.json`, `data/foods-lite.json`, `data/kalori-kontrol.md` |
+| `scripts/build-exercises.mjs` | Hareket listesi (free-exercise-db, serbest lisans) + Türkçe adlar → `data/exercises.json` |
+| `scripts/test-goal.mjs` | Hedef hesabı testleri |
 | `scripts/lib/nutrition.mjs` | Yemeklerin 100 g besin değerleri + porsiyon tablosu |
 | `scripts/lib/estimate.mjs`, `dish-parse.mjs` | Yemek adını çözümleme ("Gar.Tav.Şinitzel", "A + B") ve hesap |
 | `data/kyk-gramaj.json` | KYK resmi yemek gramaj listesi (GSB) |
+| `data/kyk-algotur.json` | KYK Al Götür paketlerinin içeriği (boşsa uygulama kaloriyi sorar) |
 | `data/overrides.json` | (isteğe bağlı) Elle kalori düzeltmeleri, en yüksek öncelik |
 | `scripts/make-icons.mjs` | İkonları üretir |
-| `.github/workflows/menus.yml` | Menü script'ini her gün çalıştırır |
+| `.github/workflows/menus.yml` | Menüleri her gün çeker |
+| `.github/workflows/maintenance.yml` | Her ayın 1'i: geçmiş menüler + yemek veritabanı + hareket listesi |
 
 ## Bilgisayarda çalıştırma
 
@@ -44,19 +72,21 @@ iPhone (Safari / ana ekran) ← GitHub Pages ← index.html + js/ ─┘
 npm install
 npm run menus     # menüleri çek → data/menu.json
 npm run serve     # http://localhost:5173
-node scripts/collect-history.mjs   # geçmiş menüleri güncelle (ayda bir yeterli)
+node scripts/collect-history.mjs   # geçmiş menüleri güncelle (aylık bakım görevi de yapar)
 node scripts/build-food-db.mjs     # veritabanını + kontrol raporunu yeniden kur
+node scripts/build-exercises.mjs   # hareket listesini yeniden kur
+node scripts/test-goal.mjs         # hedef hesabı testleri
 ```
 
 ## Bakım notları
 
-- **KYK menüsü** resmi olmayan `kykyemek.com` sitesinden okunur. Site yapısı değişirse veya erişimi engellerse
-  Ayarlar ekranında "KYK: ✗" görünür. O zaman `scripts/fetch-menus.mjs` içindeki `parseKykPage` güncellenmeli.
-  Siteye çalışma başına yalnızca 2 istek gider (sayfa tüm ayı içeriyor).
+- **KYK menüsü** önce kepce.org açık API'sinden, eksik günler için `kykyemek.com`'dan okunur (Al Götür listesi ve
+  site kalorileri de oradan). İkisi de çalışmazsa Ayarlar ekranında "KYK: ✗" görünür; o zaman
+  `scripts/fetch-menus.mjs` içindeki `fetchKepce` / `parseKykPage` güncellenmeli.
 - **Üniversite menüsü** `menu.sabis.sakarya.edu.tr/Home/GetirGunlukMenu` adresinden alınır.
 - GitHub, 60 gün boyunca hiç işlem görmeyen depolarda zamanlanmış görevleri kapatabilir. Menüler gelmemeye başlarsa
   depodaki **Actions** sekmesinden görevi yeniden etkinleştir.
-- Arayüz değişikliklerinden sonra `sw.js` içindeki `CACHE` sürümünü artırmak iyi olur (şu an `kalori-v2`).
+- Arayüz değişikliklerinden sonra `sw.js` içindeki `CACHE` sürümünü artırmak iyi olur (şu an `kalori-v11`).
 - **Porsiyonlar:** KYK için GSB'nin resmi gramaj listesi (`data/kyk-gramaj.json`; kaynak: kepce açık kaynak
   projesindeki İstanbul İl Müdürlüğü listesi, gramajları Bakanlık belirler). SAÜ resmi gramaj yayımlamıyor; SAÜ
   sitesindeki değerlerden yemek türü başına ortanca oranla kalibre edildi (raporda tablo var).

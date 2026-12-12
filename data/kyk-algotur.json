@@ -1,0 +1,319 @@
+{
+  "note": "KYK Al Götür paket kahvaltıları (içerik: KYK menü sayfası, 12.12.2026). Değerler bileşen gramı × tipik 100 g besin değeri; kabuller: sandviç ekmeği 90 g, tost ekmeği 110 g, gözlemeye 10 g yağ, ketçap/mayonez 15'er g, süt tam yağlı, meyve 175 g, kek 40 g. 'veya' seçenekleri aynı group: yalnızca biri seçilir.",
+  "menus": {
+    "Al Götür Menü 1": {
+      "items": [
+        {
+          "name": "Kaşarlı soğuk sandviç",
+          "kcal": 610,
+          "p": 34.6,
+          "c": 47.4,
+          "f": 31,
+          "group": "ana",
+          "desc": "sandviç ekmeği + 100 g kaşar + söğüş"
+        },
+        {
+          "name": "Kaşarlı salamlı soğuk sandviç",
+          "kcal": 525,
+          "p": 28.6,
+          "c": 48.1,
+          "f": 24,
+          "group": "ana",
+          "desc": "sandviç ekmeği + 50 g kaşar + 50 g piliç salam + söğüş"
+        },
+        {
+          "name": "Süt (200 ml)",
+          "kcal": 125,
+          "p": 6.6,
+          "c": 9.7,
+          "f": 6.8,
+          "group": "icecek"
+        },
+        {
+          "name": "Meyve suyu (200 ml)",
+          "kcal": 105,
+          "p": 0.4,
+          "c": 25,
+          "f": 0,
+          "group": "icecek"
+        },
+        {
+          "name": "Ayran (300 ml)",
+          "kcal": 110,
+          "p": 4.9,
+          "c": 7.1,
+          "f": 5.9,
+          "group": "icecek"
+        },
+        {
+          "name": "Meyve",
+          "kcal": 90,
+          "p": 0.7,
+          "c": 21,
+          "f": 0.4,
+          "g": 175,
+          "desc": "1 adet, 150–200 g"
+        },
+        {
+          "name": "Paket kek",
+          "kcal": 170,
+          "p": 2.2,
+          "c": 20.8,
+          "f": 8.4,
+          "g": 40,
+          "desc": "en az 35 g"
+        },
+        {
+          "name": "Çay (şekersiz)",
+          "kcal": 0,
+          "p": 0,
+          "c": 0.6,
+          "f": 0,
+          "desc": "şeker attıysan 1 küp ≈ 20 kcal, ayrıca ekle"
+        }
+      ]
+    },
+    "Al Götür Menü 2": {
+      "items": [
+        {
+          "name": "Peynirli gözleme",
+          "kcal": 820,
+          "p": 30.5,
+          "c": 91.5,
+          "f": 34.3,
+          "group": "ana",
+          "desc": "150 g yufka + 100 g beyaz peynir"
+        },
+        {
+          "name": "Patatesli gözleme",
+          "kcal": 650,
+          "p": 15.5,
+          "c": 108,
+          "f": 15.8,
+          "group": "ana",
+          "desc": "150 g yufka + 100 g patates"
+        },
+        {
+          "name": "Ispanaklı gözleme",
+          "kcal": 600,
+          "p": 16.5,
+          "c": 94,
+          "f": 16.3,
+          "group": "ana",
+          "desc": "150 g yufka + 100 g ıspanak"
+        },
+        {
+          "name": "Süt (200 ml)",
+          "kcal": 125,
+          "p": 6.6,
+          "c": 9.7,
+          "f": 6.8,
+          "group": "icecek"
+        },
+        {
+          "name": "Meyve suyu (200 ml)",
+          "kcal": 105,
+          "p": 0.4,
+          "c": 25,
+          "f": 0,
+          "group": "icecek"
+        },
+        {
+          "name": "Ayran (300 ml)",
+          "kcal": 110,
+          "p": 4.9,
+          "c": 7.1,
+          "f": 5.9,
+          "group": "icecek"
+        },
+        {
+          "name": "Meyve",
+          "kcal": 90,
+          "p": 0.7,
+          "c": 21,
+          "f": 0.4,
+          "g": 175,
+          "desc": "1 adet, 150–200 g"
+        },
+        {
+          "name": "Paket kek",
+          "kcal": 170,
+          "p": 2.2,
+          "c": 20.8,
+          "f": 8.4,
+          "g": 40,
+          "desc": "en az 35 g"
+        },
+        {
+          "name": "Çay (şekersiz)",
+          "kcal": 0,
+          "p": 0,
+          "c": 0.6,
+          "f": 0,
+          "desc": "şeker attıysan 1 küp ≈ 20 kcal, ayrıca ekle"
+        }
+      ]
+    },
+    "Al Götür Menü 3": {
+      "items": [
+        {
+          "name": "Simit (2 adet)",
+          "kcal": 600,
+          "p": 19,
+          "c": 110,
+          "f": 9,
+          "group": "ana",
+          "desc": "1 tane yediysen ½ seç"
+        },
+        {
+          "name": "Poğaça (2 adet)",
+          "kcal": 525,
+          "p": 12,
+          "c": 57,
+          "f": 27,
+          "group": "ana",
+          "desc": "1 tane yediysen ½ seç"
+        },
+        {
+          "name": "Açma (2 adet)",
+          "kcal": 575,
+          "p": 12.8,
+          "c": 75.2,
+          "f": 24,
+          "group": "ana",
+          "desc": "1 tane yediysen ½ seç"
+        },
+        {
+          "name": "Krem/labne peynir (2 paket)",
+          "kcal": 100,
+          "p": 2.8,
+          "c": 1.2,
+          "f": 9.6,
+          "desc": "2 × 20 g; 1 paket yediysen ½ seç"
+        },
+        {
+          "name": "Süt (200 ml)",
+          "kcal": 125,
+          "p": 6.6,
+          "c": 9.7,
+          "f": 6.8,
+          "group": "icecek"
+        },
+        {
+          "name": "Meyve suyu (200 ml)",
+          "kcal": 105,
+          "p": 0.4,
+          "c": 25,
+          "f": 0,
+          "group": "icecek"
+        },
+        {
+          "name": "Ayran (300 ml)",
+          "kcal": 110,
+          "p": 4.9,
+          "c": 7.1,
+          "f": 5.9,
+          "group": "icecek"
+        },
+        {
+          "name": "Meyve",
+          "kcal": 90,
+          "p": 0.7,
+          "c": 21,
+          "f": 0.4,
+          "g": 175,
+          "desc": "1 adet, 150–200 g"
+        },
+        {
+          "name": "Paket kek",
+          "kcal": 170,
+          "p": 2.2,
+          "c": 20.8,
+          "f": 8.4,
+          "g": 40,
+          "desc": "en az 35 g"
+        },
+        {
+          "name": "Çay (şekersiz)",
+          "kcal": 0,
+          "p": 0,
+          "c": 0.6,
+          "f": 0,
+          "desc": "şeker attıysan 1 küp ≈ 20 kcal, ayrıca ekle"
+        }
+      ]
+    },
+    "Al Götür Menü 4": {
+      "items": [
+        {
+          "name": "Kaşarlı tost",
+          "kcal": 770,
+          "p": 36.2,
+          "c": 59.5,
+          "f": 42.8,
+          "group": "ana",
+          "desc": "yarım ekmek/sandviç ekmeği + 100 g kaşar + ketçap + mayonez"
+        },
+        {
+          "name": "Karışık tost",
+          "kcal": 815,
+          "p": 33.2,
+          "c": 59.7,
+          "f": 48.8,
+          "group": "ana",
+          "desc": "yarım ekmek/sandviç ekmeği + 50 g kaşar + 50 g sucuk + ketçap + mayonez"
+        },
+        {
+          "name": "Süt (200 ml)",
+          "kcal": 125,
+          "p": 6.6,
+          "c": 9.7,
+          "f": 6.8,
+          "group": "icecek"
+        },
+        {
+          "name": "Meyve suyu (200 ml)",
+          "kcal": 105,
+          "p": 0.4,
+          "c": 25,
+          "f": 0,
+          "group": "icecek"
+        },
+        {
+          "name": "Ayran (300 ml)",
+          "kcal": 110,
+          "p": 4.9,
+          "c": 7.1,
+          "f": 5.9,
+          "group": "icecek"
+        },
+        {
+          "name": "Meyve",
+          "kcal": 90,
+          "p": 0.7,
+          "c": 21,
+          "f": 0.4,
+          "g": 175,
+          "desc": "1 adet, 150–200 g"
+        },
+        {
+          "name": "Paket kek",
+          "kcal": 170,
+          "p": 2.2,
+          "c": 20.8,
+          "f": 8.4,
+          "g": 40,
+          "desc": "en az 35 g"
+        },
+        {
+          "name": "Çay (şekersiz)",
+          "kcal": 0,
+          "p": 0,
+          "c": 0.6,
+          "f": 0,
+          "desc": "şeker attıysan 1 küp ≈ 20 kcal, ayrıca ekle"
+        }
+      ]
+    }
+  }
+}

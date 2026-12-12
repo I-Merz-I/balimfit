@@ -4,8 +4,9 @@
 // Çalıştırma:  node scripts/fetch-menus.mjs
 // GitHub Actions her sabah çalıştırır (.github/workflows/menus.yml).
 //
-// Nezaket kuralları: KYK sayfası tüm ayı içerdiği için çalışma başına yalnızca
-// 2 istek (kahvaltı + akşam) atılır. Üniversite için 7 gün = 7 istek.
+// KYK menü adları: kepce.org açık API (birincil, ay başına 1 istek). kykyemek.com sayfası
+// (kahvaltı + akşam, 2 istek) yedek kaynak + sitenin kalori/aralık bilgisi + "Al Götür" menüleri.
+// Üniversite için 7 gün = 7 istek.
 
 import { load } from "cheerio";
 import { readFile, writeFile, mkdir } from "node:fs/promises";
@@ -19,6 +20,7 @@ const FOODS_DB = resolve(ROOT, "data", "foods-db.json");
 
 const UNI_URL = "https://menu.sabis.sakarya.edu.tr/Home/GetirGunlukMenu";
 const KYK_URL = "https://kykyemek.com/";
+const KEPCE = "https://kepce.org/api/v1";
 const KYK_CITY = "Sakarya";
 const DAYS_AHEAD = 7; // bugün + 6 gün
 const KEEP_PAST_DAYS = 14; // eski günleri bu kadar sakla
@@ -146,6 +148,13 @@ function parseKykPage(html) {
     const items = [];
     let group = 0;
     const body = $card.find(".card-body").first();
+    let algotur = null;
+    const fm = body.find("[data-fastmenus]").attr("data-fastmenus");
+    if (fm) {
+      try {
+        algotur = JSON.parse(fm).map((m) => clean(m.name ?? "")).filter(Boolean);
+      } catch { /* yok say */ }
+    }
     body.children("div").first().children("p").each((_, p) => {
       const $p = $(p);
       if ($p.attr("data-fastmenus") !== undefined) return; // "Al Götür Menü" linki
@@ -173,7 +182,10 @@ function parseKykPage(html) {
     const rm = kcalText.match(/~?\s*(\d+)(?:\s*-\s*(\d+))?\s*kcal/i);
     const range = rm ? (rm[2] ? `${rm[1]}-${rm[2]}` : rm[1]) : null;
 
-    if (items.length) days[iso] = { items, range };
+    if (items.length) {
+      days[iso] = { items, range, ...(algotur?.length ? { algotur } : {}) };
+      Object.defineProperty(days[iso], "kcalOf", { value: kcalOf, enumerable: false });
+    }
   });
   return days;
 }
@@ -188,7 +200,55 @@ async function fetchKykMeal(isDinner) {
   return parseKykPage(html);
 }
 
-async function fetchKyk() {
+// ---------- KYK (kepce.org) ----------
+
+const KEPCE_MEAL = { breakfast: "kahvalti", dinner: "aksam" };
+const KYK_EXTRA_CATS = new Set(["SU", "EKMEK"]);
+
+/** kepce öğünü -> menu.json biçimi: aynı sıradaki (order_index) yemekler alternatif (biri seçilir) */
+function kepceItems(list) {
+  const bySlot = new Map();
+  for (const it of list ?? []) {
+    const name = clean(it.raw_name || it.name || "");
+    if (!name) continue;
+    const slot = it.order_index ?? bySlot.size;
+    if (!bySlot.has(slot)) bySlot.set(slot, []);
+    bySlot.get(slot).push({ name, cat: it.category ?? null });
+  }
+  const items = [];
+  let group = 0;
+  for (const [, arr] of [...bySlot.entries()].sort((a, b) => a[0] - b[0])) {
+    const g = arr.length > 1 ? ++group : null;
+    for (const it of arr) {
+      items.push({
+        name: it.name, kcal: null,
+        ...(g ? { group: g } : {}),
+        ...(KYK_EXTRA_CATS.has(it.cat) ? { extra: true } : {}),
+      });
+    }
+  }
+  return items;
+}
+
+async function fetchKepce(dates) {
+  const months = [...new Set(dates.map((d) => d.slice(0, 7)))];
+  const out = {};
+  for (const ym of months) {
+    const [y, m] = ym.split("-").map(Number);
+    const data = JSON.parse(await fetchText(`${KEPCE}/menus?city=${KYK_CITY.toLocaleLowerCase("tr-TR")}&year=${y}&month=${m}`,
+      { headers: { Accept: "application/json" } }));
+    for (const meal of Array.isArray(data) ? data : []) {
+      const key = KEPCE_MEAL[meal.meal_type];
+      if (!key || !meal.serve_date) continue;
+      const items = kepceItems(meal.items);
+      if (items.length) (out[meal.serve_date] ??= {})[key] = { items };
+    }
+    await new Promise((r) => setTimeout(r, 800));
+  }
+  return out;
+}
+
+async function fetchKykyemek() {
   const kahvalti = await fetchKykMeal(false);
   await new Promise((r) => setTimeout(r, 1000));
   const aksam = await fetchKykMeal(true);
@@ -196,6 +256,38 @@ async function fetchKyk() {
   for (const [iso, v] of Object.entries(kahvalti)) (out[iso] ??= {}).kahvalti = v;
   for (const [iso, v] of Object.entries(aksam)) (out[iso] ??= {}).aksam = v;
   return out;
+}
+
+/** Menü adları kepce'den; kykyemek'ten site kalorisi, kalori aralığı ve Al Götür. kepce yoksa kykyemek. */
+async function fetchKyk(dates) {
+  const [kepce, site] = await Promise.allSettled([fetchKepce(dates), fetchKykyemek()]);
+  if (kepce.status === "rejected") console.error("kepce HATA:", kepce.reason?.message ?? kepce.reason);
+  if (site.status === "rejected") console.error("kykyemek HATA:", site.reason?.message ?? site.reason);
+  if (kepce.status === "rejected" && site.status === "rejected") throw new Error("KYK: iki kaynak da alınamadı");
+  const k = kepce.status === "fulfilled" ? kepce.value : {};
+  const s = site.status === "fulfilled" ? site.value : {};
+  const out = {};
+  let fromKepce = 0, fromSite = 0;
+  for (const iso of new Set([...Object.keys(k), ...Object.keys(s)])) {
+    for (const meal of ["kahvalti", "aksam"]) {
+      const kv = k[iso]?.[meal], sv = s[iso]?.[meal];
+      if (!kv && !sv) continue;
+      let v;
+      if (kv) {
+        fromKepce++;
+        v = { items: kv.items };
+        if (sv?.kcalOf) for (const it of v.items) it.kcal = sv.kcalOf(it.name);
+      } else {
+        fromSite++;
+        v = { items: sv.items };
+      }
+      if (sv?.range) v.range = sv.range;
+      if (sv?.algotur) v.algotur = sv.algotur;
+      (out[iso] ??= {})[meal] = v;
+    }
+  }
+  console.log(`KYK: kepce ${fromKepce} öğün, kykyemek yedeği ${fromSite} öğün`);
+  return { days: out, via: kepce.status === "fulfilled" ? "kepce" : "kykyemek" };
 }
 
 // ---------- ana akış ----------
@@ -216,7 +308,7 @@ async function main() {
   const sources = prev.sources ?? {};
   const now = new Date().toISOString();
 
-  const results = await Promise.allSettled([fetchUni(dates), fetchKyk()]);
+  const results = await Promise.allSettled([fetchUni(dates), fetchKyk(dates)]);
   const [uni, kyk] = results;
 
   if (uni.status === "fulfilled") {
@@ -233,11 +325,11 @@ async function main() {
 
   if (kyk.status === "fulfilled") {
     // KYK sayfası tüm ayı verir; yalnızca bugünden itibaren olanları ve yakın geçmişi tut
-    for (const [iso, v] of Object.entries(kyk.value)) {
+    for (const [iso, v] of Object.entries(kyk.value.days)) {
       if (iso >= addDays(today, -KEEP_PAST_DAYS)) (days[iso] ??= {}).kyk = v;
     }
-    sources.kyk = { ok: true, updated: now };
-    console.log(`KYK: ${Object.keys(kyk.value).length} gün menü bulundu`);
+    sources.kyk = { ok: true, updated: now, via: kyk.value.via };
+    console.log(`KYK: ${Object.keys(kyk.value.days).length} gün menü bulundu (${kyk.value.via})`);
   } else {
     sources.kyk = { ...sources.kyk, ok: false, error: String(kyk.reason?.message ?? kyk.reason), failed: now };
     console.error("KYK HATA:", kyk.reason);
