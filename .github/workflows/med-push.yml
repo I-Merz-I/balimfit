@@ -1,0 +1,63 @@
+name: İlaç bildirimi
+
+# İlaç saatleri ILAC_SAATLERI sırrında ("09:00,21:00"; uygulamada Ayarlar → İlaçlarım'daki metin).
+# Her 10 dakikada bir bakılır; saati gelen varsa içeriksiz bir sinyal gider, ilaç adlarını telefon kendisi ekler.
+# Son gönderim zamanı önbellekte tutulur: GitHub geciktirse de bildirim kaçmaz ve iki kez gitmez.
+# Saatler sırda ve dosyada taşınır; açık loglara yazılmaz.
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: med-push
+  cancel-in-progress: false
+
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Son gönderim zamanını getir
+        uses: actions/cache/restore@v4
+        with:
+          path: .med-push
+          key: med-sent-${{ github.run_id }}
+          restore-keys: med-sent-
+
+      - name: Saati gelen ilaç var mı?
+        id: due
+        env:
+          ILAC_SAATLERI: ${{ secrets.ILAC_SAATLERI }}
+          MED_STATE: .med-push/last-sent
+        run: node scripts/med-due.mjs
+
+      - uses: actions/setup-node@v4
+        if: steps.due.outputs.send == '1'
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+        if: steps.due.outputs.send == '1'
+
+      - name: Bildirim sinyalini gönder
+        if: steps.due.outputs.send == '1'
+        env:
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          PUSH_SUBSCRIPTION: ${{ secrets.PUSH_SUBSCRIPTION }}
+          PUSH_TYPE: med
+          PUSH_TIMES_FILE: .med-push/due
+        run: node scripts/send-push.mjs
+
+      - name: Gönderim zamanını sakla
+        if: steps.due.outputs.send == '1'
+        uses: actions/cache/save@v4
+        with:
+          path: .med-push
+          key: med-sent-${{ github.run_id }}

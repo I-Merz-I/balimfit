@@ -124,5 +124,39 @@ t("Belirti özeti", () => {
   assert.equal(r.find((x) => x.key === "siskinlik").when, "çoğunlukla regl öncesi");
 });
 
+t("Halka günleri (dayPhases)", () => {
+  // son regl 22–26 Kasım, 29 günlük döngü, bugün 13 Aralık = 22. gün
+  const ps = [P("2026-09-24", "2026-09-28"), P("2026-10-23", "2026-10-28"), P("2026-11-22", "2026-11-26")];
+  const st = C.cycleState(ps, C.DEFAULTS, "2026-12-13");
+  assert.equal(st.cycleDay, 22);
+  const d = C.dayPhases(st, C.DEFAULTS);
+  assert.equal(d.length, st.stats.cycleLen);
+  assert.equal(d[0].phase, "regl");
+  assert.equal(d[4].phase, "regl");
+  assert.equal(d[5].phase, "folikuler");
+  const ov = d.find((x) => x.ov);
+  assert.equal(ov.date, st.ovulation);
+  assert.equal(ov.phase, "dogurgan");
+  assert.equal(d.filter((x) => x.phase === "dogurgan").length, C.FERTILE_DAYS);
+  assert.equal(d.filter((x) => x.phase === "regl-oncesi").length, C.PMS_DAYS);
+  assert.equal(d[d.length - 1].phase, "regl-oncesi");
+  assert.equal(d[21].phase, st.phase, "bugünün evresi cycleState ile aynı");
+  // doğurgan gizliyse
+  const h = C.dayPhases(st, { ...C.DEFAULTS, showFertile: false });
+  assert.equal(h.filter((x) => x.phase === "dogurgan").length, 0);
+  assert.ok(!h.some((x) => x.ov));
+  // gecikme: halka bugüne kadar uzar
+  const late = C.cycleState(ps, C.DEFAULTS, "2027-01-02");
+  assert.ok(late.late > 0);
+  const l = C.dayPhases(late, C.DEFAULTS);
+  assert.equal(l.length, late.cycleDay);
+  assert.equal(l[l.length - 1].phase, "gecikme");
+  // süren regl
+  const on = C.cycleState([...ps, P("2026-12-20")], C.DEFAULTS, "2026-12-21");
+  const o = C.dayPhases(on, C.DEFAULTS);
+  assert.equal(o[1].phase, "regl");
+  assert.equal(C.dayPhases({ none: true }).length, 0);
+});
+
 console.log(failed ? `\n${failed} test başarısız` : "\nTüm testler geçti");
 process.exit(failed ? 1 : 0);

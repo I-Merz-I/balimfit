@@ -166,6 +166,33 @@ export function cycleState(periods, settings = DEFAULTS, today, count = 4) {
   };
 }
 
+/**
+ * Halka için döngünün her günü: [{ day, date, phase, ov }]. Uzunluk döngü süresi kadar (gecikmede bugüne kadar).
+ * phase: "regl" | "folikuler" | "dogurgan" | "luteal" | "regl-oncesi" | "gecikme" (cycleState ile aynı kurallar).
+ */
+export function dayPhases(st, settings = DEFAULTS) {
+  if (!st || st.none) return [];
+  const N = Math.max(st.stats.cycleLen, st.cycleDay);
+  const pLen = st.ongoing
+    ? Math.max(st.periodDay, st.ongoing.end ? diff(st.ongoing.start, st.ongoing.end) + 1 : st.stats.periodLen)
+    : st.last.end ? diff(st.last.start, st.last.end) + 1 : st.stats.periodLen;
+  const show = settings?.showFertile !== false;
+  const out = [];
+  for (let day = 1; day <= N; day++) {
+    const date = addD(st.last.start, day - 1);
+    const toNext = diff(date, st.next);
+    let phase;
+    if (day <= pLen) phase = "regl";
+    else if (toNext <= 0) phase = "gecikme";
+    else if (date < st.fertile[0]) phase = "folikuler";
+    else if (date <= st.ovulation) phase = show ? "dogurgan" : "folikuler";
+    else if (toNext <= PMS_DAYS) phase = "regl-oncesi";
+    else phase = "luteal";
+    out.push({ day, date, phase, ov: show && date === st.ovulation && day > pLen });
+  }
+  return out;
+}
+
 /** Takvim için: tarih → { period, spot, predicted, fertile, ovulation, log } */
 export function calendarMarks(periods, days, settings, today) {
   const st = cycleState(periods, settings, today);

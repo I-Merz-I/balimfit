@@ -15,6 +15,7 @@ import { renderWeightCard, bindWeight } from "./weight.js";
 import { renderSport, bindSport, shiftSportWeek } from "./sport.js";
 import { weekStart, weekLabel, rangeLabel } from "./sport-week.js";
 import { renderRegl, bindRegl, cycleNoteHtml, cycleChip } from "./regl.js";
+import { medCardHtml, bindMedCard, openMedEditor, renderMedSettings, bindMedSettings, focusMed } from "./meds-ui.js";
 import { typeOf, typeGroup } from "./search.js";
 import { groupMerkez } from "./menu-groups.js";
 
@@ -55,6 +56,12 @@ function dayName(iso) {
 // Üst çubuk: Spor'da hafta (oklar haftayı değiştirir), diğer sekmelerde gün
 const sportHeader = () => state.view === "sport" && !state.flow;
 registerHeader(() => {
+  if (state.view === "regl" && !state.flow) return; // Regl başlığı döngü durumunu gösterir (js/regl.js)
+  if (state.view === "settings" && !state.flow) {
+    $("#dateMain").textContent = "Ayarlar";
+    $("#dateSub").textContent = "kayıtların yalnızca bu telefonda";
+    return;
+  }
   const sport = sportHeader();
   const wk = state.sportWeek || 0;
   $("#dateMain").textContent = sport ? weekLabel(wk) : dayName(state.date);
@@ -134,6 +141,7 @@ registerView("today", async () => {
   $("#dayChips").innerHTML = await dayChipsHtml(targets, workouts, stats, today);
   $("#todaySummary").innerHTML = summaryHtml(tot, targets);
   await renderNotes(targets, tot, entries);
+  $("#medCard").innerHTML = await medCardHtml(state.date);
   $("#mealList").innerHTML = await mealListHtml(entries, targets, tot);
   $("#quickAdd").innerHTML = await quickAddHtml();
   $("#weekBalance").innerHTML = weekBalanceHtml(days, goals, stats, today);
@@ -702,7 +710,9 @@ async function mealStepHtml() {
       <span class="oico">${MEAL_ICO[m.id]}</span>
       <span class="otext"><span class="otitle">${m.label}</span>${k ? `<span class="osub">şu ana kadar ${fmtNum(k)} kcal</span>` : ""}</span>
       <span class="arrow">›</span></button>`;
-  }).join("");
+  }).join("") + `<button class="opt md-opt" data-fmed="1"><span class="oico">💊</span>
+      <span class="otext"><span class="otitle">İlaç hatırlatması</span><span class="osub">ilaç ekle, saatinde "içtin mi?" diye sorsun</span></span>
+      <span class="arrow">›</span></button>`;
 }
 
 async function placeStepHtml(meal) {
@@ -1008,12 +1018,11 @@ async function renderGoalExplain() {
   card.hidden = false;
   const t = computeTargets(p, kg);
   const act = activity(p);
-  $("#goalSummary").innerHTML = `<div class="kv">
-    <span>Günlük kalori hedefi</span><span>${fmtNum(t.goal)} kcal</span>
-    <span>Protein hedefi (en az)</span><span>${t.protein} g (${t.proteinMin} g)</span>
-    <span>Karbonhidrat / yağ</span><span>${t.carb} g / ${t.fat} g</span>
-    <span>Beklenen kayıp</span><span>~${fmtKg(t.weeklyLossKg, 2)} kg/hafta</span>
-  </div><p class="small muted" style="margin:4px 0 0">Spor: son 7 günde yaptığın antrenmanların net kalorisi 7'ye bölünüp her günün hedefine eklenir (4 gün spor yaptıysan haftanın tamamına yayılır).</p>`;
+  $("#goalSummary").innerHTML = `<div class="st-gh"><div><small>Günlük hedefin</small><b>${fmtNum(t.goal)} <span>kcal</span></b></div>
+    <span class="st-loss">~${fmtKg(t.weeklyLossKg, 2)} kg<small>haftada</small></span></div>
+    <div class="st-mac"><div><small>Protein</small><b>${t.protein} g</b><span>en az ${t.proteinMin}</span></div>
+      <div><small>Karbonhidrat</small><b>${t.carb} g</b></div><div><small>Yağ</small><b>${t.fat} g</b></div></div>
+    <p class="small muted" style="margin:10px 0 0">Spor: son 7 günde yaptığın antrenmanların net kalorisi 7'ye bölünüp her günün hedefine eklenir (4 gün spor yaptıysan haftanın tamamına yayılır).</p>`;
   $("#goalExplain").innerHTML = `
     <p><b>1. Dinlenirken harcanan (Mifflin-St Jeor):</b> 10 × ${fmtKg(kg)} kg + 6,25 × ${p.heightCm} cm − 5 × ${p.age} yaş ${p.sex === "erkek" ? "+ 5" : "− 161"} = <b>${fmtNum(bmrMSJ(p, kg))} kcal</b>. Kilo trendin kullanılır.</p>
     <p><b>2. Günlük harcama:</b> × ${String(act.factor).replace(".", ",")} (${esc(act.label)}${p.steps ? `, günde ~${fmtNum(p.steps)} adım` : ""}) = ${fmtNum(t.tdeeFormula)} kcal${p.tdeeAdjust ? `, gerçek verilerle düzeltme ${p.tdeeAdjust > 0 ? "+" : "−"}${fmtNum(Math.abs(p.tdeeAdjust))} → <b>${fmtNum(t.tdee)}</b>` : ""}.</p>
@@ -1046,6 +1055,7 @@ registerView("settings", async () => {
   $("#geminiStatus").textContent = key ? `Kayıtlı (${(await db.getSetting("geminiModel", "")) || "model ilk kullanımda seçilecek"}).` : "Anahtar yok: yazı/foto ile ekleme kapalı.";
 
   $("#aiMode").value = await db.getSetting("aiMode", "hizli");
+  await renderMedSettings($("#medsList"));
   await renderPush();
   const tkey = await db.getSetting("tavilyKey", "");
   $("#tavilyForm").key.value = tkey ? "••••••••" + tkey.slice(-4) : "";
@@ -1154,7 +1164,7 @@ function changeDate(iso) {
 function bindEvents() {
   $("#prevDay").onclick = () => (sportHeader() ? shiftSportWeek(-1) : changeDate(addDays(state.date, -1)));
   $("#nextDay").onclick = () => (sportHeader() ? shiftSportWeek(1) : changeDate(addDays(state.date, 1)));
-  $("#dateLabel").onclick = () => (sportHeader() ? shiftSportWeek(0) : changeDate(todayISO()));
+  $("#dateLabel").onclick = () => (state.view === "regl" || state.view === "settings" ? null : sportHeader() ? shiftSportWeek(0) : changeDate(todayISO()));
   $$(".tab").forEach((t) => (t.onclick = () => setView(t.dataset.tab)));
 
   // Bugün
@@ -1284,6 +1294,10 @@ function bindEvents() {
   $("#flowBack").onclick = flowBack;
   $("#flowClose").onclick = closeFlow;
   $("#flowPick").addEventListener("click", (ev) => {
+    if (ev.target.closest("[data-fmed]")) {
+      closeFlow();
+      return openMedEditor();
+    }
     const m = ev.target.closest("[data-fmeal]");
     if (m) {
       state.flow.meal = m.dataset.fmeal;
@@ -1591,6 +1605,8 @@ async function init() {
   bindWeight();
   bindSport();
   bindRegl();
+  bindMedCard($("#medCard"), () => state.date);
+  bindMedSettings($("#medsList"));
   registerView("sport", renderSport);
   registerView("regl", renderRegl);
   await loadProfile();
@@ -1598,6 +1614,21 @@ async function init() {
   await loadMenu(true);
   loadFoodsLite();
   render();
+
+  // ilaç bildirimine dokunulunca: Yemek'te bugün, ilgili saat vurgulu
+  const openMed = (time) => {
+    focusMed(time);
+    state.date = todayISO();
+    setView("today");
+  };
+  const q = new URLSearchParams(location.search).get("ilac");
+  if (q != null) {
+    history.replaceState(null, "", location.pathname);
+    openMed(q);
+  }
+  navigator.serviceWorker?.addEventListener("message", (ev) => {
+    if (ev.data?.type === "open-med") openMed(ev.data.time);
+  });
 
   navigator.storage?.persist?.().catch(() => {});
   if ("serviceWorker" in navigator && location.protocol !== "file:") {

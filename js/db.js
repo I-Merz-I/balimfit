@@ -12,10 +12,12 @@
 // program:  { id, name, order, items: [...] }                    spor programı günleri
 // workouts: { id, date, programId?, name, items, minutes, kcal, finishedAt }
 // cycleDays: { date, flow?, symptoms?: [], moods?: [], note? }    regl günlük kaydı (v3)
+// meds:     { id, name, times: ["09:00"], days: null|[0..6] (Pt=0), start, end?, notify, createdAt }   ilaçlar (v4)
+// medLog:   { key: "tarih|medId|saat", date, medId, time, takenAt }                                  içildi işaretleri (v4)
 
 const DB_NAME = "kalori-takibi";
-const DB_VERSION = 3;
-const STORES = ["entries", "settings", "myFoods", "meals", "weights", "periods", "program", "workouts", "cycleDays"];
+const DB_VERSION = 4;
+const STORES = ["entries", "settings", "myFoods", "meals", "weights", "periods", "program", "workouts", "cycleDays", "meds", "medLog"];
 let dbPromise;
 
 function open() {
@@ -37,6 +39,9 @@ function open() {
       if (!has("workouts")) db.createObjectStore("workouts", { keyPath: "id" }).createIndex("date", "date");
       // v3
       if (!has("cycleDays")) db.createObjectStore("cycleDays", { keyPath: "date" });
+      // v4
+      if (!has("meds")) db.createObjectStore("meds", { keyPath: "id" });
+      if (!has("medLog")) db.createObjectStore("medLog", { keyPath: "key" }).createIndex("date", "date");
     };
     req.onsuccess = () => {
       const db = req.result;
@@ -257,6 +262,19 @@ export const workoutsBetween = (from, to) =>
 export const saveWorkout = (w) => put("workouts", { ...w, id: w.id || uid() });
 export const deleteWorkout = (id) => del("workouts", id);
 
+// ---------- ilaçlar ----------
+
+export const allMeds = () => getAll("meds").then((l) => l.sort((a, b) => (a.createdAt ?? 0) - (b.createdAt ?? 0)));
+export const saveMed = (m) => put("meds", { createdAt: Date.now(), ...m, id: m.id || uid() });
+export const deleteMed = (id) => del("meds", id);
+export const medLogFor = (date) => tx("medLog", "readonly", (s) => reqP(s.index("date").getAll(date)));
+export const medKey = (date, medId, time) => `${date}|${medId}|${time}`;
+/** İçildi işaretini koy (on) ya da kaldır */
+export function setTaken(date, medId, time, on, takenAt = Date.now()) {
+  const key = medKey(date, medId, time);
+  return on ? put("medLog", { key, date, medId, time, takenAt }) : del("medLog", key);
+}
+
 // ---------- ayarlar ----------
 
 export function getSetting(key, fallback) {
@@ -270,7 +288,7 @@ export function setSetting(key, value) {
 // ---------- yedek ----------
 
 export async function exportAll() {
-  const data = { app: "kalori-takibi", version: 3, exportedAt: new Date().toISOString() };
+  const data = { app: "kalori-takibi", version: 4, exportedAt: new Date().toISOString() };
   for (const st of STORES) data[st] = await getAll(st);
   return data;
 }
@@ -290,6 +308,8 @@ export async function importAll(data) {
     program: (p) => p?.id,
     workouts: (w) => w?.id && w.date,
     cycleDays: (d) => d?.date,
+    meds: (m) => m?.id && m.name && Array.isArray(m.times),
+    medLog: (l) => l?.key && l.date,
   };
   for (const st of STORES) {
     const list = Array.isArray(data[st]) ? data[st] : [];

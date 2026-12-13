@@ -3,8 +3,9 @@
 // Hareket görselleri (free-exercise-db): önce önbellek (salonda internet olmasa da görünür).
 // Akşam bildirimi: GitHub Actions içeriksiz bir sinyal (push) gönderir; bildirim metni burada, telefondaki
 // kayıtlara bakılarak oluşturulur (kişisel veri telefondan çıkmaz).
+// İlaç bildirimi: sinyal yalnızca saati taşır ({type:"med", times:["21:00"]}); ilaç adları burada, telefondan okunur.
 
-const CACHE = "kalori-v19";
+const CACHE = "kalori-v20";
 const IMG_CACHE = "kalori-img-v1";
 const SHELL = [
   "./",
@@ -22,6 +23,8 @@ const SHELL = [
   "js/sport.js",
   "js/regl.js",
   "js/cycle.js",
+  "js/meds.js",
+  "js/meds-ui.js",
   "js/menu-groups.js",
   "js/sport-week.js",
   "js/gemini.js",
@@ -142,17 +145,18 @@ async function eveningSummary() {
     const workouts = names.includes("workouts")
       ? await getReq(tx.objectStore("workouts"), (s) => s.index("date").getAll(IDBKeyRange.bound(daysAgoISO(6), today)))
       : [];
-    return { entries, goal, workouts };
+    return { entries, goal, workouts, missedMeds: await missedMedCount(db, today) };
   });
   if (!data) return { title: "Kalori Takibi", body: "Bugünü kaydetmeyi unutma." };
-  const { entries, goal, workouts } = data;
+  const { entries, goal, workouts, missedMeds } = data;
+  const medNote = missedMeds ? ` · ${missedMeds} ilaç işaretlenmedi` : "";
   const kcal = entries.reduce((a, e) => a + (e.kcal || 0), 0);
   const protein = entries.reduce((a, e) => a + (e.proteinPer ?? 0) * (Number(e.qty) || 1), 0);
   const meals = [...new Set(entries.map((e) => e.meal))];
   if (meals.length < 2) {
     return {
       title: "Bugün kaydetmeyi unuttun mu?",
-      body: meals.length ? `Bugün yalnızca ${MEAL_NAMES[meals[0]] ?? meals[0]} kaydedildi (${n0(kcal)} kcal).` : "Bugün hiç öğün kaydetmedin.",
+      body: (meals.length ? `Bugün yalnızca ${MEAL_NAMES[meals[0]] ?? meals[0]} kaydedildi (${n0(kcal)} kcal).` : "Bugün hiç öğün kaydetmedin.") + medNote,
     };
   }
   // hedef: uygulama bugün açıldıysa o günün hedefi (spor dahil); değilse son bilinen hedef + son 7 günün spor ortalaması
@@ -165,7 +169,7 @@ async function eveningSummary() {
   }
   if (goal?.protein) body += ` · protein ${n0(protein)}/${n0(goal.protein)} g`;
   else if (protein) body += ` · protein ${n0(protein)} g`;
-  return { title: "Günün özeti", body };
+  return { title: "Günün özeti", body: body + medNote };
 }
 
 async function showEvening() {
@@ -179,9 +183,79 @@ async function showEvening() {
   });
 }
 
-self.addEventListener("push", (ev) => ev.waitUntil(showEvening()));
+// ---------- ilaç bildirimi ----------
+// js/meds.js'deki activeOn / dosesFor ile aynı kurallar (service worker modül yükleyemediği için kopya).
+
+const toMin = (t) => { const [h, m] = String(t).split(":").map(Number); return h * 60 + m; };
+const weekdayIdx = (iso) => { const [y, m, d] = iso.split("-").map(Number); return (new Date(Date.UTC(y, m - 1, d)).getUTCDay() + 6) % 7; };
+function medActive(med, date) {
+  if (!med?.times?.length) return false;
+  if (med.start && date < med.start) return false;
+  if (med.end && date > med.end) return false;
+  if (Array.isArray(med.days) && med.days.length && !med.days.includes(weekdayIdx(date))) return false;
+  return true;
+}
+const joinNames = (n) => (n.length <= 1 ? n[0] ?? "" : `${n.slice(0, -1).join(", ")} ve ${n[n.length - 1]}`);
+
+/** Bugün verilen saatlerde alınacak ilaçlar ve içilmiş olanlar */
+function readMeds(db, today) {
+  const names = [...db.objectStoreNames];
+  if (!names.includes("meds") || !names.includes("medLog")) return { meds: [], log: [] };
+  const tx = db.transaction(["meds", "medLog"], "readonly");
+  return Promise.all([
+    getReq(tx.objectStore("meds"), (s) => s.getAll()),
+    getReq(tx.objectStore("medLog"), (s) => s.index("date").getAll(today)),
+  ]).then(([meds, log]) => ({ meds: meds.filter((m) => medActive(m, today)).sort((a, b) => (a.createdAt ?? 0) - (b.createdAt ?? 0)), log }));
+}
+
+/** Akşam özeti için: bugün saati 30 dk'dan fazla geçmiş, işaretlenmemiş doz sayısı */
+async function missedMedCount(db, today) {
+  const { meds, log } = await readMeds(db, today);
+  const now = new Date(), nowMin = now.getHours() * 60 + now.getMinutes();
+  let n = 0;
+  for (const m of meds) for (const t of new Set(m.times)) {
+    if (toMin(t) + 30 <= nowMin && !log.some((l) => l.medId === m.id && l.time === t)) n++;
+  }
+  return n;
+}
+
+async function medMessage(times) {
+  const today = localISO();
+  const data = await readDb((db) => readMeds(db, today));
+  const out = [];
+  for (const time of times) {
+    const due = (data?.meds ?? []).filter((m) => m.times.includes(time));
+    const left = due.filter((m) => !(data?.log ?? []).some((l) => l.medId === m.id && l.time === time));
+    if (!due.length) out.push({ time, title: `İlaç saati · ${time}`, body: "İlacını içtin mi? Dokun, işaretle." });
+    else if (!left.length) out.push({ time, title: `İlaç saati · ${time}`, body: `${joinNames(due.map((m) => m.name))} işaretli ✓` });
+    else out.push({ time, title: `İlaç saati · ${time}`, body: `${joinNames(left.map((m) => m.name))}. İçtin mi? Dokun, işaretle.` });
+  }
+  return out;
+}
+
+async function showMed(times) {
+  const list = await medMessage(times.length ? times : [""]);
+  for (const { time, title, body } of list) {
+    await self.registration.showNotification(title, {
+      body,
+      tag: `ilac-${time}`,
+      icon: "icons/icon-192.png",
+      badge: "icons/icon-192.png",
+      data: { url: `${self.registration.scope}?ilac=${encodeURIComponent(time)}`, med: time },
+    });
+  }
+}
+
+self.addEventListener("push", (ev) => {
+  let msg = null;
+  try {
+    msg = ev.data?.json();
+  } catch {}
+  ev.waitUntil(msg?.type === "med" ? showMed(Array.isArray(msg.times) ? msg.times : []) : showEvening());
+});
 self.addEventListener("message", (ev) => {
   if (ev.data?.type === "evening-test") ev.waitUntil(showEvening());
+  if (ev.data?.type === "med-test") ev.waitUntil(showMed(ev.data.times ?? []));
 });
 self.addEventListener("notificationclick", (ev) => {
   ev.notification.close();
@@ -189,7 +263,11 @@ self.addEventListener("notificationclick", (ev) => {
     (async () => {
       const all = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
       const open = all.find((c) => c.url.startsWith(self.registration.scope));
-      if (open) return open.focus();
+      const med = ev.notification.data?.med;
+      if (open) {
+        if (med != null) open.postMessage({ type: "open-med", time: med });
+        return open.focus();
+      }
       return self.clients.openWindow(ev.notification.data?.url || "./");
     })(),
   );

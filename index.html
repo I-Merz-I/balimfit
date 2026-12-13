@@ -35,6 +35,7 @@
       <div class="day-chips" id="dayChips"></div>
       <div class="sum-grid" id="todaySummary"></div>
       <div id="todayNotes"></div>
+      <div id="medCard"></div>
       <div class="card meals-card" id="mealList"></div>
       <div id="quickAdd"></div>
       <div id="weekBalance"></div>
@@ -63,9 +64,15 @@
         <strong>📲 Ana ekrana ekle</strong>
         <p>Safari'de alttaki <b>Paylaş</b> düğmesine dokun → <b>Ana Ekrana Ekle</b>. Böylece uygulama gibi açılır ve verilerin kalıcı olur.</p>
       </div>
-
+      <div class="card st-goal" id="goalExplainCard" hidden>
+        <div id="goalSummary"></div>
+        <details class="sub-details">
+          <summary>Nasıl hesaplandı?</summary>
+          <div class="small" id="goalExplain"></div>
+        </details>
+      </div>
+      <div class="sec-h"><b>Profil</b><span>hedef buna göre hesaplanır</span></div>
       <form class="card form" id="profileForm" autocomplete="off">
-        <h3 class="card-title">Profil ve hedef</h3>
         <div class="seg seg-wide" role="radiogroup" aria-label="Cinsiyet">
           <label><input type="radio" name="sex" value="kadin" /><span>Kadın</span></label>
           <label><input type="radio" name="sex" value="erkek" /><span>Erkek</span></label>
@@ -101,16 +108,26 @@
         </details>
         <button class="btn primary" type="submit">Kaydet</button>
       </form>
-
-      <div class="card" id="goalExplainCard" hidden>
-        <h3 class="card-title">Hedefin</h3>
-        <div id="goalSummary"></div>
-        <details>
-          <summary>Nasıl hesaplandı?</summary>
-          <div class="small" id="goalExplain"></div>
-        </details>
+      <div class="sec-h"><b>İlaçlarım</b><span>hatırlatma</span></div>
+      <div class="card form" id="medsCard">
+        <div id="medsList"></div>
       </div>
-
+      <div class="sec-h"><b>Bildirimler</b><span></span></div>
+      <div class="card form" id="pushCard">
+        <h3 class="card-title">Akşam özeti</h3>
+        <p class="small muted">Her akşam ~21:00'de: öğün eksikse "kaydetmeyi unuttun mu?", değilse günün özeti. Bildirimi telefon kendi kayıtlarından hazırlar; kayıtların hiçbir yere gitmez.</p>
+        <p class="small" id="pushStatus">—</p>
+        <button class="btn primary" type="button" id="pushBtn" hidden>Bildirimleri aç</button>
+        <div id="pushSetup" hidden>
+          <p class="small muted">Tek seferlik kurulum: aşağıdaki metni kopyala → GitHub'da depo → <b>Settings → Secrets and variables → Actions → New repository secret</b> → ad: <b>PUSH_SUBSCRIPTION</b>, değer: bu metin. Bildirimleri kapatıp açarsan metin değişir; sırrı güncelle.</p>
+          <textarea id="pushSubText" readonly rows="3" style="width:100%;font-size:11px"></textarea>
+          <div class="row">
+            <button class="btn" type="button" id="pushCopy">Kopyala</button>
+            <button class="btn" type="button" id="pushTest">Şimdi dene</button>
+          </div>
+        </div>
+      </div>
+      <div class="sec-h"><b>Yapay zekâ</b><span>isteğe bağlı</span></div>
       <form class="card form" id="geminiForm" autocomplete="off">
         <h3 class="card-title">Gemini (yazı/fotoğrafla kalori)</h3>
         <p class="small muted">Ücretsiz anahtarı aistudio.google.com → <b>Get API key</b> ile al ve buraya yapıştır. Anahtar yalnızca bu telefonda saklanır.</p>
@@ -124,7 +141,6 @@
         </label>
         <button class="btn primary" type="submit">Kaydet</button>
       </form>
-
       <form class="card form" id="tavilyForm" autocomplete="off">
         <h3 class="card-title">İnternet araması (Tavily, ücretsiz)</h3>
         <p class="small muted">Yapay zekâ markaların resmi besin değerlerini internetten bulsun diye. tavily.com'da ücretsiz hesap aç → <b>API Keys</b> → anahtarı kopyala (tvly-… ile başlar) ve buraya yapıştır. Kart istemez; ayda ~500 arama hakkı var. Anahtar yalnızca bu telefonda saklanır.</p>
@@ -132,31 +148,16 @@
         <p class="small muted" id="tavilyStatus"></p>
         <button class="btn primary" type="submit">Kaydet</button>
       </form>
-
-      <div class="card form" id="pushCard">
-        <h3 class="card-title">Akşam bildirimi</h3>
-        <p class="small muted">Her akşam ~21:00'de: öğün eksikse "kaydetmeyi unuttun mu?", değilse günün özeti. Bildirimi telefon kendi kayıtlarından hazırlar; kayıtların hiçbir yere gitmez.</p>
-        <p class="small" id="pushStatus">—</p>
-        <button class="btn primary" type="button" id="pushBtn" hidden>Bildirimleri aç</button>
-        <div id="pushSetup" hidden>
-          <p class="small muted">Tek seferlik kurulum: aşağıdaki metni kopyala → GitHub'da depo → <b>Settings → Secrets and variables → Actions → New repository secret</b> → ad: <b>PUSH_SUBSCRIPTION</b>, değer: bu metin. Bildirimleri kapatıp açarsan metin değişir; sırrı güncelle.</p>
-          <textarea id="pushSubText" readonly rows="3" style="width:100%;font-size:11px"></textarea>
-          <div class="row">
-            <button class="btn" type="button" id="pushCopy">Kopyala</button>
-            <button class="btn" type="button" id="pushTest">Şimdi dene</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="card">
+      <div class="sec-h"><b>Veri</b><span></span></div>
+      <div class="card form">
         <h3 class="card-title">Menü verisi</h3>
         <p class="small" id="dataStatus">—</p>
         <button class="btn" id="refreshMenus">Şimdi yenile</button>
       </div>
 
-      <div class="card">
+      <div class="card form">
         <h3 class="card-title">Yedek</h3>
-        <p class="small muted">Kayıtların yalnızca bu telefonda duruyor. Ara sıra yedek al (Dosyalar'a veya iCloud'a kaydedebilirsin).</p>
+        <p class="small muted" style="margin:0">Kayıtların yalnızca bu telefonda duruyor. Ara sıra yedek al (Dosyalar'a veya iCloud'a kaydedebilirsin).</p>
         <div class="row">
           <button class="btn" id="exportBtn">Yedeği dışa aktar</button>
           <label class="btn" for="importFile">İçe aktar</label>
@@ -167,7 +168,6 @@
       <div class="card danger-zone">
         <button class="btn danger" id="wipeBtn">Tüm verileri sil</button>
       </div>
-
       <p class="muted small center">Kalori değerleri yaklaşık değerlerdir. KYK menüsü kepce.org ve kykyemek.com'dan, üniversite menüsü SABİS'ten alınır. Ürün bilgileri Open Food Facts'ten, spor hareketleri free-exercise-db'den.</p>
     </section>
   </main>
