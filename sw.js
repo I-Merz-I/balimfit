@@ -5,7 +5,7 @@
 // kayıtlara bakılarak oluşturulur (kişisel veri telefondan çıkmaz).
 // İlaç bildirimi: sinyal yalnızca saati taşır ({type:"med", times:["21:00"]}); ilaç adları burada, telefondan okunur.
 
-const CACHE = "kalori-v20";
+const CACHE = "kalori-v21";
 const IMG_CACHE = "kalori-img-v1";
 const SHELL = [
   "./",

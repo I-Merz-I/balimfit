@@ -40,7 +40,7 @@ Alt sekmeler: **Yemek · Menü · Spor · Regl · Ayarlar**.
     "menüde olmayan ekle", KYK Al Götür paketleri.
   - Başka yerden: tek arama (benim yiyeceklerim → dışarıda listesi → yemekhane veritabanı → genel liste), barkod
     (Open Food Facts; yoksa etiketten 100 g değerleri, hatırlanır), yazı + foto (Tavily ile internette resmi değer aranır,
-    Gemini hesaplar; sonuç düzeltilip kaydedilir), kayıtlı öğünler. Sık yenenler en üstte (kullanım sayısı, 30 günde yarılanır).
+    Gemini hesaplar; "🏠 Ev yemeği" seçilince arama atlanır, ev porsiyonuyla tahmin edilir; sonuç düzeltilip kaydedilir), kayıtlı öğünler. Sık yenenler en üstte (kullanım sayısı, 30 günde yarılanır).
 - **Menü:** üstte üç sekme (KYK Kahvaltı · SAÜ Yemek · KYK Akşam; ilk açılışta saate göre), altta seçilen menü:
   tipik tabak kalorisi ve protein/karbonhidrat/yağ dağılımı (SAÜ'de Normal/Diyet), yemek listesi. "Veya" grupları
   bir arada ("İkisinden biri"), su/ekmek en altta; kalorisinin ≥%30'u proteinden gelen yemekte **protein**, grubun
@@ -157,7 +157,7 @@ node scripts/test-meds.mjs         # ilaç hatırlatması testleri
 - **Üniversite menüsü** `menu.sabis.sakarya.edu.tr/Home/GetirGunlukMenu` adresinden alınır.
 - GitHub, 60 gün boyunca hiç işlem görmeyen depolarda zamanlanmış görevleri kapatabilir. Menüler gelmemeye başlarsa
   depodaki **Actions** sekmesinden görevi yeniden etkinleştir.
-- Arayüz değişikliklerinden sonra `sw.js` içindeki `CACHE` sürümünü artırmak iyi olur (şu an `kalori-v20`).
+- Arayüz değişikliklerinden sonra `sw.js` içindeki `CACHE` sürümünü artırmak iyi olur (şu an `kalori-v21`).
 - **Porsiyonlar:** KYK için GSB'nin resmi gramaj listesi (`data/kyk-gramaj.json`; kaynak: kepce açık kaynak
   projesindeki İstanbul İl Müdürlüğü listesi, gramajları Bakanlık belirler). SAÜ resmi gramaj yayımlamıyor; SAÜ
   sitesindeki değerlerden yemek türü başına ortanca oranla kalibre edildi (raporda tablo var).

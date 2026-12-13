@@ -235,14 +235,25 @@ async function generateRaw(key, body) {
  * estimateFood({ text, place, imageFile }) →
  *   { items: [{name, portion, grams, kcal, protein, carb, fat, source}], note, model, searched, search, sources, searchLog }
  */
+/** Ev yemeği mi? "Nereden" alanı "ev / evde / annemin…" ya da yazıda "ev yemeği / evde yaptım" geçiyorsa. */
+export const isHomeMeal = (text, place) =>
+  /^\s*(ev|evde|evden|evim|evimiz|ev yeme[ğg]i|anne|annem|annemin|annemde)\b/i.test(place ?? "") ||
+  /\bev yeme[ğg]|\bevde (yap|pişir|yedi)/i.test(text ?? "");
+
+const HOME_NOTE = `
+Bu bir EV YEMEĞİ: marka ya da işletme değeri arama. Türk ev usulü tarife ve ev porsiyonuna göre tahmin et
+(ör. 1 kepçe sulu yemek ≈ 200–250 g, 1 yemek kaşığı pilav ≈ 20–25 g, 1 dilim ekmek ≈ 25–30 g). Yağ belirtilmemişse
+ev usulü orta yağ say. "source" alanına "tahmin (ev yemeği)" yaz.`;
+
 export async function estimateFood({ text, place, imageFile, onStep = () => {} }) {
   const key = await getKey();
   if (!key) throw new Error("Önce Ayarlar'dan Gemini anahtarını gir.");
-  const parts = [{ text: `${PROMPT}\n\nKullanıcının yazdığı: ${text || "(yazı yok, yalnızca fotoğraf)"}${place ? `\nNereden: ${place}` : ""}` }];
+  const home = isHomeMeal(text, place);
+  const parts = [{ text: `${PROMPT}${home ? HOME_NOTE : ""}\n\nKullanıcının yazdığı: ${text || "(yazı yok, yalnızca fotoğraf)"}${place ? `\nNereden: ${place}` : ""}` }];
   if (imageFile) parts.push({ inline_data: { mime_type: "image/jpeg", data: await imageToBase64(imageFile) } });
   // 1) İnternet araması (Tavily, ücretsiz): bulunan sayfa alıntıları istemle birlikte Gemini'ye verilir
-  let sources = [], search = "yok", searchLog = [], official = null; // search: ok | sonucyok | anahtaryok | hata: …
-  if (text) {
+  let sources = [], search = home ? "ev" : "yok", searchLog = [], official = null; // search: ok | sonucyok | anahtaryok | ev | hata: …
+  if (text && !home) {
     try {
       onStep("İnternette aranıyor…");
       const r = await webSearch(text, place, onStep);

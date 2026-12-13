@@ -4,7 +4,7 @@
 import * as db from "./db.js";
 import { $, esc, state, mealLabel, fmtNum, fmtMacros, parseNum, toast, render, openModal, closeModal } from "./core.js";
 import { searchAll, ORIGIN_LABEL } from "./search.js";
-import { estimateFood, getKey } from "./gemini.js";
+import { estimateFood, getKey, isHomeMeal } from "./gemini.js";
 import { startScanner, lookupBarcode } from "./barcode.js";
 
 let openSheet = () => {};
@@ -239,7 +239,8 @@ export function openAI(prefill = "", { pickOne = null, photo = false } = {}) {
     html: `
       <form class="form" id="aiForm">
         <label>Ne yedin?<textarea class="inp" name="text" placeholder="ör. Hot Döner'den 1 tavuk dürüm ve ayran">${esc(prefill)}</textarea></label>
-        ${pickOne ? "" : `<label>Nereden? (isteğe bağlı)<input class="inp" name="place" placeholder="ör. Hot Döner" /></label>`}
+        ${pickOne ? "" : `<label>Nereden? (isteğe bağlı)<input class="inp" name="place" placeholder="ör. Hot Döner ya da Ev" /></label>
+        <div class="chips ai-place"><button type="button" class="chip" data-home>🏠 Ev yemeği</button></div>`}
         <label>Fotoğraf (isteğe bağlı)<input type="file" name="photo" accept="image/*" /></label>
         <img class="photo-prev" id="aiPrev" hidden alt="" />
         <button class="btn primary" type="submit">Tahmin et</button>
@@ -251,6 +252,16 @@ export function openAI(prefill = "", { pickOne = null, photo = false } = {}) {
       if (photo) f.photo.click();
       if (!(await getKey())) {
         root.querySelector("#aiOut").innerHTML = `<div class="note warn-note"><span class="ico">🔑</span><div class="note-body">Bunun için Ayarlar'a ücretsiz Gemini anahtarı girmen gerekiyor.</div></div>`;
+      }
+      // "Ev yemeği": Nereden = Ev → internet araması atlanır, ev porsiyonuyla tahmin edilir
+      const homeBtn = root.querySelector("[data-home]");
+      if (homeBtn) {
+        const sync = () => homeBtn.classList.toggle("on", isHomeMeal("", f.place.value));
+        homeBtn.addEventListener("click", () => {
+          f.place.value = homeBtn.classList.contains("on") ? "" : "Ev";
+          sync();
+        });
+        f.place.addEventListener("input", sync);
       }
       f.photo.addEventListener("change", () => {
         const file = f.photo.files?.[0];
@@ -295,6 +306,7 @@ function searchLine(r) {
   if (r.search === "ok") return `🔎 İnternette arandı${src ? `: ${src}` : ""}.`;
   if (r.search === "bulunamadi") return `🔎 İnternette arandı ama resmi değer bulunamadı${src ? ` (bakılan: ${src})` : ""}; değerler tahmin.`;
   if (r.search === "sonucyok") return "🔎 İnternette sonuç çıkmadı; değerler tahmin.";
+  if (r.search === "ev") return "🏠 Ev yemeği: internette aranmadı; değerler ev porsiyonuna göre tahmin.";
   if (r.search === "anahtaryok") return "İnternet araması kapalı (Ayarlar'a Tavily anahtarı ekleyebilirsin); değerler tahmin.";
   if (r.search?.startsWith("hata")) return `İnternet araması çalışmadı (${r.search.replace(/^hata:\s*/, "")}); değerler tahmin.`;
   return "Değerler tahmin.";
