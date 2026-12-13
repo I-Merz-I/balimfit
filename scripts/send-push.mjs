@@ -22,7 +22,7 @@ if (!VAPID_PRIVATE_KEY) {
 }
 const src = await readFile(new URL("../js/push.js", import.meta.url), "utf8");
 const publicKey = src.match(/VAPID_PUBLIC = "([^"]+)"/)?.[1];
-webpush.setVapidDetails(VAPID_SUBJECT || "https://i-merz-i.github.io/kalori-takibi/", publicKey, VAPID_PRIVATE_KEY);
+webpush.setVapidDetails(VAPID_SUBJECT || "https://i-merz-i.github.io/balimfit/", publicKey, VAPID_PRIVATE_KEY);
 
 let subs = JSON.parse(PUSH_SUBSCRIPTION);
 if (!Array.isArray(subs)) subs = [subs];

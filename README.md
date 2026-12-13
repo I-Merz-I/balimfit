@@ -1,6 +1,6 @@
-# Kalori Takibi
+# BalımFit 🐝
 
-iPhone'da "Ana Ekrana Ekle" ile kullanılan kişisel kalori takip uygulaması (PWA).
+iPhone'da "Ana Ekrana Ekle" ile kullanılan kişisel kalori, menü, spor ve regl takip uygulaması (PWA).
 Sakarya Üniversitesi yemekhane menüsü ve Sakarya KYK menüsü her sabah otomatik olarak gelir.
 
 ## Nasıl çalışır
@@ -84,7 +84,7 @@ Alt sekmeler: **Yemek · Menü · Spor · Regl · Ayarlar**.
 
 ## Yayın ve bildirim kurulumu
 
-1. Uygulama GitHub Pages'ta yayında: `https://i-merz-i.github.io/kalori-takibi/`. iPhone'da Safari ile aç →
+1. Uygulama GitHub Pages'ta yayında: `https://i-merz-i.github.io/balimfit/`. iPhone'da Safari ile aç →
    Paylaş → **Ana Ekrana Ekle**.
 2. Bildirim (iOS 16.4+, yalnızca ana ekrandan açılan uygulamada): Ayarlar → **Akşam bildirimi → Bildirimleri aç** →
    çıkan metni kopyala → GitHub'da depo → Settings → Secrets and variables → Actions → New repository secret:
@@ -108,6 +108,7 @@ Alt sekmeler: **Yemek · Menü · Spor · Regl · Ayarlar**.
 | `js/sport.js`, `js/sport-week.js` | Spor sekmesi (hafta listesi, kısa kontrol, Programım), antrenman düzenleyici, hareket seçici; hafta hesapları |
 | `js/regl.js` | Regl sekmesi (gün gün halka, bugünün kaydı, takvim, döngü geçmişi, pencereler) |
 | `js/meds.js`, `js/meds-ui.js` | İlaç hatırlatması: doz/saat hesapları; Yemek kartı, ekle/düzenle, Ayarlar → İlaçlarım |
+| `js/ozel.js`, `js/ozel-gun.js` | Selam ve hitap, notlar, özel günler, kutlamalar (içerikleri yalnızca telefonda saklanır) |
 | `js/cycle.js` | Döngü hesapları: tahmin, evreler, takvim işaretleri, sapmalar |
 | `js/core.js` | Ortak yardımcılar, durum, veri yükleme, pencere (modal), günün hedefi |
 | `js/goal.js` | Hedef, trend, uyarlama ve spor kalorisi hesapları (saf fonksiyonlar) |
@@ -124,12 +125,13 @@ Alt sekmeler: **Yemek · Menü · Spor · Regl · Ayarlar**.
 | `scripts/test-goal.mjs` | Hedef hesabı testleri |
 | `scripts/test-cycle.mjs` | Regl / döngü hesabı testleri |
 | `scripts/test-meds.mjs` | İlaç hesapları ve bildirim penceresi testleri |
+| `scripts/test-ozel.mjs` | Özel gün, selam, not ve kutlama hesabı testleri |
 | `scripts/lib/nutrition.mjs` | Yemeklerin 100 g besin değerleri + porsiyon tablosu |
 | `scripts/lib/estimate.mjs`, `dish-parse.mjs` | Yemek adını çözümleme ("Gar.Tav.Şinitzel", "A + B") ve hesap |
 | `data/kyk-gramaj.json` | KYK resmi yemek gramaj listesi (GSB) |
 | `data/kyk-algotur.json` | KYK Al Götür paketlerinin içeriği (kalem kalem seçilebilir) |
 | `data/overrides.json` | (isteğe bağlı) Elle kalori düzeltmeleri, en yüksek öncelik |
-| `scripts/make-icons.mjs` | İkonları üretir |
+| `icons/icon.svg`, `scripts/make-icons.mjs` | Arı logosu ve ondan PNG ikonları üretme |
 | `.github/workflows/menus.yml` | Menüleri her gün çeker |
 | `.github/workflows/maintenance.yml` | Her ayın 1'i: geçmiş menüler + yemek veritabanı + hareket listesi |
 | `.github/workflows/evening-push.yml` | Her akşam 21:00 bildirim sinyali |
@@ -157,7 +159,7 @@ node scripts/test-meds.mjs         # ilaç hatırlatması testleri
 - **Üniversite menüsü** `menu.sabis.sakarya.edu.tr/Home/GetirGunlukMenu` adresinden alınır.
 - GitHub, 60 gün boyunca hiç işlem görmeyen depolarda zamanlanmış görevleri kapatabilir. Menüler gelmemeye başlarsa
   depodaki **Actions** sekmesinden görevi yeniden etkinleştir.
-- Arayüz değişikliklerinden sonra `sw.js` içindeki `CACHE` sürümünü artırmak iyi olur (şu an `kalori-v22`).
+- Arayüz değişikliklerinden sonra `sw.js` içindeki `CACHE` sürümünü artırmak iyi olur (şu an `kalori-v25`).
 - **Porsiyonlar:** KYK için GSB'nin resmi gramaj listesi (`data/kyk-gramaj.json`; kaynak: kepce açık kaynak
   projesindeki İstanbul İl Müdürlüğü listesi, gramajları Bakanlık belirler). SAÜ resmi gramaj yayımlamıyor; SAÜ
   sitesindeki değerlerden yemek türü başına ortanca oranla kalibre edildi (raporda tablo var).

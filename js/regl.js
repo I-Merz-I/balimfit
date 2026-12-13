@@ -4,10 +4,11 @@ import * as db from "./db.js";
 import { $, esc, state, todayISO, addDays, fmtShort, fmtLong, toast, render, openModal, closeModal } from "./core.js";
 import {
   DEFAULTS, FLOW, BLEEDING, SYMPTOMS, MOODS, PHASES, cycleState, cycleStats, cycleList, calendarMarks, periodDays,
-  markDay, deviations, symptomInsights, diff, dayPhases, LUTEAL_DAYS, FERTILE_DAYS,
+  markDay, deviations, symptomInsights, diff, dayPhases, LUTEAL_DAYS, FERTILE_DAYS, PMS_DAYS,
 } from "./cycle.js";
 
 let calMonth = null; // "YYYY-MM"
+let ob = null; // takibe başla: { start, month, pl, cl }
 
 const monthOf = (iso) => iso.slice(0, 7);
 const monthName = (ym) => new Date(`${ym}-15T12:00:00`).toLocaleDateString("tr-TR", { month: "long", year: "numeric" });
@@ -60,7 +61,7 @@ export async function renderRegl() {
   calMonth ??= monthOf(today);
   if (!periods.length) {
     setHeader("Regl", "takibe başla");
-    box.innerHTML = onboardingHtml(today, settings) + calendarHtml(periods, days, settings, today) + tailHtml();
+    box.innerHTML = onboardingHtml(today, settings) + tailHtml();
     return;
   }
   const st = cycleState(periods, settings, today);
@@ -74,17 +75,78 @@ export async function renderRegl() {
 }
 
 function onboardingHtml(today, settings) {
-  return `<form class="card form rg-start" id="cycStart">
-    <h3 class="card-title">Regl takibine başla</h3>
-    <p class="small muted" style="margin:0">Birkaç bilgiyle sonraki reglini tahmin edelim. Kayıt arttıkça tahmin senin döngüne göre düzelir.</p>
-    <label>Son reglin ne zaman başladı?<input class="inp" type="date" name="start" max="${today}" value="${today}" required /></label>
-    <div class="row">
-      <label>Kaç gün sürüyor?<input class="inp" name="periodLen" inputmode="numeric" value="${settings.periodLen}" /></label>
-      <label>Döngün kaç gün?<input class="inp" name="cycleLen" inputmode="numeric" value="${settings.cycleLen}" /></label>
+  ob ??= { start: null, month: monthOf(today), pl: settings.periodLen, cl: settings.cycleLen };
+  return `<form class="rg-onb" id="cycStart">${onbInner(today)}</form>`;
+}
+
+/** Takibe başla: halka önizlemesi (süreler değiştikçe), dokunarak seçilen takvim, − / + ile süreler, tahmin */
+function onbInner(today) {
+  const { start, month, pl, cl } = ob;
+  const cycleDay = start ? diff(start, today) + 1 : 0;
+  // halka: her gün bir nokta (regl pembe, doğurgan yeşil, luteal mor, regl öncesi turuncu)
+  const S = 168, c = S / 2, r = 68, ov = cl - LUTEAL_DAYS - 1;
+  const dot = (Math.PI * r) / cl;
+  const dots = Array.from({ length: cl }, (_, i) => {
+    const a = ((i + 0.5) / cl) * 2 * Math.PI;
+    const ph = i < pl ? "regl" : i <= ov && i > ov - FERTILE_DAYS ? "dogurgan" : i >= cl - PMS_DAYS ? "regl-oncesi" : i > ov ? "luteal" : "folikuler";
+    const now = start && i === cycleDay - 1;
+    const rad = (now ? 1.5 : ph === "folikuler" ? 0.55 : 0.8) * Math.min(5.5, dot * 0.62);
+    return `<circle class="cd ${ph} ${now ? "now" : !start || i < cycleDay - 1 ? "past" : "fut"}" cx="${(c + r * Math.sin(a)).toFixed(1)}" cy="${(c - r * Math.cos(a)).toFixed(1)}" r="${rad.toFixed(1)}"/>`;
+  }).join("");
+  // takvim: bugünden sonrası kapalı; seçilen gün ve regl süresi pembe
+  const first = `${month}-01`;
+  const lead = (new Date(`${first}T12:00:00`).getDay() + 6) % 7;
+  const dim = new Date(Number(month.slice(0, 4)), Number(month.slice(5, 7)), 0).getDate();
+  const cells = Array.from({ length: lead }, () => "<span></span>");
+  for (let n = 1; n <= dim; n++) {
+    const d = `${month}-${String(n).padStart(2, "0")}`;
+    const inP = start && d >= start && d <= addDays(start, pl - 1);
+    const cls = [d === start ? "per" : inP ? "pred" : "", d === today && "today", d > today && "future"].filter(Boolean).join(" ");
+    cells.push(`<button type="button" class="${cls}" data-ob-day="${d}" ${d > today ? "disabled" : ""} aria-label="${esc(fmtLong(d))}" aria-pressed="${d === start}">${n}</button>`);
+  }
+  const canNext = month < monthOf(today);
+  const step = (k, v, unit, min, max) => `<div class="rg-step">
+      <button type="button" data-ob-step="${k}" data-d="-1" ${v <= min ? "disabled" : ""} aria-label="Azalt">−</button>
+      <b>${v}<small> ${unit}</small></b>
+      <button type="button" data-ob-step="${k}" data-d="1" ${v >= max ? "disabled" : ""} aria-label="Artır">+</button></div>`;
+  let res = `<div class="rg-ores"><small>Başlangıç günü</small><b class="dim">seçilmedi</b><span>Aşağıdaki takvimden son reglinin başladığı güne dokun; sonraki reglin tahmini burada çıkar.</span></div>`;
+  if (start) {
+    let next = addDays(start, cl);
+    while (next <= today) next = addDays(next, cl); // gecikme/eksik kayıt: sıradaki tahmin
+    const late = addDays(start, cl) <= today;
+    res = `<div class="rg-ores"><small>Sonraki regl tahmini</small><b>${esc(dayMonth(next))}</b>
+      <span>${esc(relDays(diff(today, next)))}</span>
+      <span>Son regl ${esc(dayMonth(start))} · şu an döngünün ${cycleDay}. günü${cycleDay > cl ? " (gecikmiş olabilir)" : ""}</span>
+      ${late ? `<em>Bu tarihten sonra yeni bir regl başladıysa onu seç.</em>` : ""}</div>`;
+  }
+  return `
+    <div class="card rg-ohero">
+      <div class="rg-oring"><svg viewBox="0 0 ${S} ${S}" aria-hidden="true">${dots}</svg>
+        <div class="rg-omid">${start ? `<span>döngünün</span><b>${cycleDay}.</b><span>günü</span>` : `<b>${cl}</b><span>günlük döngü</span>`}</div></div>
+      <h2>Döngünü takip edelim</h2>
+      <p>Süreleri ayarla, aşağıdaki takvimden son reglinin başladığı günü seç; sonrakini tahmin edip halkada göstereyim. Kayıt arttıkça tahmin sana göre düzelir.</p>
     </div>
-    <p class="small muted" style="margin:0">Döngü: bir reglin ilk gününden sonrakinin ilk gününe kadar. Bilmiyorsan 28 bırak.</p>
-    <button class="btn primary" type="submit">Başla</button>
-  </form>`;
+    <div class="sec-h"><b>Süreler</b><span>bilmiyorsan böyle kalsın</span></div>
+    <div class="card rg-orows">
+      <div class="rg-orow"><span class="rg-pt"><b>Regl kaç gün sürüyor?</b></span>${step("pl", pl, "gün", 1, 12)}</div>
+      <div class="rg-orow"><span class="rg-pt"><b>Döngün kaç gün?</b><span>bir reglin ilk gününden sonrakinin ilk gününe</span></span>${step("cl", cl, "gün", 18, 60)}</div>
+    </div>
+    <div class="card rg-ocard">${res}
+      <button class="btn rg-btn strong${start ? "" : " off"}" type="submit">Takibe başla</button>
+    </div>
+    <div class="sec-h" id="obCalH"><b>Son reglin hangi gün başladı?</b><span>takvimden seç</span></div>
+    <div class="card cal-card rg-ocal">
+      <div class="cal-head"><button type="button" class="icon-btn" data-ob-mon="-1" aria-label="Önceki ay">‹</button><b>${esc(monthName(month))}</b><button type="button" class="icon-btn" data-ob-mon="1" aria-label="Sonraki ay" ${canNext ? "" : "disabled"}>›</button></div>
+      <div class="cal-grid cal-wd">${["Pt", "Sa", "Ça", "Pe", "Cu", "Ct", "Pz"].map((w) => `<span>${w}</span>`).join("")}</div>
+      <div class="cal-grid">${cells.join("")}</div>
+      <p class="rg-osel">${start ? `<b>${esc(fmtLong(start))}</b> · ${esc(relDays(diff(today, start)))}` : "Bir güne dokun"}</p>
+    </div>
+    <input type="hidden" name="start" value="${start ?? ""}" /><input type="hidden" name="periodLen" value="${pl}" /><input type="hidden" name="cycleLen" value="${cl}" />`;
+}
+
+function paintOnb() {
+  const f = $("#cycStart");
+  if (f) f.innerHTML = onbInner(todayISO());
 }
 
 /** Gün gün halka: her gün bir nokta; geçen günler dolu, gelecek günler boş, bugün büyük ve numaralı */
@@ -449,6 +511,20 @@ export function bindRegl() {
       calMonth = shiftMonth(calMonth, Number(t.dataset.cal));
       return render();
     }
+    if (ob && t.dataset.obDay) {
+      ob.start = ob.start === t.dataset.obDay ? null : t.dataset.obDay;
+      return paintOnb();
+    }
+    if (ob && t.dataset.obMon) {
+      const m = shiftMonth(ob.month, Number(t.dataset.obMon));
+      if (m <= monthOf(today)) ob.month = m;
+      return paintOnb();
+    }
+    if (ob && t.dataset.obStep) {
+      const k = t.dataset.obStep, [min, max] = k === "pl" ? [1, 12] : [18, 60];
+      ob[k] = Math.min(max, Math.max(min, ob[k] + Number(t.dataset.d)));
+      return paintOnb();
+    }
     if (t.dataset.cday) return openDay(t.dataset.cday);
     if (t.dataset.lsym) return toggleToday("symptoms", t.dataset.lsym);
     if (t.dataset.lmood) return toggleToday("moods", t.dataset.lmood);
@@ -485,12 +561,19 @@ export function bindRegl() {
     if (f.id === "cycStart") {
       const start = f.start.value;
       const periodLen = num(f.periodLen.value, 1, 12), cycleLen = num(f.cycleLen.value, 18, 60);
-      if (!start || start > today) return toast("Tarihi seç");
+      if (!start || start > today) {
+        toast("Önce takvimden son reglinin başladığı günü seç");
+        const cal = $(".rg-ocal");
+        $("#obCalH")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        cal?.classList.remove("flash"); void cal?.offsetWidth; cal?.classList.add("flash");
+        return;
+      }
       if (!periodLen || !cycleLen) return toast("Regl 1–12, döngü 18–60 gün olmalı");
       await db.setSetting("cycleSettings", { ...DEFAULTS, ...(await db.getSetting("cycleSettings", {})), periodLen, cycleLen });
       const end = addDays(start, periodLen - 1);
       await db.savePeriod(end < today ? { start, end } : { start });
-      toast("Kaydedildi");
+      ob = null;
+      toast("Regl takibi başladı");
       return render();
     }
   });

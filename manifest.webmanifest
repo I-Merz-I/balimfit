@@ -1,7 +1,7 @@
 {
-  "name": "Kalori Takibi",
-  "short_name": "Kalori",
-  "description": "Kişisel kalori takibi — Sakarya Üni ve KYK menüleriyle",
+  "name": "BalımFit",
+  "short_name": "BalımFit",
+  "description": "Kalori, menü, spor ve regl takibi",
   "lang": "tr",
   "start_url": "./",
   "scope": "./",

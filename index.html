@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>Kalori Takibi</title>
-  <meta name="description" content="Kişisel kalori takibi — Sakarya Üni ve KYK menüleriyle" />
+  <title>BalımFit</title>
+  <meta name="description" content="Kalori, menü, spor ve regl takibi" />
   <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="Kalori" />
+  <meta name="apple-mobile-web-app-title" content="BalımFit" />
   <meta name="format-detection" content="telephone=no" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
@@ -31,6 +31,7 @@
   <main>
     <!-- YEMEK -->
     <section class="view" id="view-today" data-view="today">
+      <div id="ozelTop"></div>
       <div class="week-strip" id="weekStrip" aria-label="Bu hafta"></div>
       <div class="day-chips" id="dayChips"></div>
       <div class="sum-grid" id="todaySummary"></div>
@@ -169,6 +170,7 @@
         <button class="btn danger" id="wipeBtn">Tüm verileri sil</button>
       </div>
       <p class="muted small center">Kalori değerleri yaklaşık değerlerdir. KYK menüsü kepce.org ve kykyemek.com'dan, üniversite menüsü SABİS'ten alınır. Ürün bilgileri Open Food Facts'ten, spor hareketleri free-exercise-db'den.</p>
+      <p class="muted small center app-ver" id="appVer">BalımFit 🐝 · sürüm 25</p>
     </section>
   </main>
 

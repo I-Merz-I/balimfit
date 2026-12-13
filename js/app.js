@@ -17,6 +17,7 @@ import { weekStart, weekLabel, rangeLabel } from "./sport-week.js";
 import { renderRegl, bindRegl, cycleNoteHtml, cycleChip } from "./regl.js";
 import { medCardHtml, bindMedCard, openMedEditor, renderMedSettings, bindMedSettings, focusMed } from "./meds-ui.js";
 import { typeOf, typeGroup } from "./search.js";
+import { ozelTopHtml, ozelCheck, ozelFreeDay, bindOzel } from "./ozel.js";
 import { groupMerkez } from "./menu-groups.js";
 
 // ---------- menü verisi ----------
@@ -137,15 +138,17 @@ registerView("today", async () => {
   const days = weekDays(state.date);
   const goals = await Promise.all(days.map((d) => (d === state.date ? goal : targetsFor(d).then((t) => t.goal))));
 
+  $("#ozelTop").innerHTML = await ozelTopHtml(stats);
   $("#weekStrip").innerHTML = weekStripHtml(days, goals, stats, today);
   $("#dayChips").innerHTML = await dayChipsHtml(targets, workouts, stats, today);
-  $("#todaySummary").innerHTML = summaryHtml(tot, targets);
+  $("#todaySummary").innerHTML = summaryHtml(tot, targets, await ozelFreeDay(state.date));
   await renderNotes(targets, tot, entries);
   $("#medCard").innerHTML = await medCardHtml(state.date);
   $("#mealList").innerHTML = await mealListHtml(entries, targets, tot);
   $("#quickAdd").innerHTML = await quickAddHtml();
   $("#weekBalance").innerHTML = weekBalanceHtml(days, goals, stats, today);
   await renderWeightCard($("#weightCard"));
+  if (state.date === today) ozelCheck(stats);
 });
 
 function weekStripHtml(days, goals, stats, today) {
@@ -180,9 +183,9 @@ async function dayChipsHtml(targets, workouts, stats, today) {
   return chips.join("");
 }
 
-function summaryHtml(tot, t) {
+function summaryHtml(tot, t, free = false) {
   const left = t.goal - tot.kcal;
-  const over = left < 0;
+  const over = left < 0 && !free;
   const macro = (label, val, target, cls) => `<div class="tile">
       <div><small>${label}</small><b>${fmtNum(val)}${target ? ` <span>/ ${fmtNum(target)} g</span>` : ` <span>g</span>`}</b></div>
       ${target ? ringSvg(12, val / target, cls, 4.5) : ""}</div>`;
@@ -192,7 +195,7 @@ function summaryHtml(tot, t) {
       <div class="gwrap">${gaugeSvg(150, tot.kcal / Math.max(t.goal, 1), 13)}
         <div class="gnum"><b>${over ? "+" : ""}${fmtNum(Math.abs(left))}</b><span>kcal</span></div></div>
       <div class="gfoot"><span><b>${fmtNum(tot.kcal)}</b> alınan</span><span><b>${fmtNum(t.goal)}</b> hedef</span></div>
-      ${t.legacy ? `<div class="gnote">Profil yok: sabit hedef</div>` : ""}
+      ${free ? `<div class="gnote oz-free">bugün sayılmaz 🎂</div>` : t.legacy ? `<div class="gnote">Profil yok: sabit hedef</div>` : ""}
     </div>
     <div class="stack">
       ${macro("Protein", tot.p, t.protein, "prot")}
@@ -1644,6 +1647,7 @@ async function init() {
   bindWeight();
   bindSport();
   bindRegl();
+  bindOzel();
   bindMedCard($("#medCard"), () => state.date);
   bindMedSettings($("#medsList"));
   registerView("sport", renderSport);

@@ -5,7 +5,7 @@
 // kayıtlara bakılarak oluşturulur (kişisel veri telefondan çıkmaz).
 // İlaç bildirimi: sinyal yalnızca saati taşır ({type:"med", times:["21:00"]}); ilaç adları burada, telefondan okunur.
 
-const CACHE = "kalori-v22";
+const CACHE = "kalori-v25";
 const IMG_CACHE = "kalori-img-v1";
 const SHELL = [
   "./",
@@ -31,6 +31,8 @@ const SHELL = [
   "js/websearch.js",
   "js/push.js",
   "js/barcode.js",
+  "js/ozel.js",
+  "js/ozel-gun.js",
   "js/vendor/zxing.min.js",
   "manifest.webmanifest",
   "icons/apple-touch-icon.png",
@@ -147,7 +149,7 @@ async function eveningSummary() {
       : [];
     return { entries, goal, workouts, missedMeds: await missedMedCount(db, today) };
   });
-  if (!data) return { title: "Kalori Takibi", body: "Bugünü kaydetmeyi unutma." };
+  if (!data) return { title: "BalımFit", body: "Bugünü kaydetmeyi unutma." };
   const { entries, goal, workouts, missedMeds } = data;
   const medNote = missedMeds ? ` · ${missedMeds} ilaç işaretlenmedi` : "";
   const kcal = entries.reduce((a, e) => a + (e.kcal || 0), 0);

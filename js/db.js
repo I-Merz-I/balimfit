@@ -296,7 +296,7 @@ export async function exportAll() {
 /** Yedeği içe aktarır. Aynı anahtarlı kayıtlar üzerine yazılır, diğerleri korunur. v1 yedekleri de okunur. */
 export async function importAll(data) {
   if (!data || data.app !== "kalori-takibi" || !Array.isArray(data.entries)) {
-    throw new Error("Bu dosya Kalori Takibi yedeği değil.");
+    throw new Error("Bu dosya BalımFit yedeği değil.");
   }
   const valid = {
     entries: (e) => e?.id && e.date,
