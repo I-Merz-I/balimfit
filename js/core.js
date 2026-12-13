@@ -111,6 +111,7 @@ export const state = {
   flow: null, // açık Ekle penceresi: { step: "meal"|"place"|"menu"|"other", meal, cardId }
   menuTab: "normal", // Menü sekmesinde SAÜ normal/diyet
   menuSeg: null, // Menü sekmesinde seçili menü (kyk-k | uni | kyk-a); ilk açılışta saate göre
+  sportWeek: 0, // Spor sekmesinde gösterilen hafta (0 = bu hafta, -1 = geçen hafta)
   sheet: null,
   modal: null,
   profile: null,

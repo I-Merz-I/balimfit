@@ -52,9 +52,16 @@ Alt sekmeler: **Yemek · Menü · Spor · Regl · Ayarlar**.
   En az 21 gün kayıt + haftada 2 tartı olunca gerçek harcama hesaplanıp yeni hedef **önerilir** (onaylı).
   Ayrıntı: Ayarlar → "Nasıl hesaplandı?", formüller ve testler `js/goal.js`, `scripts/test-goal.mjs`.
 - **Kilo:** tartı, %10 üstel ortalama trend (regl günleri az etkiler), beklenen vs gerçek.
-- **Spor:** kullanıcının kendi programı (set × tekrar × kg, koşu bandı dk/hız/eğim, bisiklet), hareketin nasıl
-  yapıldığı (2 kareli görsel). Yapılan güne **"Yaptım"** tiki; "ayrıntı" ile yapılmayan hareket çıkarılır, kardiyo
-  dakikası düzeltilir. Net kalori **son 7 güne yayılır**: her günün hedefine son 7 günün spor kalorisi ÷ 7 eklenir.
+- **Spor:** üstte gün yerine **hafta** (oklar önceki haftalara). Özet: kaç antrenman yapıldı ("2/4"), yakılan
+  kalori ve bugünkü hedefe eklenen. Altında **haftanın 7 günü tek liste**: her antrenman atandığı günde (Pt…Pz;
+  eski kayıtlarda addan tahmin: "Pazartesi", "perş", "cuma"…). Yapılan yeşil tik + kcal (dokununca düzelt), başka
+  gün yapılan "Pazartesi yapıldı", boş gün "Dinlenme" (dokununca o güne antrenman ya da kardiyo eklenir).
+  **Bugünün antrenmanı açık durur**: hareketler resimleriyle ve **"Yaptım"** → kısa kontrol (yapıldığı gün,
+  yapılmayan hareketin tikini kaldır, kardiyo dakikası). Geçmiş güne dokununca tik o güne yazılır; gelecek gün
+  tiklenemez. **Programım**: antrenmanların günleri (dokununca kaydedilir) ve hareketleri (set × tekrar × kg,
+  koşu bandı dk/hız/eğim, bisiklet); harekete dokununca 2 kareli görsel ve son yapılış. Programsız kardiyo ve
+  **son 6 haftanın** grafiği. Net kalori **son 7 güne yayılır**: her günün hedefine son 7 günün spor kalorisi ÷ 7
+  eklenir (hafta hesapları `js/sport-week.js`, testi `scripts/test-sport.mjs`).
 - **Regl:** döngü halkası (kaçıncı gün, evre, sonraki regl / gecikme), "Regl başladı / bitti", ay takvimi
   (regl, tahmini regl, doğurgan günler, yumurtlama), güne dokununca akıntı (lekelenme–yoğun), belirti, ruh hali ve not.
   Tahmin son 6 döngünün ortalamasıyla yapılır; kayıt yokken girilen döngü/regl süresi kullanılır. Yumurtlama ≈ sonraki
@@ -83,7 +90,7 @@ Alt sekmeler: **Yemek · Menü · Spor · Regl · Ayarlar**.
 | `js/app.js` | Yemek, Menü, Ayarlar ekranları, Ekle penceresi (öğün → nereden → menü) + yemek düzenleme sayfası |
 | `js/add.js` | Ekle → "Başka yerden": arama, barkod, yazı/foto, kayıtlı öğünler; menüde "değiştir" seçicisi |
 | `js/weight.js` | Kilo kartı, tartı penceresi, grafik |
-| `js/sport.js` | Spor programı, hareket seçici, "Yaptım" tiki ve ayrıntısı |
+| `js/sport.js`, `js/sport-week.js` | Spor sekmesi (hafta listesi, kısa kontrol, Programım), antrenman düzenleyici, hareket seçici; hafta hesapları |
 | `js/regl.js` | Regl sekmesi (halka, takvim, gün kaydı, istatistik) |
 | `js/cycle.js` | Döngü hesapları: tahmin, evreler, takvim işaretleri, sapmalar |
 | `js/core.js` | Ortak yardımcılar, durum, veri yükleme, pencere (modal), günün hedefi |
@@ -130,7 +137,7 @@ node scripts/test-cycle.mjs        # regl / döngü testleri
 - **Üniversite menüsü** `menu.sabis.sakarya.edu.tr/Home/GetirGunlukMenu` adresinden alınır.
 - GitHub, 60 gün boyunca hiç işlem görmeyen depolarda zamanlanmış görevleri kapatabilir. Menüler gelmemeye başlarsa
   depodaki **Actions** sekmesinden görevi yeniden etkinleştir.
-- Arayüz değişikliklerinden sonra `sw.js` içindeki `CACHE` sürümünü artırmak iyi olur (şu an `kalori-v16`).
+- Arayüz değişikliklerinden sonra `sw.js` içindeki `CACHE` sürümünü artırmak iyi olur (şu an `kalori-v19`).
 - **Porsiyonlar:** KYK için GSB'nin resmi gramaj listesi (`data/kyk-gramaj.json`; kaynak: kepce açık kaynak
   projesindeki İstanbul İl Müdürlüğü listesi, gramajları Bakanlık belirler). SAÜ resmi gramaj yayımlamıyor; SAÜ
   sitesindeki değerlerden yemek türü başına ortanca oranla kalibre edildi (raporda tablo var).

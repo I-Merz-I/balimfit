@@ -12,7 +12,8 @@ import {
 } from "./goal.js";
 import { openFoodPicker, renderAdd, bindAdd, startAdd, openAI, openBarcode, myItem } from "./add.js";
 import { renderWeightCard, bindWeight } from "./weight.js";
-import { renderSport, bindSport } from "./sport.js";
+import { renderSport, bindSport, shiftSportWeek } from "./sport.js";
+import { weekStart, weekLabel, rangeLabel } from "./sport-week.js";
 import { renderRegl, bindRegl, cycleNoteHtml, cycleChip } from "./regl.js";
 import { typeOf, typeGroup } from "./search.js";
 import { groupMerkez } from "./menu-groups.js";
@@ -51,10 +52,17 @@ function dayName(iso) {
   return { 0: "Bugün", [-1]: "Dün", 1: "Yarın" }[diff] ?? isoToDate(iso).toLocaleDateString("tr-TR", { weekday: "long" });
 }
 
+// Üst çubuk: Spor'da hafta (oklar haftayı değiştirir), diğer sekmelerde gün
+const sportHeader = () => state.view === "sport" && !state.flow;
 registerHeader(() => {
-  $("#dateMain").textContent = dayName(state.date);
-  $("#dateSub").textContent = fmtLong(state.date);
-  $("#nextDay").disabled = state.date >= addDays(todayISO(), MAX_FUTURE_DAYS);
+  const sport = sportHeader();
+  const wk = state.sportWeek || 0;
+  $("#dateMain").textContent = sport ? weekLabel(wk) : dayName(state.date);
+  $("#dateSub").textContent = sport ? rangeLabel(addDays(weekStart(todayISO()), 7 * wk)) : fmtLong(state.date);
+  $("#nextDay").disabled = sport ? wk >= 0 : state.date >= addDays(todayISO(), MAX_FUTURE_DAYS);
+  $("#prevDay").setAttribute("aria-label", sport ? "Önceki hafta" : "Önceki gün");
+  $("#nextDay").setAttribute("aria-label", sport ? "Sonraki hafta" : "Sonraki gün");
+  $("#dateLabel").setAttribute("aria-label", sport ? "Bu haftaya dön" : "Bugüne dön");
 });
 
 // ---------- Bugün ----------
@@ -1144,9 +1152,9 @@ function changeDate(iso) {
 }
 
 function bindEvents() {
-  $("#prevDay").onclick = () => changeDate(addDays(state.date, -1));
-  $("#nextDay").onclick = () => changeDate(addDays(state.date, 1));
-  $("#dateLabel").onclick = () => changeDate(todayISO());
+  $("#prevDay").onclick = () => (sportHeader() ? shiftSportWeek(-1) : changeDate(addDays(state.date, -1)));
+  $("#nextDay").onclick = () => (sportHeader() ? shiftSportWeek(1) : changeDate(addDays(state.date, 1)));
+  $("#dateLabel").onclick = () => (sportHeader() ? shiftSportWeek(0) : changeDate(todayISO()));
   $$(".tab").forEach((t) => (t.onclick = () => setView(t.dataset.tab)));
 
   // Bugün
@@ -1186,7 +1194,10 @@ function bindEvents() {
       });
     }
     if (t.closest("[data-goto-settings]")) return setView("settings");
-    if (t.closest("[data-goto-sport]")) return setView("sport");
+    if (t.closest("[data-goto-sport]")) {
+      state.sportWeek = 0;
+      return setView("sport");
+    }
     const adapt = t.closest("[data-adapt]");
     if (adapt && state.pendingAdjust) {
       if (adapt.dataset.adapt === "apply") {
