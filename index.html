@@ -201,21 +201,22 @@
       <div id="menuCards"></div>
       <div id="flowOther" hidden>
         <div class="search">
-          <input type="search" id="searchInput" placeholder="Ara… (ör. döner, mercimek, latte)" autocomplete="off" enterkeyhint="search" />
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+          <input type="search" id="searchInput" placeholder="Ara: döner, mercimek, latte…" autocomplete="off" enterkeyhint="search" />
         </div>
         <div class="actions3">
-          <button class="btn" id="barcodeBtn">▥ Barkod</button>
-          <button class="btn" id="aiBtn">✨ Yaz / Foto</button>
-          <button class="btn" id="manualBtn">✎ Elle gir</button>
+          <button class="atile" id="barcodeBtn"><span class="mico bc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6v12M7 6v12M10.5 6v12M14 6v12M17 6v12M20 6v12"/></svg></span>Barkod</button>
+          <button class="atile" id="aiBtn"><span class="mico ai"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span>Yaz / foto</button>
+          <button class="atile" id="manualBtn"><span class="mico mn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></span>Elle gir</button>
         </div>
         <ul class="list" id="searchResults"></ul>
 
         <div id="addLists">
-          <h3 class="section-title" id="savedMealsTitle" hidden>Kayıtlı öğünler</h3>
+          <div class="sec-h" id="savedMealsTitle" hidden><b>Kayıtlı öğünler</b><span>silmek için basılı tut</span></div>
           <ul class="list" id="savedMeals"></ul>
-          <h3 class="section-title" id="myFoodsTitle" hidden>Benim yiyeceklerim <span class="small muted" style="font-weight:400">· silmek için basılı tut</span></h3>
+          <div class="sec-h" id="myFoodsTitle" hidden><b>Benim yiyeceklerim</b><span>silmek için basılı tut</span></div>
           <ul class="list" id="myFoodsList"></ul>
-          <p class="muted small center" id="addEmptyHint">Barkodla, yazarak/fotoğrafla veya elle eklediklerin burada birikir; sık yediklerin en üstte çıkar.</p>
+          <p class="flow-hint center" id="addEmptyHint">Barkodla, yazarak/fotoğrafla ya da elle eklediklerin burada birikir; sık yediklerin en üstte çıkar.</p>
         </div>
       </div>
     </div>
@@ -250,7 +251,7 @@
           <label>Yağ<input name="fatPer" type="text" inputmode="decimal" /></label>
         </div>
       </details>
-      <div class="chips" id="sheetMeals" role="radiogroup" aria-label="Öğün"></div>
+      <div class="mseg sheet-meals" id="sheetMeals" role="radiogroup" aria-label="Öğün"></div>
       <p class="sheet-total" id="sheetTotal"></p>
       <div class="row">
         <button class="btn danger" type="button" id="sheetDelete">Sil</button>

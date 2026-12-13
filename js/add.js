@@ -30,7 +30,7 @@ export async function renderAdd() {
     .map((m, i) => {
       const k = m.items.reduce((t, it) => t + (it.kcalPer || 0) * (it.qty || 1), 0);
       return `<li><button data-meal-add="${i}"><span class="name">${esc(m.name)}<span class="portion">${m.items.length} kalem: ${esc(m.items.map((it) => it.name).join(", "))}</span></span>
-        <span class="kcal">${fmtNum(k)}</span><span class="plus">＋</span></button></li>`;
+        <span class="kcal">${fmtNum(k)}<small> kcal</small></span><span class="plus" aria-hidden="true">＋</span></button></li>`;
     })
     .join("");
 
@@ -39,13 +39,16 @@ export async function renderAdd() {
   $("#addEmptyHint").hidden = !!(myCache.length || mealsCache.length);
 }
 
+const ICO_AI = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l1.9 4.6 4.6 1.9-4.6 1.9L12 16.5l-1.9-4.6L5.5 10l4.6-1.9z"/><path d="M18.5 15.5l.8 1.9 1.9.8-1.9.8-.8 1.9-.8-1.9-1.9-.8 1.9-.8z"/></svg>';
+const ICO_MN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>';
+
 export const myItem = (f) => ({ name: f.name, place: f.place, kcal: f.kcal, p: f.p, c: f.c, f: f.f, portion: f.portion, origin: "my", myId: f.id, per100: f.per100, servingG: f.servingG, packageG: f.packageG, barcode: f.barcode });
 
 function rowHtml(it, attr) {
   const sub = [it.place, it.portion, it.per100 ? `100 g: ${fmtNum(it.per100.kcal)} kcal` : ""].filter(Boolean).join(" · ");
   return `<li><button ${attr}><span class="name">${esc(it.name)}${it.origin !== "my" ? ` <span class="badge">${esc(ORIGIN_LABEL[it.origin] ?? "")}</span>` : ""}
     ${sub ? `<span class="portion">${esc(sub)}</span>` : ""}</span>
-    <span class="kcal">${it.per100 && !it.kcal ? "" : fmtNum(it.kcal)}</span><span class="plus">＋</span></button></li>`;
+    <span class="kcal">${it.per100 && !it.kcal ? "" : `${fmtNum(it.kcal)}<small> kcal</small>`}</span><span class="plus" aria-hidden="true">＋</span></button></li>`;
 }
 
 async function runSearch() {
@@ -63,8 +66,8 @@ async function runSearch() {
   $("#addLists").hidden = true;
   $("#searchResults").innerHTML =
     res.map((it, i) => rowHtml(it, `data-res="${i}"`)).join("") +
-    `<li><button data-ai-q="1"><span class="name">✨ "${esc(q)}" için yapay zekâya sor<span class="portion">Bulamadıysan: kalori ve makroları tahmin eder</span></span></button></li>` +
-    `<li><button data-manual-q="1"><span class="name">✎ "${esc(q)}" elle gir</span><span class="plus">＋</span></button></li>`;
+    `<li><button data-ai-q="1"><span class="lico ai">${ICO_AI}</span><span class="name">"${esc(q)}" için yapay zekâya sor<span class="portion">Bulamadıysan kalori ve makroları tahmin eder</span></span><span class="chev">›</span></button></li>` +
+    `<li><button data-manual-q="1"><span class="lico mn">${ICO_MN}</span><span class="name">"${esc(q)}" elle gir<span class="portion">Kaloriyi sen yazarsın</span></span><span class="chev">›</span></button></li>`;
 }
 
 /** Bir arama sonucunu / kişisel yiyeceği eklemeye başla */
@@ -397,9 +400,9 @@ export function openFoodPicker({ title, hint, prefGroup, prefSrc, onPick }) {
         list.innerHTML =
           results.map((it, i) => `<li><button class="pick" data-i="${i}"><span class="name">${esc(it.name)} <span class="badge">${esc(ORIGIN_LABEL[it.origin] ?? "")}</span>
             ${it.portion || it.place ? `<span class="sub">${esc([it.place, it.portion].filter(Boolean).join(" · "))}</span>` : ""}</span>
-            <span class="kcal">${fmtNum(it.kcal)} kcal</span></button></li>`).join("") +
-          (q ? `<li><button class="pick" data-ai="1"><span class="name">✨ Yapay zekâya sor: "${esc(q)}"</span></button></li>
-                <li><button class="pick" data-manual="1"><span class="name">✎ "${esc(q)}" kalorisini ben yazayım</span></button></li>` : "");
+            <span class="kcal">${fmtNum(it.kcal)}<small> kcal</small></span></button></li>`).join("") +
+          (q ? `<li><button class="pick" data-ai="1"><span class="lico ai">${ICO_AI}</span><span class="name">Yapay zekâya sor: "${esc(q)}"</span><span class="chev">›</span></button></li>
+                <li><button class="pick" data-manual="1"><span class="lico mn">${ICO_MN}</span><span class="name">"${esc(q)}" kalorisini ben yazayım</span><span class="chev">›</span></button></li>` : "");
       };
       input.addEventListener("input", show);
       list.addEventListener("click", (ev) => {

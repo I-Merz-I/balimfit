@@ -628,7 +628,14 @@ function openAlgoInfo(name) {
 
 // ---------- Ekle penceresi: öğün → nereden → menüden tik / başka yerden ----------
 
-const MEAL_ICO = { kahvalti: "☕", ogle: "🍲", aksam: "🌙", ara: "🍎" };
+/** Ekle penceresi: "Nereden?" satırlarının ikonları */
+const PLACE_SVG = {
+  kyk: '<path d="M4 20V9.5L12 4l8 5.5V20"/><path d="M9.5 20v-5.5h5V20"/>',
+  uni: '<path d="M2.5 9.5 12 5l9.5 4.5L12 14z"/><path d="M6.5 11.8V16c3 2.2 8 2.2 11 0v-4.2"/>',
+  diet: '<path d="M5 19c0-8 5-13.5 14-14 0 9.5-5.5 14-14 14z"/><path d="m5 19 7.5-7.5"/>',
+  other: '<circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/>',
+  med: '<rect x="2.6" y="8.6" width="18.8" height="6.8" rx="3.4" transform="rotate(-45 12 12)"/><path d="m9.6 9.6 4.8 4.8"/>',
+};
 const PLACE_OPTS = {
   kahvalti: [{ id: "kyk-k", title: "KYK kahvaltı", ico: "🏠" }],
   ogle: [{ id: "uni:normal", title: "SAÜ yemekhane", ico: "🎓" }, { id: "uni:diyet", title: "SAÜ yemekhane: diyet", ico: "🥗" }],
@@ -704,21 +711,26 @@ const fromMenu = (e) => e.source === "kyk" || e.source === "uni";
 
 async function mealStepHtml() {
   const entries = await db.entriesFor(state.date);
-  return `<p class="flow-q">Hangi öğün?</p>` + MEALS.map((m) => {
+  const day = state.menu?.days?.[state.date];
+  const rows = MEALS.map((m) => {
     const k = entries.filter((e) => e.meal === m.id).reduce((t, e) => t + e.kcal, 0);
-    return `<button class="opt ${m.id === state.flow.meal ? "def" : ""}" data-fmeal="${m.id}">
-      <span class="oico">${MEAL_ICO[m.id]}</span>
-      <span class="otext"><span class="otitle">${m.label}</span>${k ? `<span class="osub">şu ana kadar ${fmtNum(k)} kcal</span>` : ""}</span>
+    const card = m.id === "ara" ? null : mealCard(m.id, day);
+    const sub = k ? `şu ana kadar ${fmtNum(k)} kcal` : card ? `${card.tag === "kyk" ? "KYK" : "SAÜ"} menüsü var` : m.id === "ara" ? "atıştırmalık, meyve, içecek" : "";
+    const def = m.id === state.flow.meal;
+    return `<button class="opt ${def ? "def" : ""}" data-fmeal="${m.id}">
+      <span class="mico ${m.id}">${svgIco(MEAL_SVG[m.id])}</span>
+      <span class="otext"><span class="otitle">${m.label}${def ? ` <span class="otag">şimdi</span>` : ""}</span>${sub ? `<span class="osub">${esc(sub)}</span>` : ""}</span>
       <span class="arrow">›</span></button>`;
-  }).join("") + `<button class="opt md-opt" data-fmed="1"><span class="oico">💊</span>
+  }).join("");
+  return `<div class="card olist">${rows}</div>
+    <div class="card olist"><button class="opt md-opt" data-fmed="1"><span class="mico med">${svgIco(PLACE_SVG.med)}</span>
       <span class="otext"><span class="otitle">İlaç hatırlatması</span><span class="osub">ilaç ekle, saatinde "içtin mi?" diye sorsun</span></span>
-      <span class="arrow">›</span></button>`;
+      <span class="arrow">›</span></button></div>`;
 }
 
 async function placeStepHtml(meal) {
   const day = state.menu?.days?.[state.date];
   const done = (await db.entriesFor(state.date)).filter((e) => e.meal === meal && fromMenu(e));
-  const doneK = done.reduce((t, e) => t + e.kcal, 0);
   const last = (await db.getSetting("lastPlace", {}))[meal];
   const opts = (PLACE_OPTS[meal] ?? []).map((o) => {
     const [cardId, tab = "normal"] = o.id.split(":");
@@ -726,22 +738,24 @@ async function placeStepHtml(meal) {
     const items = card ? cardItems(card, { tab, checked: {}, swaps: {}, extras: [] }) : [];
     const preview = items.filter((it) => !it.extra).slice(0, 4).map((it) => pretty(it.name)).join(", ");
     const tag = cardId === "uni" ? "uni" : "kyk";
+    const doneK = done.filter((e) => e.source === tag).reduce((t, e) => t + e.kcal, 0);
     return {
-      id: o.id, ico: o.ico, title: o.title, disabled: !items.length,
+      id: o.id, ico: tab === "diyet" ? "diet" : tag, title: o.title, disabled: !items.length,
       sub: items.length ? preview : "Bu gün menü yok",
-      done: done.some((e) => e.source === tag) ? `✓ eklendi · ${fmtNum(doneK)} kcal` : "",
+      done: doneK ? `✓ ${fmtNum(doneK)} kcal` : "",
     };
   });
-  opts.push({ id: "other", ico: "🍴", title: "Başka yerden", sub: "Arama, barkod, yaz/foto, kayıtlı öğün, elle" });
+  opts.push({ id: "other", ico: "other", title: "Başka yerden", sub: "Arama, barkod, yaz/foto, kayıtlı öğün, elle" });
   const li = opts.findIndex((o) => o.id === last && !o.disabled);
   if (li > 0) opts.unshift(...opts.splice(li, 1));
   const def = opts.find((o) => !o.disabled)?.id;
-  return `<p class="flow-q">Nereden?</p>` + opts.map((o) => `
+  return `<div class="card olist">${opts.map((o) => `
     <button class="opt ${o.id === def ? "def" : ""}" data-fplace="${o.id}" ${o.disabled ? "disabled" : ""}>
-      <span class="oico">${o.ico}</span>
+      <span class="mico ${o.ico}">${svgIco(PLACE_SVG[o.ico])}</span>
       <span class="otext"><span class="otitle">${esc(o.title)}</span><span class="osub">${esc(o.sub)}</span></span>
-      ${o.done ? `<span class="odone">${esc(o.done)}</span>` : `<span class="arrow">›</span>`}
-    </button>`).join("");
+      ${o.done ? `<span class="odone">${esc(o.done)}</span>` : ""}<span class="arrow">›</span>
+    </button>`).join("")}</div>
+    ${done.length ? `<p class="flow-hint">✓ bu öğüne menüden eklenenler; tekrar seçersen üstüne eklenir.</p>` : ""}`;
 }
 
 async function choosePlace(id) {
@@ -773,7 +787,7 @@ async function renderFlowMenu() {
   const card = cardById(state.flow.cardId);
   const box = $("#menuCards");
   if (!card) {
-    box.innerHTML = `<div class="card empty" style="padding:16px">Bu gün için menü yok.</div>`;
+    box.innerHTML = `<div class="card mempty">Bu gün için menü yok.</div>`;
     return;
   }
   const algotur = await loadAlgotur();
@@ -786,93 +800,116 @@ function cardHtml(card, logged, algotur) {
   const key = `${state.date}:${card.id}`;
   const sel = selFor(key);
   const items = cardItems(card, sel);
+  const grpSize = {};
+  items.forEach((it) => it.group && (grpSize[it.group] = (grpSize[it.group] ?? 0) + 1));
   let lastGroup = null;
+  const qseg = (on, attrs) => `<div class="qseg">${QTY_CHIPS.map((q) => `<button type="button" ${attrs(q)} class="${on === q ? "on" : ""}">${fmtQty(q)}</button>`).join("")}`;
   const rows = items
     .map((it, idx) => {
       const ef = effective(card, sel, idx);
       const qty = sel.checked[idx];
       const checked = qty != null;
       const already = logged.has(`${card.meal}|${lower(ef.name)}`);
-      const orRow = it.group && it.group === lastGroup ? `<div class="alt-or">veya</div>` : "";
+      const head = it.group && it.group !== lastGroup && grpSize[it.group] > 1
+        ? `<div class="fm-or">${grpSize[it.group] === 2 ? "İkisinden biri" : `${grpSize[it.group]} seçenekten biri`}</div>` : "";
       lastGroup = it.group ?? null;
-      const chips = QTY_CHIPS.map((q) => `<button type="button" data-q="${q}" data-card="${card.id}" data-idx="${idx}" class="${qty === q ? "on" : ""}">${fmtQty(q)}</button>`).join("")
-        + (ef.g ? `<button type="button" data-grams="1" data-card="${card.id}" data-idx="${idx}" class="${qty != null && !QTY_CHIPS.includes(qty) ? "on" : ""}">${qty != null && !QTY_CHIPS.includes(qty) ? `${fmtNum(qty * ef.g)} g` : "g"}</button>` : "");
-      return `${orRow}
-      <div class="item ${checked ? "checked" : ""} ${it.extra ? "extra" : ""}">
-        <input type="checkbox" id="c-${card.id}-${idx}" data-card="${card.id}" data-idx="${idx}" ${checked ? "checked" : ""} />
+      const custom = qty != null && !QTY_CHIPS.includes(qty);
+      const meta = [
+        ef.macros && ef.kcal > 0 ? fmtMacros(ef.macros, qty ?? 1) : "",
+        ef.g ? `${fmtNum(ef.g * (qty ?? 1))} g` : "",
+      ].filter(Boolean).join(" · ");
+      return `${head}
+      <div class="item ${checked ? "checked" : ""} ${it.extra ? "extra" : ""} ${it.group && grpSize[it.group] > 1 ? "alt" : ""}">
+        <input type="checkbox" id="c-${card.id}-${idx}" data-card="${card.id}" data-idx="${idx}" ${checked ? "checked" : ""} aria-label="${esc(ef.name)}" />
         <label for="c-${card.id}-${idx}">
-          <span class="iname">${esc(ef.name)}</span>
+          <span class="iname">${esc(ef.name)}${already ? ` <span class="ok-tag">eklendi</span>` : ""}</span>
           ${ef.orig ? `<span class="swapped">menüde: ${esc(ef.orig)}</span>` : ef.desc ? `<span class="swapped">${esc(ef.desc)}</span>` : ""}
-          <span class="ikcal">${ef.approx ? "≈ " : ""}${fmtNum(ef.kcal)} kcal${ef.label ? ` <span class="src src-${esc(ef.orig ? "elle" : it.st ?? "site")}" title="${esc(ef.label.title)}">${esc(ef.label.text)}</span>` : ""}${already ? " · ✓ eklendi" : ""}</span>
-          ${ef.macros && ef.kcal > 0 ? `<span class="imacro">${fmtMacros(ef.macros)}${ef.g ? ` · ${fmtNum(ef.g)} g porsiyon` : ""}</span>` : ""}
+          ${meta || ef.label ? `<span class="imacro">${meta}${ef.label ? ` <span class="src src-${esc(ef.orig ? "elle" : it.st ?? "site")}" title="${esc(ef.label.title)}">${esc(ef.label.text)}</span>` : ""}</span>` : ""}
         </label>
-        <div class="item-tools">
-          <div class="qchips">${chips}</div>
+        <span class="ik">${ef.approx ? "≈" : ""}${fmtNum(ef.kcal * (qty ?? 1))}<small> kcal</small></span>
+        ${checked ? `<div class="item-tools">
+          ${qseg(qty, (q) => `data-q="${q}" data-card="${card.id}" data-idx="${idx}"`)}${ef.g ? `<button type="button" data-grams="1" data-card="${card.id}" data-idx="${idx}" class="${custom ? "on" : ""}">${custom ? `${fmtNum(qty * ef.g)} g` : "g"}</button>` : ""}</div>
           ${it.extra ? "" : `<button type="button" class="tool-btn" data-swap="${idx}" data-card="${card.id}">${ef.orig ? "geri al" : "değiştir"}</button>`}
-        </div>
+        </div>` : ""}
       </div>`;
     })
     .join("");
 
   const extras = sel.extras.map((x, i) => `
       <div class="item checked">
-        <input type="checkbox" checked data-extra-del="${i}" data-card="${card.id}" />
-        <label><span class="iname">${esc(x.name)}</span><span class="ikcal">${fmtNum(x.kcal * x.qty)} kcal · eklenen</span>
+        <input type="checkbox" checked data-extra-del="${i}" data-card="${card.id}" aria-label="${esc(x.name)} çıkar" />
+        <label><span class="iname">${esc(x.name)} <span class="ok-tag add">eklenen</span></span>
           ${x.p != null ? `<span class="imacro">${fmtMacros({ p: x.p, c: x.c, f: x.f }, x.qty)}</span>` : ""}</label>
-        <div class="item-tools"><div class="qchips">${QTY_CHIPS.map((q) => `<button type="button" data-xq="${q}" data-xi="${i}" data-card="${card.id}" class="${x.qty === q ? "on" : ""}">${fmtQty(q)}</button>`).join("")}</div></div>
+        <span class="ik">${fmtNum(x.kcal * x.qty)}<small> kcal</small></span>
+        <div class="item-tools">${qseg(x.qty, (q) => `data-xq="${q}" data-xi="${i}" data-card="${card.id}"`)}</div></div>
       </div>`).join("");
 
-  // KYK kahvaltı: Al Götür (seçilince kart o paketin kalemlerine döner)
+  // KYK kahvaltı: Al Götür (seçilince liste o paketin kalemlerine döner)
   let algo = "";
   if (card.id === "kyk-k" && card.data.algotur?.length) {
-    algo = `<div class="algotur" style="border-top:0;border-bottom:1px solid var(--line)"><div class="algotur-title">${sel.algo ? `${esc(sel.algo)}: yediklerini işaretle` : "Al Götür paket aldıysan:"}</div><div class="chips">${card.data.algotur
-      .map((n) => {
-        const k = algoTypicalKcal(n);
-        return `<button class="chip ${sel.algo === n ? "on" : ""}" data-algo="${esc(n)}" data-card="${card.id}">${esc(n.replace("Al Götür ", ""))}${k ? ` · ~${fmtNum(k)} kcal` : ""}</button>`;
-      }).join("")}${sel.algo ? `<button class="chip" data-algo="${esc(sel.algo)}" data-card="${card.id}">← Normal kahvaltı</button>` : ""}</div>
-      ${sel.algo && !algotur[sel.algo]?.items?.length ? `<p class="small muted" style="margin:6px 0 0">Bu paketin içeriği girilmemiş; "Menüde olmayan bir şey ekle" ile yaz.</p>` : ""}</div>`;
+    const pk = card.data.algotur;
+    algo = `<div class="mseg fm-algo" role="tablist" aria-label="Al Götür">
+        <button data-algo="" data-card="${card.id}" class="${sel.algo ? "" : "on"}">Kahvaltı</button>
+        ${pk.map((n) => `<button data-algo="${esc(n)}" data-card="${card.id}" class="${sel.algo === n ? "on" : ""}">${esc(n.replace("Al Götür Menü ", "Al Götür ").replace("Al Götür ", pk.length > 2 ? "AG " : "Al Götür "))}</button>`).join("")}
+      </div>
+      ${sel.algo ? `<p class="fm-tip">${esc(sel.algo)}: tipik ~${fmtNum(algoTypicalKcal(sel.algo))} kcal. Paketten yediklerini işaretle.</p>` : ""}
+      ${sel.algo && !algotur[sel.algo]?.items?.length ? `<p class="fm-tip">Bu paketin içeriği girilmemiş; "Menüde olmayan bir şey ekle" ile yaz.</p>` : ""}`;
   }
 
-  const { sum, count } = selectionTotals(card, sel);
-  const range = card.data?.range && !sel.algo ? `<span class="range">Site: ${esc(card.data.range)} kcal</span>` : "";
+  const { sum, count, p, c, f } = selectionTotals(card, sel);
+  const range = card.data?.range && !sel.algo ? `<div class="mrange">Sitede menünün tamamı: ${esc(card.data.range)} kcal</div>` : "";
   const seg = card.uni
-    ? `<div class="seg" role="tablist">
+    ? `<div class="mseg mini" role="tablist">
         <button data-tabsel="normal" data-card="${card.id}" class="${sel.tab === "normal" ? "on" : ""}">Normal</button>
         <button data-tabsel="diyet" data-card="${card.id}" class="${sel.tab === "diyet" ? "on" : ""}" ${card.uni.diyet?.length ? "" : "disabled"}>Diyet</button>
       </div>`
     : "";
+  const bar = sum > 0 && p + c + f > 0 ? `<div class="mbar"><i style="flex:${p * 4}" class="p"></i><i style="flex:${c * 4}" class="c"></i><i style="flex:${f * 9}" class="f"></i></div>
+    <div class="mmac"><span><i class="p"></i>Protein <b>${fmtNum(p)} g</b></span><span><i class="c"></i>Karb. <b>${fmtNum(c)} g</b></span><span><i class="f"></i>Yağ <b>${fmtNum(f)} g</b></span></div>` : "";
   return `
-    <div class="card menu-card">
-      <div class="menu-head">
-        <h3>${esc(card.title)}</h3>
-        <span class="tag ${card.tag}">${card.tag === "kyk" ? "KYK" : "ÜNİ"}</span>
+    <div class="card msum fm-sum">
+      <div class="mtop">
+        <div><h3>${esc(card.title)}</h3><b class="${count ? "" : "zero"}">${fmtNum(sum)}<span>kcal</span></b></div>
+        ${seg}
       </div>
-      ${seg}
       ${algo}
+      ${bar || (sel.algo ? "" : `<p class="fm-tip">Yediklerine dokun; porsiyonu sonra seçersin.</p>`)}
+      ${range}
+    </div>
+    <div class="card menu-card">
       ${items.length ? rows : `<div class="empty">Bu menüde yemek yok.</div>`}
       ${extras}
-      <button class="add-extra" data-extra="${card.id}">＋ Menüde olmayan bir şey ekle</button>
-      <div class="menu-foot">
-        <span>${range || ""} <span class="sum">${count ? fmtNum(sum) + " kcal" : ""}</span></span>
-        <button class="btn primary" data-addcard="${card.id}" ${count ? "" : "disabled"}>
-          ${count ? `${count} kalemi ${esc(mealDat(card.meal))} ekle` : "Yediklerini seç"}
-        </button>
-      </div>
+      <button class="add-extra" data-extra="${card.id}"><span class="fm-plus">＋</span>Menüde olmayan bir şey ekle</button>
+    </div>
+    <div class="fm-foot">
+      <div class="fm-tot">${count ? `<b>${fmtNum(sum)} kcal</b><small>${count} kalem${p ? ` · P ${fmtNum(p)} g` : ""}</small>` : `<small>Henüz seçim yok</small>`}</div>
+      <button class="btn primary" data-addcard="${card.id}" ${count ? "" : "disabled"}>
+        ${count ? `${count} kalemi ${esc(mealDat(card.meal))} ekle` : "Yediklerini seç"}
+      </button>
     </div>`;
 }
 
 function selectionTotals(card, sel) {
-  let sum = 0, count = 0;
+  let sum = 0, count = 0, p = 0, c = 0, f = 0;
   for (const [i, q] of Object.entries(sel.checked)) {
     if (!cardItems(card, sel)[i]) continue;
-    sum += effective(card, sel, Number(i)).kcal * q;
+    const ef = effective(card, sel, Number(i));
+    sum += ef.kcal * q;
+    if (ef.macros) {
+      p += (ef.macros.p || 0) * q;
+      c += (ef.macros.c || 0) * q;
+      f += (ef.macros.f || 0) * q;
+    }
     count++;
   }
   for (const x of sel.extras) {
     sum += x.kcal * x.qty;
+    p += (x.p || 0) * x.qty;
+    c += (x.c || 0) * x.qty;
+    f += (x.f || 0) * x.qty;
     count++;
   }
-  return { sum, count };
+  return { sum, count, p, c, f };
 }
 
 /** Kart; Ekle penceresi açıksa öğün pencerede seçilen öğündür (ör. SAÜ menüsü akşam yemeğine) */
@@ -1149,7 +1186,7 @@ function updateSheetTotal() {
 
 export function renderMealChips(container, selected, attr) {
   container.innerHTML = MEALS.map(
-    (m) => `<button type="button" class="chip ${m.id === selected ? "on" : ""}" role="radio" aria-checked="${m.id === selected}" ${attr}="${m.id}">${m.label}</button>`,
+    (m) => `<button type="button" class="${m.id === selected ? "on" : ""}" role="radio" aria-checked="${m.id === selected}" ${attr}="${m.id}">${m.label}</button>`,
   ).join("");
 }
 
@@ -1368,7 +1405,9 @@ function bindEvents() {
     const al = t.closest("[data-algo]");
     if (al) {
       const sel = selFor(`${state.date}:${al.dataset.card}`);
-      sel.algo = sel.algo === al.dataset.algo ? null : al.dataset.algo;
+      const v = al.dataset.algo || null;
+      if ((sel.algo ?? null) === v) return;
+      sel.algo = v;
       // Al Götür ile normal kahvaltının satırları farklı: seçimler sıfırlanır
       sel.checked = {};
       sel.swaps = {};
