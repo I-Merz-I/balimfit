@@ -117,6 +117,13 @@ t("Beklenen vs gerçek", () => {
   near(r.actualKg, -1.1, 0.15, "gerçek");
 });
 
+t("Karbonhidrat ve yağ hedefi", () => {
+  assert.deepEqual(G.carbFatTargets(1201, 84), { carb: 126, fat: 40 });
+  const r = G.computeTargets({ sex: "kadin", age: 20, heightCm: 155, lifestyle: "oturarak", deficit: 500 }, 71, 100);
+  assert.equal(r.fat, Math.round((r.goal * 0.3) / 9), "yağ sporla artan hedefin %30'u");
+  near(r.protein * 4 + r.carb * 4 + r.fat * 9, r.goal, 6, "makrolar hedefi doldurur");
+});
+
 if (failed) {
   console.error(`\n${failed} test başarısız`);
   process.exit(1);

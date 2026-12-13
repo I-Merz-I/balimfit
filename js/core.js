@@ -37,7 +37,8 @@ export const isoToDate = (iso) => {
 };
 export const fmtLong = (iso) => isoToDate(iso).toLocaleDateString("tr-TR", { day: "numeric", month: "long", weekday: "long" });
 export const fmtShort = (iso) => isoToDate(iso).toLocaleDateString("tr-TR", { day: "numeric", month: "short" });
-export const fmtDayLetter = (iso) => isoToDate(iso).toLocaleDateString("tr-TR", { weekday: "short" }).slice(0, 2);
+const DAY2 = ["Pz", "Pt", "Sa", "Ça", "Pe", "Cu", "Ct"];
+export const fmtDayLetter = (iso) => DAY2[isoToDate(iso).getDay()];
 
 export function fmtQty(q) {
   const whole = Math.floor(q);
@@ -139,6 +140,7 @@ export function setView(view) {
     document.body.classList.remove("flow-open");
   }
   state.view = view;
+  document.body.dataset.view = view;
   $$(".view").forEach((v) => (v.hidden = v.dataset.view !== view));
   $$(".tab").forEach((t) => t.classList.toggle("active", t.dataset.tab === view));
   window.scrollTo({ top: 0 });

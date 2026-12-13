@@ -39,7 +39,7 @@ export async function renderAdd() {
   $("#addEmptyHint").hidden = !!(myCache.length || mealsCache.length);
 }
 
-const myItem = (f) => ({ name: f.name, place: f.place, kcal: f.kcal, p: f.p, c: f.c, f: f.f, portion: f.portion, origin: "my", myId: f.id, per100: f.per100, servingG: f.servingG, packageG: f.packageG, barcode: f.barcode });
+export const myItem = (f) => ({ name: f.name, place: f.place, kcal: f.kcal, p: f.p, c: f.c, f: f.f, portion: f.portion, origin: "my", myId: f.id, per100: f.per100, servingG: f.servingG, packageG: f.packageG, barcode: f.barcode });
 
 function rowHtml(it, attr) {
   const sub = [it.place, it.portion, it.per100 ? `100 g: ${fmtNum(it.per100.kcal)} kcal` : ""].filter(Boolean).join(" · ");
@@ -68,7 +68,7 @@ async function runSearch() {
 }
 
 /** Bir arama sonucunu / kişisel yiyeceği eklemeye başla */
-function startAdd(it) {
+export function startAdd(it) {
   if (it.per100) {
     return openAmountModal(it, (g, label) => addPer100(it, g, label));
   }
@@ -150,7 +150,7 @@ function openAmountModal(food, onDone) {
 
 // ---------- barkod ----------
 
-function openBarcode() {
+export function openBarcode() {
   let stop = null;
   openModal({
     title: "Barkod okut",
@@ -232,7 +232,7 @@ function openLabelForm(code, found, note) {
 
 // ---------- yazı + foto (Gemini) ----------
 
-function openAI(prefill = "", { pickOne = null } = {}) {
+export function openAI(prefill = "", { pickOne = null, photo = false } = {}) {
   openModal({
     title: pickOne ? "Yapay zekâ ile bul" : "Yaz / fotoğraf çek",
     full: true,
@@ -247,6 +247,8 @@ function openAI(prefill = "", { pickOne = null } = {}) {
       <div id="aiOut"></div>`,
     onMount: async (root) => {
       const f = root.querySelector("#aiForm");
+      // + düğmesinin "Fotoğraf çek"i: seçici aynı dokunuşta açılmalı (await'ten önce)
+      if (photo) f.photo.click();
       if (!(await getKey())) {
         root.querySelector("#aiOut").innerHTML = `<div class="note warn-note"><span class="ico">🔑</span><div class="note-body">Bunun için Ayarlar'a ücretsiz Gemini anahtarı girmen gerekiyor.</div></div>`;
       }

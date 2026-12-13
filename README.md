@@ -25,8 +25,14 @@ iPhone (Safari / ana ekran) ← GitHub Pages ← index.html + js/ ─┘
 
 Alt sekmeler: **Yemek · Menü · Spor · Regl · Ayarlar**.
 
-- **Yemek:** kalori + protein halkası, P/K/Y, "protein düşük" uyarısı, dün aşım + haftalık toplam (yalnızca bilgi),
-  kalan kaloriye göre açık menüden öneri, son 7 gün özeti, kilo kartı, günün öğünleri, spor özeti.
+- **Yemek:** iPhone'a yakın sade görünüm, açık/koyu telefonun ayarına göre. Yukarıdan aşağı: haftanın günleri (mini
+  halkalar, dokununca o güne geçer), durum çipleri (spor kalorisi, regl günü, kayıt serisi), solda **yarım halka**
+  (kalan kcal, alınan / hedef; hedef aşılınca "Hedefin üstü", kırmızı yok) ve sağda protein / karbonhidrat / yağ
+  kutuları, eyleme dönük notlar (profil yok, hedef önerisi, akşam düşük protein), tek kartta dört öğün (dolu öğün
+  dokununca açılır; boş öğünde menü tahmini veya kalan kaloriye göre öneri + Ekle), **sık yediklerin** (tek dokunuşla
+  ekler, basılı tutunca porsiyon; "dünkü öğünü tekrar ekle"), **bu hafta** (tamamlanan günlerin ortalaması ve hedef
+  çizgisi), kilo satırı. Sağ alttaki yuvarlak **+**: dokununca Ekle penceresi, basılı tutunca Fotoğraf çek / Ara /
+  Barkod / Elle gir.
 - **＋ Ekle penceresi:** öğün (saate göre önerilir) → nereden: KYK kahvaltı (Al Götür dahil) / SAÜ normal / SAÜ diyet /
   KYK akşam / **başka yerden** (ara öğün doğrudan buraya). Son seçim hatırlanır; o gün menü yoksa seçenek kapalıdır;
   aynı menüden ikinci kez eklerken uyarır; ekledikten sonra "Geri al".
@@ -37,7 +43,8 @@ Alt sekmeler: **Yemek · Menü · Spor · Regl · Ayarlar**.
     Gemini hesaplar; sonuç düzeltilip kaydedilir), kayıtlı öğünler. Sık yenenler en üstte (kullanım sayısı, 30 günde yarılanır).
 - **Menü:** seçilen günün üç menüsü (KYK kahvaltı, SAÜ öğle normal/diyet, KYK akşam), kalori, makro ve tipik tabak
   toplamı. Yalnızca görüntüleme.
-- **Hedef:** Mifflin-St Jeor × adım katsayısı − seçilen açık (alt sınır 1200/1500), protein 1,4 g × min(kilo, BMI 25 kilosu).
+- **Hedef:** Mifflin-St Jeor × adım katsayısı − seçilen açık (alt sınır 1200/1500), protein 1,4 g × min(kilo, BMI 25 kilosu),
+  yağ hedefin %30'u ÷ 9 (EFSA %20–35), karbonhidrat kalan kalori ÷ 4.
   En az 21 gün kayıt + haftada 2 tartı olunca gerçek harcama hesaplanıp yeni hedef **önerilir** (onaylı).
   Ayrıntı: Ayarlar → "Nasıl hesaplandı?", formüller ve testler `js/goal.js`, `scripts/test-goal.mjs`.
 - **Kilo:** tartı, %10 üstel ortalama trend (regl günleri az etkiler), beklenen vs gerçek.
@@ -48,8 +55,8 @@ Alt sekmeler: **Yemek · Menü · Spor · Regl · Ayarlar**.
   (regl, tahmini regl, doğurgan günler, yumurtlama), güne dokununca akıntı (lekelenme–yoğun), belirti, ruh hali ve not.
   Tahmin son 6 döngünün ortalamasıyla yapılır; kayıt yokken girilen döngü/regl süresi kullanılır. Yumurtlama ≈ sonraki
   regl − 14 gün, doğurgan pencere 6 gün (takvim yöntemi; doğum kontrolü için kullanılamaz). Son 6 ayda düzensiz, seyrek,
-  uzun regl ya da sık lekelenme varsa not gösterir (Apple Sağlık ve FIGO ölçütleri). Regl ve regl öncesi günlerde Yemek
-  sekmesinde kısa not çıkar. Hesaplar `js/cycle.js`, testleri `scripts/test-cycle.mjs`.
+  uzun regl ya da sık lekelenme varsa not gösterir (Apple Sağlık ve FIGO ölçütleri). Yemek sekmesinde regl çipi çıkar;
+  dokununca beslenme notu açılır. Hesaplar `js/cycle.js`, testleri `scripts/test-cycle.mjs`.
 - **Akşam bildirimi (~21:00):** öğün eksikse "kaydetmeyi unuttun mu?", değilse günün özeti. GitHub içeriksiz bir
   sinyal gönderir, metni telefon kendi kayıtlarından oluşturur (kayıtlar telefondan çıkmaz).
 
@@ -119,7 +126,7 @@ node scripts/test-cycle.mjs        # regl / döngü testleri
 - **Üniversite menüsü** `menu.sabis.sakarya.edu.tr/Home/GetirGunlukMenu` adresinden alınır.
 - GitHub, 60 gün boyunca hiç işlem görmeyen depolarda zamanlanmış görevleri kapatabilir. Menüler gelmemeye başlarsa
   depodaki **Actions** sekmesinden görevi yeniden etkinleştir.
-- Arayüz değişikliklerinden sonra `sw.js` içindeki `CACHE` sürümünü artırmak iyi olur (şu an `kalori-v14`).
+- Arayüz değişikliklerinden sonra `sw.js` içindeki `CACHE` sürümünü artırmak iyi olur (şu an `kalori-v15`).
 - **Porsiyonlar:** KYK için GSB'nin resmi gramaj listesi (`data/kyk-gramaj.json`; kaynak: kepce açık kaynak
   projesindeki İstanbul İl Müdürlüğü listesi, gramajları Bakanlık belirler). SAÜ resmi gramaj yayımlamıyor; SAÜ
   sitesindeki değerlerden yemek türü başına ortanca oranla kalibre edildi (raporda tablo var).

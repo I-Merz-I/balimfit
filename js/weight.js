@@ -14,39 +14,28 @@ async function loadAll() {
   return { weights, periods };
 }
 
-function sparkPath(points, w, h, pad = 3) {
-  const ys = points.map((p) => p.y);
-  const min = Math.min(...ys), max = Math.max(...ys);
-  const span = max - min || 1;
-  const n = points.length - 1 || 1;
-  return points
-    .map((p, i) => `${i ? "L" : "M"}${((i / n) * (w - 2 * pad) + pad).toFixed(1)},${(h - pad - ((p.y - min) / span) * (h - 2 * pad)).toFixed(1)}`)
-    .join("");
-}
+const SCALE_ICO = `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 10a3 3 0 0 1 6 0M12 10l1.5-1.5"/></svg>`;
 
+/** Yemek sekmesindeki tek satır: trend, son tartı, haftalık değişim; dokununca tartı penceresi */
 export async function renderWeightCard(el) {
   const { weights, periods } = await loadAll();
   const today = todayISO();
   const pActive = state.profile?.sex !== "erkek" ? activePeriod(periods, today) : null;
   if (!weights.length) {
-    el.innerHTML = `<button class="card weight-card" data-weight="1" style="width:100%;text-align:left;border:0">
-      <div class="wmain"><div class="wbig">⚖️ Tartı</div><div class="wsub">Kilonu gir; ortalaman ve ne kadar verdiğin burada görünür.</div></div></button>`;
+    el.innerHTML = `<button class="card wrow" data-weight="1"><span class="wico">${SCALE_ICO}</span>
+      <div class="wt"><b>Tartı</b><small>Kilonu gir; ortalaman ve ne kadar verdiğin burada görünür.</small></div><em>›</em></button>`;
     return;
   }
   const tr = weightTrend(weights, periods, today);
   const last = tr[tr.length - 1];
-  const first = (state.profile?.dietStart && tr.find((t) => t.date === state.profile.dietStart)) || tr[0];
-  const change = last.trend - first.trend;
-  const recent = tr.slice(-30).map((t) => ({ y: t.trend }));
+  const weekAgo = tr.length > 7 ? tr[tr.length - 8] : null;
+  const wk = weekAgo ? last.trend - weekAgo.trend : null;
   const lastW = weights[weights.length - 1];
-  el.innerHTML = `<button class="card weight-card" data-weight="1" style="width:100%;text-align:left;border:0">
-    <div class="wmain">
-      <div class="wbig">${fmtKg(last.trend)} kg <span class="small muted" style="font-weight:500">ortalama</span></div>
-      <div class="wsub">${change <= -0.05 ? `${fmtShort(first.date)}'den beri <b>${fmtKg(-change)} kg</b> verdin` : change >= 0.05 ? `${fmtShort(first.date)}'den beri +${fmtKg(change)} kg` : "Değişim yok"}
-        · son tartı ${fmtKg(lastW.kg)} (${lastW.date === today ? "bugün" : fmtShort(lastW.date)})${pActive ? " · 🩸 regl" : ""}</div>
-    </div>
-    ${recent.length > 2 ? `<svg class="spark" viewBox="0 0 110 40" aria-hidden="true"><path d="${sparkPath(recent, 110, 40)}" /></svg>` : ""}
-  </button>`;
+  const parts = [`son tartı ${lastW.date === today ? "bugün" : fmtShort(lastW.date)}`];
+  if (wk != null) parts.push(Math.abs(wk) < 0.05 ? "haftada değişim yok" : `haftada ${wk < 0 ? "−" : "+"}${fmtKg(Math.abs(wk))}`);
+  if (pActive) parts.push("regl: dalgalanma normal");
+  el.innerHTML = `<button class="card wrow" data-weight="1"><span class="wico">${SCALE_ICO}</span>
+    <div class="wt"><b>${fmtKg(last.trend)} kg</b> <span>trend</span><small>${esc(parts.join(", "))}</small></div><em>›</em></button>`;
 }
 
 function chartSvg(tr, pset) {

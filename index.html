@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Kalori Takibi</title>
   <meta name="description" content="Kişisel kalori takibi — Sakarya Üni ve KYK menüleriyle" />
-  <meta name="theme-color" content="#f6f3ee" media="(prefers-color-scheme: light)" />
-  <meta name="theme-color" content="#151413" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -31,46 +31,14 @@
   <main>
     <!-- YEMEK -->
     <section class="view" id="view-today" data-view="today">
-      <div class="card summary">
-        <div class="ring-wrap">
-          <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
-            <circle class="ring-bg" cx="60" cy="60" r="52" />
-            <circle class="ring-fg" id="ringFg" cx="60" cy="60" r="52" />
-          </svg>
-          <div class="ring-text">
-            <strong id="eatenKcal">0</strong>
-            <span>kcal alındı</span>
-          </div>
-        </div>
-        <div class="summary-side">
-          <div class="stat">
-            <span class="stat-label">Hedef</span>
-            <span class="stat-value" id="goalKcal">–</span>
-            <span class="stat-sub" id="goalSub"></span>
-          </div>
-          <div class="stat">
-            <span class="stat-label" id="leftLabel">Kalan</span>
-            <span class="stat-value accent" id="leftKcal">–</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="card macros" id="macroCard">
-        <div class="pbar-head"><span>Protein</span><span id="proteinText">–</span></div>
-        <div class="pbar"><span id="proteinBar"></span><i id="proteinMinMark"></i></div>
-        <div class="macro-row" id="macroRow"></div>
-      </div>
-
-      <button class="btn primary big-add" id="addBtn">＋ Ekle</button>
-
+      <div class="week-strip" id="weekStrip" aria-label="Bu hafta"></div>
+      <div class="day-chips" id="dayChips"></div>
+      <div class="sum-grid" id="todaySummary"></div>
       <div id="todayNotes"></div>
-
-      <div class="week" id="week" aria-label="Son 7 gün"></div>
-
+      <div class="card meals-card" id="mealList"></div>
+      <div id="quickAdd"></div>
+      <div id="weekBalance"></div>
       <div id="weightCard"></div>
-
-      <div id="mealList"></div>
-      <div id="todaySport"></div>
     </section>
 
     <!-- MENÜ (yalnızca görüntüleme) -->
@@ -205,12 +173,21 @@
   </main>
 
   <nav class="tabbar" role="tablist">
-    <button class="tab active" data-tab="today" role="tab"><span class="tab-ico">◎</span>Yemek</button>
-    <button class="tab" data-tab="menus" role="tab"><span class="tab-ico">🍽</span>Menü</button>
-    <button class="tab" data-tab="sport" role="tab"><span class="tab-ico">🏋</span>Spor</button>
-    <button class="tab" data-tab="regl" role="tab"><span class="tab-ico">🌸</span>Regl</button>
-    <button class="tab" data-tab="settings" role="tab"><span class="tab-ico">⚙︎</span>Ayarlar</button>
+    <button class="tab active" data-tab="today" role="tab"><svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 1-3 4-3 7h3v11"/></svg>Yemek</button>
+    <button class="tab" data-tab="menus" role="tab"><svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 9h6M9 13h6M9 17h4"/></svg>Menü</button>
+    <button class="tab" data-tab="sport" role="tab"><svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>Spor</button>
+    <button class="tab" data-tab="regl" role="tab"><svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg>Regl</button>
+    <button class="tab" data-tab="settings" role="tab"><svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>Ayarlar</button>
   </nav>
+
+  <!-- Yemek: yuvarlak Ekle düğmesi (basılı tutunca hızlı menü) -->
+  <button class="fab" id="fab" aria-label="Ekle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+  <div class="fab-menu" id="fabMenu" role="menu" hidden>
+    <button data-fab="photo" role="menuitem">Fotoğraf çek<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
+    <button data-fab="search" role="menuitem">Ara<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg></button>
+    <button data-fab="barcode" role="menuitem">Barkod<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6v12M7 6v12M10 6v12M14 6v12M17 6v12M20 6v12"/></svg></button>
+    <button data-fab="manual" role="menuitem">Elle gir<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button>
+  </div>
 
   <!-- EKLE penceresi: öğün → nereden → menüden tik / başka yerden -->
   <div class="flow" id="addFlow" role="dialog" aria-modal="true" aria-labelledby="flowTitle" hidden>

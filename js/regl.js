@@ -362,3 +362,16 @@ export async function cycleNoteHtml() {
   }
   return "";
 }
+
+/** Yemek sekmesindeki çip: { text, note } ya da null (yalnızca regl, gecikme ve regl öncesinde) */
+export async function cycleChip() {
+  const today = todayISO();
+  const { periods, settings } = await loadCycle();
+  if (!periods.length) return null;
+  const st = cycleState(periods, settings, today);
+  let text = null;
+  if (st.phase === "regl") text = `Regl ${st.periodDay}. gün`;
+  else if (st.phase === "gecikme") text = `Regl ${st.late} gün gecikti`;
+  else if (st.phase === "regl-oncesi") text = st.daysToNext <= 0 ? "Regl bugün bekleniyor" : `Regl ${relDays(st.daysToNext)}`;
+  return text ? { text, note: await cycleNoteHtml() } : null;
+}

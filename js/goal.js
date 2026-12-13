@@ -90,6 +90,14 @@ export function energyPerKg(p, kg) {
 /** BMI 25'e karşılık gelen kilo (protein referansı için) */
 export const bmi25Weight = (heightCm) => 25 * (heightCm / 100) ** 2;
 
+/** Yağ: kalorinin %30'u (EFSA aralığı %20–35); karbonhidrat: protein ve yağdan kalan */
+export const FAT_SHARE = 0.3;
+export function carbFatTargets(goal, protein) {
+  const fat = Math.round((goal * FAT_SHARE) / 9);
+  const carb = Math.max(0, Math.round((goal - protein * 4 - fat * 9) / 4));
+  return { carb, fat };
+}
+
 export function proteinTargets(p, kg) {
   const ref = Math.min(kg, bmi25Weight(p.heightCm));
   return { target: Math.round(1.4 * ref), min: Math.round(1.0 * kg), ref: round(ref, 1) };
@@ -98,7 +106,7 @@ export function proteinTargets(p, kg) {
 /**
  * Günün hedefleri. exerciseKcal: o gün tamamlanan sporun net kalorisi.
  * Döner: { bmr, factor, activityLabel, tdeeFormula, tdee, deficit, goal, floor, floored, deficitWarn,
- *          protein, proteinMin, weeklyLossKg, kcalPerKg }
+ *          protein, proteinMin, carb, fat, weeklyLossKg, kcalPerKg }
  */
 export function computeTargets(p, kg, exerciseKcal = 0) {
   const bmr = bmrMSJ(p, kg);
@@ -113,6 +121,7 @@ export function computeTargets(p, kg, exerciseKcal = 0) {
   const kcalPerKg = energyPerKg(p, kg);
   const realDeficit = tdee - baseGoal;
   const prot = proteinTargets(p, kg);
+  const cf = carbFatTargets(Math.round(goal), prot.target);
   return {
     bmr: Math.round(bmr),
     factor: act.factor,
@@ -128,6 +137,8 @@ export function computeTargets(p, kg, exerciseKcal = 0) {
     protein: prot.target,
     proteinMin: prot.min,
     proteinRef: prot.ref,
+    carb: cf.carb,
+    fat: cf.fat,
     weeklyLossKg: round((Math.max(0, realDeficit) * 7) / kcalPerKg, 2),
     kcalPerKg: Math.round(kcalPerKg),
   };
