@@ -15,6 +15,7 @@ import { renderWeightCard, bindWeight } from "./weight.js";
 import { renderSport, bindSport } from "./sport.js";
 import { renderRegl, bindRegl, cycleNoteHtml, cycleChip } from "./regl.js";
 import { typeOf, typeGroup } from "./search.js";
+import { groupMerkez } from "./menu-groups.js";
 
 // ---------- menü verisi ----------
 
@@ -392,10 +393,18 @@ async function menuSuggestion(targets, tot) {
 // ---------- Menüler ----------
 
 /** O günün menü kartları: KYK kahvaltı, SAÜ öğle, KYK akşam (olanlar) */
+/** SAÜ listeleri, "merkez yemekhane" karşılıkları ana yemekle aynı gruba alınmış (js/menu-groups.js) */
+const uniCache = new WeakMap();
+function uniGrouped(uni) {
+  let g = uniCache.get(uni);
+  if (!g) uniCache.set(uni, (g = { ...uni, normal: groupMerkez(uni.normal), diyet: groupMerkez(uni.diyet) }));
+  return g;
+}
+
 function allCards(day) {
   const cards = [];
   if (day?.kyk?.kahvalti) cards.push({ id: "kyk-k", tag: "kyk", title: "KYK Kahvaltı", meal: "kahvalti", data: day.kyk.kahvalti });
-  if (day?.uni) cards.push({ id: "uni", tag: "uni", title: "SAÜ Yemekhane", meal: "ogle", uni: day.uni });
+  if (day?.uni) cards.push({ id: "uni", tag: "uni", title: "SAÜ Yemekhane", meal: "ogle", uni: uniGrouped(day.uni) });
   if (day?.kyk?.aksam) cards.push({ id: "kyk-a", tag: "kyk", title: "KYK Akşam", meal: "aksam", data: day.kyk.aksam });
   return cards;
 }
@@ -443,7 +452,23 @@ function effective(card, sel, idx) {
 
 const QTY_CHIPS = [0.5, 1, 1.5, 2];
 
-// ---------- Menü sekmesi (yalnızca görüntüleme) ----------
+// ---------- Menü sekmesi (yalnızca görüntüleme): üstte üç sekme, altta seçilen menü ----------
+
+const MENU_SEGS = [
+  { id: "kyk-k", label: "KYK Kahvaltı", meal: "kahvalti", none: "KYK kahvaltı" },
+  { id: "uni", label: "SAÜ Yemek", meal: "ogle", none: "SAÜ menüsü" },
+  { id: "kyk-a", label: "KYK Akşam", meal: "aksam", none: "KYK akşam menüsü" },
+];
+const SOURCE_TEXT = {
+  dogrulandi: "Sitede yazan değer; hesapla uyumlu.",
+  supheli: "Sitedeki değer porsiyonla uyuşmadı; standart porsiyona göre hesaplandı.",
+  duzeltildi: "Sitedeki değer hatalıydı; standart porsiyona göre hesaplandı.",
+  hesaplandi: "Sitede değer yok; standart porsiyona göre hesaplandı.",
+  yeni: "Standart porsiyona göre hesaplandı.",
+  elle: "Elle düzeltilmiş değer.",
+  paket: "Al Götür paketinin içeriğinden hesaplandı.",
+};
+let menuViewItems = []; // ayrıntı penceresi için: o an ekrandaki yemekler
 
 registerView("menus", async () => {
   const status = $("#menuStatus");
@@ -458,58 +483,131 @@ registerView("menus", async () => {
   const updated = new Date(state.menu.updated);
   const errs = Object.entries(state.menu.sources ?? {})
     .filter(([, s]) => s && s.ok === false)
-    .map(([k]) => (k === "kyk" ? "KYK" : "Üniversite"));
-  status.innerHTML =
-    `Güncellendi: ${esc(updated.toLocaleString("tr-TR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }))}` +
-    (errs.length ? ` · <span class="warn">${errs.join(", ")} son denemede alınamadı</span>` : "");
+    .map(([k]) => (k === "kyk" ? "KYK" : "SAÜ"));
+  status.innerHTML = `Güncellendi: ${esc(updated.toLocaleString("tr-TR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }))}`;
   await loadAlgotur();
   const cards = allCards(state.menu.days?.[state.date]);
-  box.innerHTML = cards.length
-    ? cards.map(menuViewHtml).join("") + `<p class="small muted center">Yediklerini eklemek için Yemek sekmesinde ＋ Ekle.</p>`
-    : `<div class="card empty" style="padding:16px">Bu gün için menü bulunamadı. Hafta sonu ya da tatil olabilir, veya menü henüz yayınlanmadı.</div>`;
+  if (!state.menuSeg) {
+    // ilk açılış: saate göre; o gün yoksa ilk olan menü
+    const want = { kahvalti: "kyk-k", ogle: "uni", aksam: "kyk-a", ara: "kyk-a" }[defaultMeal()];
+    state.menuSeg = cards.some((c) => c.id === want) ? want : cards[0]?.id ?? want;
+  }
+  const seg = MENU_SEGS.find((s) => s.id === state.menuSeg) ?? MENU_SEGS[0];
+  const card = cards.find((c) => c.id === seg.id);
+  box.innerHTML = `
+    ${errs.length ? `<div class="note warn-note"><span class="ico">⚠️</span><div class="note-body">${errs.join(", ")} menüsü son denemede alınamadı; gösterilen önceki kayıt.</div></div>` : ""}
+    <div class="mseg" role="tablist">${MENU_SEGS.map((s) => `<button role="tab" data-mseg="${s.id}" aria-selected="${s.id === seg.id}"
+      class="${s.id === seg.id ? "on" : ""} ${cards.some((c) => c.id === s.id) ? "" : "none"}">${s.label}</button>`).join("")}</div>
+    ${card ? menuViewHtml(card) : `<div class="card mempty">Bu gün ${seg.none} yok. Hafta sonu ya da tatil olabilir, veya menü henüz yayınlanmadı.</div>`}`;
 });
 
-/** Menü sekmesindeki salt-okunur kart: yemekler, kalorileri, makrolar, tipik toplam */
+/** Menüden bir yemeğin ekrandaki hâli */
+function viewDish(it, card) {
+  const k = itemKcal(it);
+  const prot = k.macros && k.kcal > 0 && k.macros.p >= 5 && (k.macros.p * 4) / k.kcal >= 0.3;
+  return { it, card, name: pretty(it.name), ...k, prot };
+}
+
+/** Seçili menünün kartları: özet + yemek listesi (+ kahvaltıda Al Götür) */
 function menuViewHtml(card) {
   const diyetVar = !!card.uni?.diyet?.length;
   const sel = { tab: diyetVar ? state.menuTab : "normal", checked: {}, swaps: {}, extras: [] };
-  const items = cardItems(card, sel);
-  let lastGroup = null, total = 0, hasExtra = false;
+  const dishes = cardItems(card, sel).map((it) => viewDish(it, card));
+  menuViewItems = dishes;
+  if (!dishes.length) return `<div class="card mempty">Bu menüde yemek yok.</div>`;
+
+  // tipik tabak: her "veya" grubundan ilki, ekstralar hariç
   const seen = new Set();
-  const rows = items.map((it) => {
-    const k = itemKcal(it);
-    const orRow = it.group && it.group === lastGroup ? `<div class="mv-or">veya</div>` : "";
-    lastGroup = it.group ?? null;
-    if (it.extra) hasExtra = true;
-    else if (!(it.group && seen.has(it.group))) {
-      total += k.kcal;
-      if (it.group) seen.add(it.group);
-    }
-    return `${orRow}<div class="mv-row ${it.extra ? "extra" : ""}">
-      <span class="iname">${esc(pretty(it.name))}${k.macros && k.kcal > 0 ? `<span class="imacro">${fmtMacros(k.macros)}${it.g ? ` · ${fmtNum(it.g)} g` : ""}</span>` : ""}</span>
-      <span class="ikcal">${k.approx ? "≈ " : ""}${fmtNum(k.kcal)} kcal${k.label ? ` <span class="src src-${esc(it.st ?? "site")}" title="${esc(k.label.title)}">${esc(k.label.text)}</span>` : ""}</span></div>`;
-  }).join("");
+  const tot = { k: 0, p: 0, c: 0, f: 0 };
+  for (const d of dishes) {
+    if (d.it.extra || (d.it.group && seen.has(d.it.group))) continue;
+    if (d.it.group) seen.add(d.it.group);
+    tot.k += d.kcal;
+    tot.p += d.macros?.p ?? 0;
+    tot.c += d.macros?.c ?? 0;
+    tot.f += d.macros?.f ?? 0;
+  }
+  const e = tot.p * 4 + tot.c * 4 + tot.f * 9;
+  const bar = e > 0 ? `<div class="mbar"><i style="flex:${tot.p * 4}" class="p"></i><i style="flex:${tot.c * 4}" class="c"></i><i style="flex:${tot.f * 9}" class="f"></i></div>
+    <div class="mmac"><span><i class="p"></i>Protein <b>${fmtNum(tot.p)} g</b></span><span><i class="c"></i>Karb. <b>${fmtNum(tot.c)} g</b></span><span><i class="f"></i>Yağ <b>${fmtNum(tot.f)} g</b></span></div>` : "";
+  const side = card.uni
+    ? `<div class="mseg mini" role="tablist"><button data-mtab="normal" class="${sel.tab === "normal" ? "on" : ""}">Normal</button><button data-mtab="diyet" class="${sel.tab === "diyet" ? "on" : ""}" ${diyetVar ? "" : "disabled"}>Diyet</button></div>`
+    : `<span class="tag ${card.tag}">${card.tag === "kyk" ? "KYK" : "SAÜ"}</span>`;
+  const range = card.data?.range ? `<div class="mrange">KYK sitesine göre ${esc(String(card.data.range).split("-").map((x) => fmtNum(x)).join("–"))} kcal</div>` : "";
+
+  // liste: gruplar bir arada, ekstralar en altta
+  const row = (d, i, cls = "", light = false) => `<button class="dish ${cls}" data-dish="${i}">
+      <span class="dn">${esc(d.name)}${d.prot ? `<span class="ptag">protein</span>` : ""}${light ? `<span class="ltag">en hafif</span>` : ""}</span>
+      <span class="dk">${d.approx ? "≈ " : ""}${fmtNum(d.kcal)} <small>kcal</small></span></button>`;
+  const groups = {};
+  dishes.forEach((d, i) => d.it.group && !d.it.extra && (groups[d.it.group] ??= []).push(i));
+  const done = new Set();
+  let list = "";
+  dishes.forEach((d, i) => {
+    if (d.it.extra) return;
+    const g = d.it.group;
+    if (!g) return (list += row(d, i));
+    if (done.has(g)) return;
+    done.add(g);
+    const idxs = groups[g];
+    if (idxs.length < 2) return (list += row(d, i));
+    const sorted = [...idxs].sort((a, b) => dishes[a].kcal - dishes[b].kcal);
+    const light = dishes[sorted[1]].kcal - dishes[sorted[0]].kcal >= 20 ? sorted[0] : -1;
+    list += `<div class="dgrp"><div class="dgl">${idxs.length === 2 ? "İkisinden biri" : `${idxs.length} seçenekten biri`}</div>
+      ${idxs.map((j, n) => row(dishes[j], j, n ? "" : "first", j === light)).join("")}</div>`;
+  });
+  const extras = dishes.map((d, i) => [d, i]).filter(([d]) => d.it.extra);
+  if (extras.length) list += `<div class="dextra"><div class="dgl">Yanında</div>${extras.map(([d, i]) => row(d, i)).join("")}</div>`;
+
   const algo = card.id === "kyk-k" && card.data.algotur?.length
-    ? `<div class="mv-foot">Al Götür: ${card.data.algotur.map((n) => {
-      const k = algoTypicalKcal(n);
-      return `${esc(n.replace("Al Götür ", ""))}${k ? ` ~${fmtNum(k)} kcal` : ""}`;
-    }).join(" · ")}</div>`
+    ? `<div class="sec-h"><b>Al Götür</b><span>paket alırsan</span></div>
+      <div class="card malgo">${card.data.algotur.map((n) => {
+        const items = state.algotur?.[n]?.items ?? [];
+        const k = algoTypicalKcal(n);
+        const desc = [...new Set(items.map((x) => x.name.replace(/\s*\(.*\)$/, "")))].slice(0, 4).join(", ");
+        return `<button data-algo-info="${esc(n)}"><span><b>${esc(n.replace("Al Götür ", ""))}</b>${desc ? `<small>${esc(desc)}</small>` : ""}</span>${k ? `<em>~${fmtNum(k)}</em>` : ""}</button>`;
+      }).join("")}</div>`
     : "";
-  const seg = card.uni
-    ? `<div class="seg" role="tablist">
-        <button data-mtab="normal" class="${sel.tab === "normal" ? "on" : ""}">Normal</button>
-        <button data-mtab="diyet" class="${sel.tab === "diyet" ? "on" : ""}" ${diyetVar ? "" : "disabled"}>Diyet</button>
-      </div>`
-    : "";
-  const range = card.data?.range ? ` · site: ${esc(card.data.range)} kcal` : "";
+
   return `
-    <div class="card menu-card">
-      <div class="menu-head"><h3>${esc(card.title)}</h3><span class="tag ${card.tag}">${card.tag === "kyk" ? "KYK" : "ÜNİ"}</span></div>
-      ${seg}
-      ${items.length ? rows : `<div class="empty">Bu menüde yemek yok.</div>`}
-      ${items.length ? `<div class="mv-foot">Tipik bir tabak: <b>~${fmtNum(total)} kcal</b>${hasExtra ? " (ekmek, su gibi ekstralar hariç)" : ""}${range}</div>` : ""}
-      ${algo}
-    </div>`;
+    <div class="card msum">
+      <div class="mtop"><div><small>Tipik tabak</small><b>${fmtNum(tot.k)}<span>kcal</span></b></div>${side}</div>
+      ${bar}${range}
+    </div>
+    <div class="card dlist">${list}</div>
+    ${algo}`;
+}
+
+/** Yemeğe dokununca: porsiyon, makrolar, kalorinin kaynağı */
+function openDishInfo(d) {
+  const seg = MENU_SEGS.find((s) => s.id === d.card.id);
+  const m = d.macros;
+  const src = SOURCE_TEXT[d.it.st] ?? (d.approx ? "Adından tahmin edildi." : "Sitede yazan değer.");
+  openModal({
+    title: d.name,
+    html: `<p class="muted small" style="margin:0 0 8px">${esc(seg?.label ?? "")}${d.it.g ? ` · ${fmtNum(d.it.g)} g porsiyon` : ""}</p>
+      <div class="kv">
+        <span>Kalori</span><span>${d.approx ? "≈ " : ""}${fmtNum(d.kcal)} kcal</span>
+        ${m ? `<span>Protein</span><span>${fmtKg(m.p)} g</span><span>Karbonhidrat</span><span>${fmtKg(m.c)} g</span><span>Yağ</span><span>${fmtKg(m.f)} g</span>` : ""}
+      </div>
+      ${d.it.desc ? `<p class="small" style="margin:10px 0 0">${esc(d.it.desc)}</p>` : ""}
+      <p class="small muted" style="margin:10px 0 0">${esc(src)}${d.it.site && d.it.site !== d.kcal ? ` Sitede ${fmtNum(d.it.site)} kcal yazıyor.` : ""}</p>`,
+  });
+}
+
+function openAlgoInfo(name) {
+  const items = state.algotur?.[name]?.items ?? [];
+  let last = null;
+  openModal({
+    title: name,
+    html: items.length
+      ? `<div class="kv">${items.map((it) => {
+        const or = it.group && it.group === last ? `<span class="muted small" style="grid-column:1/-1">veya</span>` : "";
+        last = it.group ?? null;
+        return `${or}<span>${esc(it.name)}</span><span>${fmtNum(it.kcal || 0)} kcal</span>`;
+      }).join("")}</div><p class="small muted" style="margin:10px 0 0">Tipik paket: ~${fmtNum(algoTypicalKcal(name))} kcal (her “veya”dan biri).</p>`
+      : `<p class="muted">Bu paketin içeriği girilmemiş.</p>`,
+  });
 }
 
 // ---------- Ekle penceresi: öğün → nereden → menüden tik / başka yerden ----------
@@ -1187,10 +1285,21 @@ function bindEvents() {
 
   // Menü sekmesi (yalnızca görüntüleme)
   $("#menuView").addEventListener("click", (ev) => {
-    const b = ev.target.closest("[data-mtab]");
-    if (!b) return;
-    state.menuTab = b.dataset.mtab;
-    render();
+    const t = ev.target;
+    const seg = t.closest("[data-mseg]");
+    if (seg) {
+      state.menuSeg = seg.dataset.mseg;
+      return render();
+    }
+    const b = t.closest("[data-mtab]");
+    if (b) {
+      state.menuTab = b.dataset.mtab;
+      return render();
+    }
+    const d = t.closest("[data-dish]");
+    if (d && menuViewItems[Number(d.dataset.dish)]) return openDishInfo(menuViewItems[Number(d.dataset.dish)]);
+    const a = t.closest("[data-algo-info]");
+    if (a) openAlgoInfo(a.dataset.algoInfo);
   });
 
   // Ekle penceresindeki menü kartı

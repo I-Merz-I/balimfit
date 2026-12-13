@@ -41,8 +41,12 @@ Alt sekmeler: **Yemek · Menü · Spor · Regl · Ayarlar**.
   - Başka yerden: tek arama (benim yiyeceklerim → dışarıda listesi → yemekhane veritabanı → genel liste), barkod
     (Open Food Facts; yoksa etiketten 100 g değerleri, hatırlanır), yazı + foto (Tavily ile internette resmi değer aranır,
     Gemini hesaplar; sonuç düzeltilip kaydedilir), kayıtlı öğünler. Sık yenenler en üstte (kullanım sayısı, 30 günde yarılanır).
-- **Menü:** seçilen günün üç menüsü (KYK kahvaltı, SAÜ öğle normal/diyet, KYK akşam), kalori, makro ve tipik tabak
-  toplamı. Yalnızca görüntüleme.
+- **Menü:** üstte üç sekme (KYK Kahvaltı · SAÜ Yemek · KYK Akşam; ilk açılışta saate göre), altta seçilen menü:
+  tipik tabak kalorisi ve protein/karbonhidrat/yağ dağılımı (SAÜ'de Normal/Diyet), yemek listesi. "Veya" grupları
+  bir arada ("İkisinden biri"), su/ekmek en altta; kalorisinin ≥%30'u proteinden gelen yemekte **protein**, grubun
+  en düşük kalorilisinde **en hafif** etiketi. Yemeğe dokununca porsiyon, makrolar ve kalorinin kaynağı; kahvaltıda
+  Al Götür paketleri. SAÜ'nün "(merkez yemekhane)" satırı ana yemeğin alternatifi sayılır (`js/menu-groups.js`,
+  testi `scripts/test-menu.mjs`). Yalnızca görüntüleme; ekleme Yemek sekmesindeki + ile.
 - **Hedef:** Mifflin-St Jeor × adım katsayısı − seçilen açık (alt sınır 1200/1500), protein 1,4 g × min(kilo, BMI 25 kilosu),
   yağ hedefin %30'u ÷ 9 (EFSA %20–35), karbonhidrat kalan kalori ÷ 4.
   En az 21 gün kayıt + haftada 2 tartı olunca gerçek harcama hesaplanıp yeni hedef **önerilir** (onaylı).
@@ -126,7 +130,7 @@ node scripts/test-cycle.mjs        # regl / döngü testleri
 - **Üniversite menüsü** `menu.sabis.sakarya.edu.tr/Home/GetirGunlukMenu` adresinden alınır.
 - GitHub, 60 gün boyunca hiç işlem görmeyen depolarda zamanlanmış görevleri kapatabilir. Menüler gelmemeye başlarsa
   depodaki **Actions** sekmesinden görevi yeniden etkinleştir.
-- Arayüz değişikliklerinden sonra `sw.js` içindeki `CACHE` sürümünü artırmak iyi olur (şu an `kalori-v15`).
+- Arayüz değişikliklerinden sonra `sw.js` içindeki `CACHE` sürümünü artırmak iyi olur (şu an `kalori-v16`).
 - **Porsiyonlar:** KYK için GSB'nin resmi gramaj listesi (`data/kyk-gramaj.json`; kaynak: kepce açık kaynak
   projesindeki İstanbul İl Müdürlüğü listesi, gramajları Bakanlık belirler). SAÜ resmi gramaj yayımlamıyor; SAÜ
   sitesindeki değerlerden yemek türü başına ortanca oranla kalibre edildi (raporda tablo var).

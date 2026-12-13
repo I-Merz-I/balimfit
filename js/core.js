@@ -110,6 +110,7 @@ export const state = {
   sel: {}, // menü seçimleri: { "tarih:kart": { checked: {idx: qty}, swaps: {idx: food}, extras: [food], tab } }
   flow: null, // açık Ekle penceresi: { step: "meal"|"place"|"menu"|"other", meal, cardId }
   menuTab: "normal", // Menü sekmesinde SAÜ normal/diyet
+  menuSeg: null, // Menü sekmesinde seçili menü (kyk-k | uni | kyk-a); ilk açılışta saate göre
   sheet: null,
   modal: null,
   profile: null,

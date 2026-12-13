@@ -4,7 +4,7 @@
 // Akşam bildirimi: GitHub Actions içeriksiz bir sinyal (push) gönderir; bildirim metni burada, telefondaki
 // kayıtlara bakılarak oluşturulur (kişisel veri telefondan çıkmaz).
 
-const CACHE = "kalori-v15";
+const CACHE = "kalori-v16";
 const IMG_CACHE = "kalori-img-v1";
 const SHELL = [
   "./",
@@ -22,6 +22,7 @@ const SHELL = [
   "js/sport.js",
   "js/regl.js",
   "js/cycle.js",
+  "js/menu-groups.js",
   "js/gemini.js",
   "js/websearch.js",
   "js/push.js",
