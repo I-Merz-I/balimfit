@@ -1,210 +1,17 @@
 {
- "updated": "2026-12-16T12:58:56.266Z",
+ "updated": "2026-12-17T07:54:59.949Z",
  "sources": {
   "uni": {
    "ok": true,
-   "updated": "2026-12-16T12:58:56.266Z"
+   "updated": "2026-12-17T07:54:59.949Z"
   },
   "kyk": {
    "ok": true,
-   "updated": "2026-12-16T12:58:56.266Z",
+   "updated": "2026-12-17T07:54:59.949Z",
    "via": "kepce"
   }
  },
  "days": {
-  "2026-12-02": {
-   "kyk": {
-    "kahvalti": {
-     "items": [
-      {
-       "name": "Haşlanmış Yumurta",
-       "kcal": 90,
-       "p": 7.4,
-       "c": 0.7,
-       "f": 6.2,
-       "g": 60,
-       "st": "dogrulandi"
-      },
-      {
-       "name": "Patates Kavurması",
-       "kcal": 270,
-       "p": 3.8,
-       "c": 33,
-       "f": 14.1,
-       "g": 150,
-       "st": "hesaplandi"
-      },
-      {
-       "name": "Simit",
-       "kcal": 275,
-       "p": 9,
-       "c": 50,
-       "f": 4.5,
-       "g": 100,
-       "st": "hesaplandi"
-      },
-      {
-       "name": "Çeçil-Dil-Tel-Tulum Peynir",
-       "kcal": 120,
-       "p": 9.6,
-       "c": 0.8,
-       "f": 8.8,
-       "g": 40,
-       "st": "hesaplandi"
-      },
-      {
-       "name": "Yeşil Zeytin",
-       "kcal": 45,
-       "group": 1,
-       "p": 0.3,
-       "c": 1.2,
-       "f": 4.5,
-       "g": 30,
-       "st": "hesaplandi"
-      },
-      {
-       "name": "Siyah Zeytin",
-       "kcal": 81,
-       "group": 1,
-       "p": 0.5,
-       "c": 1.8,
-       "f": 7.9,
-       "g": 30,
-       "st": "hesaplandi"
-      },
-      {
-       "name": "500 ml Su",
-       "kcal": 0,
-       "extra": true,
-       "p": 0,
-       "c": 0,
-       "f": 0,
-       "g": 500,
-       "st": "yeni"
-      },
-      {
-       "name": "Çeyrek Ekmek",
-       "kcal": 208,
-       "extra": true,
-       "p": 6.8,
-       "c": 40,
-       "f": 1.8,
-       "g": 80,
-       "st": "yeni"
-      }
-     ],
-     "range": "650-850",
-     "algotur": [
-      "Al Götür Menü 3",
-      "Al Götür Menü 2"
-     ]
-    },
-    "aksam": {
-     "items": [
-      {
-       "name": "Sebze Çorbası",
-       "kcal": 95,
-       "group": 1,
-       "p": 2.8,
-       "c": 14.3,
-       "f": 3.1,
-       "g": 250,
-       "st": "dogrulandi"
-      },
-      {
-       "name": "Kırmızı Mercimek Çorba",
-       "kcal": 136,
-       "group": 1,
-       "p": 7,
-       "c": 19.4,
-       "f": 3.5,
-       "g": 250,
-       "st": "dogrulandi"
-      },
-      {
-       "name": "Nohut Yemeği",
-       "kcal": 320,
-       "group": 2,
-       "p": 16.7,
-       "c": 41.8,
-       "f": 9.8,
-       "g": 200,
-       "st": "dogrulandi"
-      },
-      {
-       "name": "Tavuklu Sultan Kebabı",
-       "kcal": 450,
-       "group": 2,
-       "p": 24.5,
-       "c": 50,
-       "f": 17.5,
-       "g": 250,
-       "st": "supheli"
-      },
-      {
-       "name": "Hünkar Beğendi",
-       "kcal": 320,
-       "group": 2,
-       "p": 19.4,
-       "c": 14.6,
-       "f": 20.9,
-       "g": 250,
-       "st": "dogrulandi"
-      },
-      {
-       "name": "Arpa Şehriyeli Pirinç Pilavı",
-       "kcal": 260,
-       "p": 5,
-       "c": 45.6,
-       "f": 6.3,
-       "g": 150,
-       "st": "dogrulandi"
-      },
-      {
-       "name": "Cevizli Baklava",
-       "kcal": 430,
-       "group": 3,
-       "p": 6,
-       "c": 50,
-       "f": 23,
-       "g": 100,
-       "st": "supheli"
-      },
-      {
-       "name": "Kadayıf",
-       "kcal": 300,
-       "group": 3,
-       "p": 3.8,
-       "c": 40.8,
-       "f": 13.8,
-       "g": 100,
-       "st": "dogrulandi"
-      },
-      {
-       "name": "500 ml Su",
-       "kcal": 0,
-       "extra": true,
-       "p": 0,
-       "c": 0,
-       "f": 0,
-       "g": 500,
-       "st": "yeni"
-      },
-      {
-       "name": "Çeyrek Ekmek",
-       "kcal": 208,
-       "extra": true,
-       "p": 6.8,
-       "c": 40,
-       "f": 1.8,
-       "g": 80,
-       "st": "yeni"
-      }
-     ],
-     "range": "1100-1500"
-    }
-   }
-  },
   "2026-12-03": {
    "kyk": {
     "kahvalti": {
@@ -228,16 +35,6 @@
        "st": "hesaplandi"
       },
       {
-       "name": "Patatesli Milföy Börek",
-       "kcal": 360,
-       "group": 1,
-       "p": 6.6,
-       "c": 36,
-       "f": 21,
-       "g": 120,
-       "st": "hesaplandi"
-      },
-      {
        "name": "Çikolatalı",
        "kcal": 1254,
        "group": 1,
@@ -256,6 +53,16 @@
        "f": 20.4,
        "g": 120,
        "st": "dogrulandi"
+      },
+      {
+       "name": "Patatesli Milföy Börek",
+       "kcal": 360,
+       "group": 1,
+       "p": 6.6,
+       "c": 36,
+       "f": 21,
+       "g": 120,
+       "st": "hesaplandi"
       },
       {
        "name": "Kaşar Peyniri",
@@ -346,16 +153,6 @@
        "st": "supheli"
       },
       {
-       "name": "Bezelye Yemeği",
-       "kcal": 180,
-       "group": 2,
-       "p": 8,
-       "c": 21,
-       "f": 7.2,
-       "g": 200,
-       "st": "dogrulandi"
-      },
-      {
        "name": "Tavuk Kavurma",
        "kcal": 425,
        "group": 2,
@@ -364,6 +161,16 @@
        "f": 23,
        "g": 250,
        "st": "supheli"
+      },
+      {
+       "name": "Bezelye Yemeği",
+       "kcal": 180,
+       "group": 2,
+       "p": 8,
+       "c": 21,
+       "f": 7.2,
+       "g": 200,
+       "st": "dogrulandi"
       },
       {
        "name": "Salçalı Bulgur Pilavı",
@@ -453,22 +260,22 @@
        "st": "dogrulandi"
       },
       {
-       "name": "Yeşil Zeytin",
-       "kcal": 45,
-       "group": 1,
-       "p": 0.3,
-       "c": 1.2,
-       "f": 4.5,
-       "g": 30,
-       "st": "hesaplandi"
-      },
-      {
        "name": "Siyah Zeytin",
        "kcal": 81,
        "group": 1,
        "p": 0.5,
        "c": 1.8,
        "f": 7.9,
+       "g": 30,
+       "st": "hesaplandi"
+      },
+      {
+       "name": "Yeşil Zeytin",
+       "kcal": 45,
+       "group": 1,
+       "p": 0.3,
+       "c": 1.2,
+       "f": 4.5,
        "g": 30,
        "st": "hesaplandi"
       },
@@ -523,6 +330,16 @@
        "st": "supheli"
       },
       {
+       "name": "Tavuk Şinitzel + Elma Dilim Patates",
+       "kcal": 544,
+       "group": 2,
+       "p": 27.6,
+       "c": 41.8,
+       "f": 30,
+       "g": 300,
+       "st": "dogrulandi"
+      },
+      {
        "name": "Çoban Kavurma + Patates Püresi",
        "kcal": 460,
        "group": 2,
@@ -540,16 +357,6 @@
        "c": 12.9,
        "f": 15.4,
        "g": 200,
-       "st": "dogrulandi"
-      },
-      {
-       "name": "Tavuk Şinitzel + Elma Dilim Patates",
-       "kcal": 544,
-       "group": 2,
-       "p": 27.6,
-       "c": 41.8,
-       "f": 30,
-       "g": 300,
        "st": "dogrulandi"
       },
       {
@@ -636,22 +443,22 @@
        "st": "dogrulandi"
       },
       {
-       "name": "Yeşil Zeytin",
-       "kcal": 45,
-       "group": 1,
-       "p": 0.3,
-       "c": 1.2,
-       "f": 4.5,
-       "g": 30,
-       "st": "hesaplandi"
-      },
-      {
        "name": "Siyah Zeytin",
        "kcal": 81,
        "group": 1,
        "p": 0.5,
        "c": 1.8,
        "f": 7.9,
+       "g": 30,
+       "st": "hesaplandi"
+      },
+      {
+       "name": "Yeşil Zeytin",
+       "kcal": 45,
+       "group": 1,
+       "p": 0.3,
+       "c": 1.2,
+       "f": 4.5,
        "g": 30,
        "st": "hesaplandi"
       },
@@ -685,22 +492,22 @@
     "aksam": {
      "items": [
       {
-       "name": "Kırmızı Mercimek Çorba",
-       "kcal": 136,
-       "group": 1,
-       "p": 7,
-       "c": 19.4,
-       "f": 3.5,
-       "g": 250,
-       "st": "dogrulandi"
-      },
-      {
        "name": "Düğün Çorba",
        "kcal": 115,
        "group": 1,
        "p": 7.3,
        "c": 9.4,
        "f": 5.4,
+       "g": 250,
+       "st": "dogrulandi"
+      },
+      {
+       "name": "Kırmızı Mercimek Çorba",
+       "kcal": 136,
+       "group": 1,
+       "p": 7,
+       "c": 19.4,
+       "f": 3.5,
        "g": 250,
        "st": "dogrulandi"
       },
@@ -799,22 +606,22 @@
        "st": "supheli"
       },
       {
-       "name": "Ispanaklı Börek",
-       "kcal": 276,
-       "group": 1,
-       "p": 8.4,
-       "c": 28.8,
-       "f": 13.8,
-       "g": 120,
-       "st": "hesaplandi"
-      },
-      {
        "name": "Peynirli Börek",
        "kcal": 324,
        "group": 1,
        "p": 11.4,
        "c": 31.2,
        "f": 16.8,
+       "g": 120,
+       "st": "hesaplandi"
+      },
+      {
+       "name": "Ispanaklı Börek",
+       "kcal": 276,
+       "group": 1,
+       "p": 8.4,
+       "c": 28.8,
+       "f": 13.8,
        "g": 120,
        "st": "hesaplandi"
       },
@@ -877,22 +684,22 @@
     "aksam": {
      "items": [
       {
-       "name": "Çeşmi Nigar Çorba",
-       "kcal": 213,
-       "group": 1,
-       "p": 10.7,
-       "c": 32,
-       "f": 5.5,
-       "g": 250,
-       "st": "dogrulandi"
-      },
-      {
        "name": "Yüksük Çorbası",
        "kcal": 180,
        "group": 1,
        "p": 8.7,
        "c": 24.7,
        "f": 5.2,
+       "g": 250,
+       "st": "dogrulandi"
+      },
+      {
+       "name": "Çeşmi Nigar Çorba",
+       "kcal": 213,
+       "group": 1,
+       "p": 10.7,
+       "c": 32,
+       "f": 5.5,
        "g": 250,
        "st": "dogrulandi"
       },
@@ -994,22 +801,22 @@
        "st": "supheli"
       },
       {
-       "name": "Peynirli Açma",
-       "kcal": 300,
-       "group": 1,
-       "p": 7.2,
-       "c": 33.6,
-       "f": 15.2,
-       "g": 80,
-       "st": "hesaplandi"
-      },
-      {
        "name": "Zeytinli Açma",
        "kcal": 304,
        "group": 1,
        "p": 6,
        "c": 33.6,
        "f": 16,
+       "g": 80,
+       "st": "hesaplandi"
+      },
+      {
+       "name": "Peynirli Açma",
+       "kcal": 300,
+       "group": 1,
+       "p": 7.2,
+       "c": 33.6,
+       "f": 15.2,
        "g": 80,
        "st": "hesaplandi"
       },
@@ -1133,22 +940,22 @@
        "st": "dogrulandi"
       },
       {
-       "name": "Ayran",
-       "kcal": 74,
-       "group": 3,
-       "p": 3.5,
-       "c": 5.1,
-       "f": 4.3,
-       "g": 200,
-       "st": "dogrulandi"
-      },
-      {
        "name": "Meyve Suyu",
        "kcal": 100,
        "group": 3,
        "p": 0.4,
        "c": 24,
        "f": 0,
+       "g": 200,
+       "st": "dogrulandi"
+      },
+      {
+       "name": "Ayran",
+       "kcal": 74,
+       "group": 3,
+       "p": 3.5,
+       "c": 5.1,
+       "f": 4.3,
        "g": 200,
        "st": "dogrulandi"
       },
@@ -1382,6 +1189,16 @@
        "st": "dogrulandi"
       },
       {
+       "name": "Patatesli Milföy Börek",
+       "kcal": 360,
+       "group": 1,
+       "p": 6.6,
+       "c": 36,
+       "f": 21,
+       "g": 120,
+       "st": "hesaplandi"
+      },
+      {
        "name": "Çikolatalı",
        "kcal": 1254,
        "group": 1,
@@ -1400,16 +1217,6 @@
        "f": 20.4,
        "g": 120,
        "st": "dogrulandi"
-      },
-      {
-       "name": "Patatesli Milföy Börek",
-       "kcal": 360,
-       "group": 1,
-       "p": 6.6,
-       "c": 36,
-       "f": 21,
-       "g": 120,
-       "st": "hesaplandi"
       },
       {
        "name": "Beyaz Peynir",
@@ -1603,22 +1410,22 @@
        "st": "dogrulandi"
       },
       {
-       "name": "Yeşil Zeytin",
-       "kcal": 45,
-       "group": 1,
-       "p": 0.3,
-       "c": 1.2,
-       "f": 4.5,
-       "g": 30,
-       "st": "hesaplandi"
-      },
-      {
        "name": "Siyah Zeytin",
        "kcal": 81,
        "group": 1,
        "p": 0.5,
        "c": 1.8,
        "f": 7.9,
+       "g": 30,
+       "st": "hesaplandi"
+      },
+      {
+       "name": "Yeşil Zeytin",
+       "kcal": 45,
+       "group": 1,
+       "p": 0.3,
+       "c": 1.2,
+       "f": 4.5,
        "g": 30,
        "st": "hesaplandi"
       },
@@ -2060,22 +1867,22 @@
        "st": "hesaplandi"
       },
       {
-       "name": "Ispanaklı Börek",
-       "kcal": 276,
-       "group": 1,
-       "p": 8.4,
-       "c": 28.8,
-       "f": 13.8,
-       "g": 120,
-       "st": "hesaplandi"
-      },
-      {
        "name": "Peynirli Börek",
        "kcal": 324,
        "group": 1,
        "p": 11.4,
        "c": 31.2,
        "f": 16.8,
+       "g": 120,
+       "st": "hesaplandi"
+      },
+      {
+       "name": "Ispanaklı Börek",
+       "kcal": 276,
+       "group": 1,
+       "p": 8.4,
+       "c": 28.8,
+       "f": 13.8,
        "g": 120,
        "st": "hesaplandi"
       },
@@ -2573,22 +2380,22 @@
        "st": "dogrulandi"
       },
       {
-       "name": "Siyah Zeytin",
-       "kcal": 81,
-       "group": 1,
-       "p": 0.5,
-       "c": 1.8,
-       "f": 7.9,
-       "g": 30,
-       "st": "hesaplandi"
-      },
-      {
        "name": "Yeşil Zeytin",
        "kcal": 45,
        "group": 1,
        "p": 0.3,
        "c": 1.2,
        "f": 4.5,
+       "g": 30,
+       "st": "hesaplandi"
+      },
+      {
+       "name": "Siyah Zeytin",
+       "kcal": 81,
+       "group": 1,
+       "p": 0.5,
+       "c": 1.8,
+       "f": 7.9,
        "g": 30,
        "st": "hesaplandi"
       },
@@ -2850,16 +2657,6 @@
        "st": "dogrulandi"
       },
       {
-       "name": "Patatesli Milföy Börek",
-       "kcal": 360,
-       "group": 1,
-       "p": 6.6,
-       "c": 36,
-       "f": 21,
-       "g": 120,
-       "st": "hesaplandi"
-      },
-      {
        "name": "Çikolatalı",
        "kcal": 1254,
        "group": 1,
@@ -2880,6 +2677,16 @@
        "st": "dogrulandi"
       },
       {
+       "name": "Patatesli Milföy Börek",
+       "kcal": 360,
+       "group": 1,
+       "p": 6.6,
+       "c": 36,
+       "f": 21,
+       "g": 120,
+       "st": "hesaplandi"
+      },
+      {
        "name": "Beyaz Peynir",
        "kcal": 124,
        "p": 8.1,
@@ -2889,22 +2696,22 @@
        "st": "dogrulandi"
       },
       {
-       "name": "Siyah Zeytin",
-       "kcal": 81,
-       "group": 2,
-       "p": 0.5,
-       "c": 1.8,
-       "f": 7.9,
-       "g": 30,
-       "st": "hesaplandi"
-      },
-      {
        "name": "Yeşil Zeytin",
        "kcal": 45,
        "group": 2,
        "p": 0.3,
        "c": 1.2,
        "f": 4.5,
+       "g": 30,
+       "st": "hesaplandi"
+      },
+      {
+       "name": "Siyah Zeytin",
+       "kcal": 81,
+       "group": 2,
+       "p": 0.5,
+       "c": 1.8,
+       "f": 7.9,
        "g": 30,
        "st": "hesaplandi"
       },
@@ -2938,22 +2745,22 @@
     "aksam": {
      "items": [
       {
-       "name": "Çeşmi Nigar Çorba",
-       "kcal": 213,
-       "group": 1,
-       "p": 10.7,
-       "c": 32,
-       "f": 5.5,
-       "g": 250,
-       "st": "dogrulandi"
-      },
-      {
        "name": "Mantar Çorba",
        "kcal": 129,
        "group": 1,
        "p": 3.6,
        "c": 12.9,
        "f": 7.2,
+       "g": 250,
+       "st": "dogrulandi"
+      },
+      {
+       "name": "Çeşmi Nigar Çorba",
+       "kcal": 213,
+       "group": 1,
+       "p": 10.7,
+       "c": 32,
+       "f": 5.5,
        "g": 250,
        "st": "dogrulandi"
       },
@@ -3183,22 +2990,22 @@
        "st": "hesaplandi"
       },
       {
-       "name": "Siyah Zeytin",
-       "kcal": 81,
-       "group": 1,
-       "p": 0.5,
-       "c": 1.8,
-       "f": 7.9,
-       "g": 30,
-       "st": "hesaplandi"
-      },
-      {
        "name": "Yeşil Zeytin",
        "kcal": 45,
        "group": 1,
        "p": 0.3,
        "c": 1.2,
        "f": 4.5,
+       "g": 30,
+       "st": "hesaplandi"
+      },
+      {
+       "name": "Siyah Zeytin",
+       "kcal": 81,
+       "group": 1,
+       "p": 0.5,
+       "c": 1.8,
+       "f": 7.9,
        "g": 30,
        "st": "hesaplandi"
       },
@@ -3232,16 +3039,6 @@
     "aksam": {
      "items": [
       {
-       "name": "Sarı Mercimek Çorba",
-       "kcal": 175,
-       "group": 1,
-       "p": 9.5,
-       "c": 25,
-       "f": 4.3,
-       "g": 250,
-       "st": "hesaplandi"
-      },
-      {
        "name": "Yoğurt Çorba",
        "kcal": 138,
        "group": 1,
@@ -3250,6 +3047,16 @@
        "f": 5.5,
        "g": 250,
        "st": "supheli"
+      },
+      {
+       "name": "Sarı Mercimek Çorba",
+       "kcal": 175,
+       "group": 1,
+       "p": 9.5,
+       "c": 25,
+       "f": 4.3,
+       "g": 250,
+       "st": "hesaplandi"
       },
       {
        "name": "Tavuk Çökertme",
@@ -3530,16 +3337,6 @@
     "aksam": {
      "items": [
       {
-       "name": "Ezogelin Çorba",
-       "kcal": 163,
-       "group": 1,
-       "p": 7.5,
-       "c": 25,
-       "f": 4,
-       "g": 250,
-       "st": "supheli"
-      },
-      {
        "name": "Tel Şehriye Çorba",
        "kcal": 113,
        "group": 1,
@@ -3548,6 +3345,16 @@
        "f": 3.3,
        "g": 250,
        "st": "duzeltildi"
+      },
+      {
+       "name": "Ezogelin Çorba",
+       "kcal": 163,
+       "group": 1,
+       "p": 7.5,
+       "c": 25,
+       "f": 4,
+       "g": 250,
+       "st": "supheli"
       },
       {
        "name": "Hasanpaşa Köfte",
@@ -3560,16 +3367,6 @@
        "st": "hesaplandi"
       },
       {
-       "name": "Tavuk Şinitzel + Elma Dilim Patates + Soğan Halkası",
-       "kcal": 822,
-       "group": 2,
-       "p": 36.6,
-       "c": 67,
-       "f": 45.6,
-       "g": 340,
-       "st": "supheli"
-      },
-      {
        "name": "Ispanaklı Kiş",
        "kcal": 500,
        "group": 2,
@@ -3578,6 +3375,16 @@
        "f": 33,
        "g": 200,
        "st": "hesaplandi"
+      },
+      {
+       "name": "Tavuk Şinitzel + Elma Dilim Patates + Soğan Halkası",
+       "kcal": 822,
+       "group": 2,
+       "p": 36.6,
+       "c": 67,
+       "f": 45.6,
+       "g": 340,
+       "st": "supheli"
       },
       {
        "name": "Sebzeli Bulgur Pilavı",
@@ -3712,16 +3519,6 @@
     "aksam": {
      "items": [
       {
-       "name": "Tarhana Çorba",
-       "kcal": 138,
-       "group": 1,
-       "p": 5,
-       "c": 21.3,
-       "f": 4,
-       "g": 250,
-       "st": "hesaplandi"
-      },
-      {
        "name": "Tavuk Çorba",
        "kcal": 125,
        "group": 1,
@@ -3730,6 +3527,16 @@
        "f": 4.5,
        "g": 250,
        "st": "supheli"
+      },
+      {
+       "name": "Tarhana Çorba",
+       "kcal": 138,
+       "group": 1,
+       "p": 5,
+       "c": 21.3,
+       "f": 4,
+       "g": 250,
+       "st": "hesaplandi"
       },
       {
        "name": "Taze Fasulye Yemeği",
@@ -3761,16 +3568,6 @@
        "st": "dogrulandi"
       },
       {
-       "name": "Cevizli Baklava",
-       "kcal": 430,
-       "group": 3,
-       "p": 6,
-       "c": 50,
-       "f": 23,
-       "g": 100,
-       "st": "supheli"
-      },
-      {
        "name": "Kadayıf",
        "kcal": 300,
        "group": 3,
@@ -3779,6 +3576,16 @@
        "f": 13.8,
        "g": 100,
        "st": "dogrulandi"
+      },
+      {
+       "name": "Cevizli Baklava",
+       "kcal": 430,
+       "group": 3,
+       "p": 6,
+       "c": 50,
+       "f": 23,
+       "g": 100,
+       "st": "supheli"
       },
       {
        "name": "Karışık Turşu",
@@ -3947,22 +3754,22 @@
        "st": "hesaplandi"
       },
       {
-       "name": "Ispanaklı Börek",
-       "kcal": 276,
-       "group": 1,
-       "p": 8.4,
-       "c": 28.8,
-       "f": 13.8,
-       "g": 120,
-       "st": "hesaplandi"
-      },
-      {
        "name": "Peynirli Börek",
        "kcal": 324,
        "group": 1,
        "p": 11.4,
        "c": 31.2,
        "f": 16.8,
+       "g": 120,
+       "st": "hesaplandi"
+      },
+      {
+       "name": "Ispanaklı Börek",
+       "kcal": 276,
+       "group": 1,
+       "p": 8.4,
+       "c": 28.8,
+       "f": 13.8,
        "g": 120,
        "st": "hesaplandi"
       },
@@ -4025,6 +3832,16 @@
     "aksam": {
      "items": [
       {
+       "name": "Toyga Çorba",
+       "kcal": 145,
+       "group": 1,
+       "p": 6.3,
+       "c": 20,
+       "f": 4.5,
+       "g": 250,
+       "st": "hesaplandi"
+      },
+      {
        "name": "Ezogelin Çorba",
        "kcal": 163,
        "group": 1,
@@ -4035,14 +3852,14 @@
        "st": "supheli"
       },
       {
-       "name": "Toyga Çorba",
-       "kcal": 145,
-       "group": 1,
-       "p": 6.3,
-       "c": 20,
-       "f": 4.5,
-       "g": 250,
-       "st": "hesaplandi"
+       "name": "Karnabahar Kızartma + Yoğurt",
+       "kcal": 370,
+       "group": 2,
+       "p": 8.9,
+       "c": 23.7,
+       "f": 26.6,
+       "g": 300,
+       "st": "dogrulandi"
       },
       {
        "name": "Tavuk Külbastı + Patates Püresi",
@@ -4063,16 +3880,6 @@
        "f": 28.8,
        "g": 250,
        "st": "hesaplandi"
-      },
-      {
-       "name": "Karnabahar Kızartma + Yoğurt",
-       "kcal": 370,
-       "group": 2,
-       "p": 8.9,
-       "c": 23.7,
-       "f": 26.6,
-       "g": 300,
-       "st": "dogrulandi"
       },
       {
        "name": "Kremalı Kelebek Makarna",
@@ -4207,22 +4014,22 @@
     "aksam": {
      "items": [
       {
-       "name": "Kırmızı Mercimek Çorba",
-       "kcal": 136,
-       "group": 1,
-       "p": 7,
-       "c": 19.4,
-       "f": 3.5,
-       "g": 250,
-       "st": "dogrulandi"
-      },
-      {
        "name": "Sebze Çorbası",
        "kcal": 95,
        "group": 1,
        "p": 2.8,
        "c": 14.3,
        "f": 3.1,
+       "g": 250,
+       "st": "dogrulandi"
+      },
+      {
+       "name": "Kırmızı Mercimek Çorba",
+       "kcal": 136,
+       "group": 1,
+       "p": 7,
+       "c": 19.4,
+       "f": 3.5,
        "g": 250,
        "st": "dogrulandi"
       },
@@ -4324,22 +4131,22 @@
        "st": "dogrulandi"
       },
       {
-       "name": "Zeytinli Açma",
-       "kcal": 304,
-       "group": 1,
-       "p": 6,
-       "c": 33.6,
-       "f": 16,
-       "g": 80,
-       "st": "hesaplandi"
-      },
-      {
        "name": "Peynirli Açma",
        "kcal": 300,
        "group": 1,
        "p": 7.2,
        "c": 33.6,
        "f": 15.2,
+       "g": 80,
+       "st": "hesaplandi"
+      },
+      {
+       "name": "Zeytinli Açma",
+       "kcal": 304,
+       "group": 1,
+       "p": 6,
+       "c": 33.6,
+       "f": 16,
        "g": 80,
        "st": "hesaplandi"
       },
@@ -4354,22 +4161,22 @@
        "st": "dogrulandi"
       },
       {
-       "name": "Siyah Zeytin",
-       "kcal": 81,
-       "group": 2,
-       "p": 0.5,
-       "c": 1.8,
-       "f": 7.9,
-       "g": 30,
-       "st": "hesaplandi"
-      },
-      {
        "name": "Yeşil Zeytin",
        "kcal": 45,
        "group": 2,
        "p": 0.3,
        "c": 1.2,
        "f": 4.5,
+       "g": 30,
+       "st": "hesaplandi"
+      },
+      {
+       "name": "Siyah Zeytin",
+       "kcal": 81,
+       "group": 2,
+       "p": 0.5,
+       "c": 1.8,
+       "f": 7.9,
        "g": 30,
        "st": "hesaplandi"
       },
@@ -4404,16 +4211,6 @@
     "aksam": {
      "items": [
       {
-       "name": "Domates Çorba",
-       "kcal": 125,
-       "group": 1,
-       "p": 3.3,
-       "c": 16.3,
-       "f": 5.5,
-       "g": 250,
-       "st": "supheli"
-      },
-      {
        "name": "Mantar Çorba",
        "kcal": 129,
        "group": 1,
@@ -4422,6 +4219,16 @@
        "f": 7.2,
        "g": 250,
        "st": "dogrulandi"
+      },
+      {
+       "name": "Domates Çorba",
+       "kcal": 125,
+       "group": 1,
+       "p": 3.3,
+       "c": 16.3,
+       "f": 5.5,
+       "g": 250,
+       "st": "supheli"
       },
       {
        "name": "Pırasa Yemeği",
@@ -4651,22 +4458,22 @@
        "st": "dogrulandi"
       },
       {
-       "name": "Yeşil Zeytin",
-       "kcal": 45,
-       "group": 1,
-       "p": 0.3,
-       "c": 1.2,
-       "f": 4.5,
-       "g": 30,
-       "st": "hesaplandi"
-      },
-      {
        "name": "Siyah Zeytin",
        "kcal": 81,
        "group": 1,
        "p": 0.5,
        "c": 1.8,
        "f": 7.9,
+       "g": 30,
+       "st": "hesaplandi"
+      },
+      {
+       "name": "Yeşil Zeytin",
+       "kcal": 45,
+       "group": 1,
+       "p": 0.3,
+       "c": 1.2,
+       "f": 4.5,
        "g": 30,
        "st": "hesaplandi"
       },
@@ -4700,16 +4507,6 @@
     "aksam": {
      "items": [
       {
-       "name": "Sarı Mercimek Çorba",
-       "kcal": 175,
-       "group": 1,
-       "p": 9.5,
-       "c": 25,
-       "f": 4.3,
-       "g": 250,
-       "st": "hesaplandi"
-      },
-      {
        "name": "Yüksük Çorbası",
        "kcal": 180,
        "group": 1,
@@ -4718,6 +4515,16 @@
        "f": 5.2,
        "g": 250,
        "st": "dogrulandi"
+      },
+      {
+       "name": "Sarı Mercimek Çorba",
+       "kcal": 175,
+       "group": 1,
+       "p": 9.5,
+       "c": 25,
+       "f": 4.3,
+       "g": 250,
+       "st": "hesaplandi"
       },
       {
        "name": "Lavaşta Et Tantuni",
@@ -4945,22 +4752,22 @@
        "st": "hesaplandi"
       },
       {
-       "name": "Yeşil Zeytin",
-       "kcal": 45,
-       "group": 1,
-       "p": 0.3,
-       "c": 1.2,
-       "f": 4.5,
-       "g": 30,
-       "st": "hesaplandi"
-      },
-      {
        "name": "Siyah Zeytin",
        "kcal": 81,
        "group": 1,
        "p": 0.5,
        "c": 1.8,
        "f": 7.9,
+       "g": 30,
+       "st": "hesaplandi"
+      },
+      {
+       "name": "Yeşil Zeytin",
+       "kcal": 45,
+       "group": 1,
+       "p": 0.3,
+       "c": 1.2,
+       "f": 4.5,
        "g": 30,
        "st": "hesaplandi"
       },
@@ -5084,6 +4891,119 @@
      ],
      "range": "1100-1500"
     }
+   },
+   "uni": {
+    "normal": [
+     {
+      "name": "Ezogelin Ç.",
+      "kcal": 159,
+      "id": 1,
+      "site": 159,
+      "p": 7.4,
+      "c": 24.4,
+      "f": 3.9,
+      "g": 250,
+      "st": "dogrulandi"
+     },
+     {
+      "name": "Sebzeli Hindi",
+      "kcal": 325,
+      "id": 182,
+      "site": 325,
+      "p": 39.6,
+      "c": 14.1,
+      "f": 12.1,
+      "g": 250,
+      "st": "dogrulandi"
+     },
+     {
+      "name": "Pür.Rosto Köfte",
+      "kcal": 487,
+      "id": 232,
+      "site": 340,
+      "p": 25.8,
+      "c": 26.1,
+      "f": 31.2,
+      "g": 350,
+      "st": "supheli"
+     },
+     {
+      "name": "ETSİZ BİBER DOLMA (MERKEZ YEMEKHANEDE)",
+      "kcal": 270,
+      "id": 1640,
+      "p": 4.6,
+      "c": 36,
+      "f": 12.4,
+      "g": 200,
+      "st": "hesaplandi"
+     },
+     {
+      "name": "Pembe Sultan",
+      "kcal": 240,
+      "id": 5774,
+      "p": 5.3,
+      "c": 34.5,
+      "f": 9,
+      "g": 150,
+      "st": "hesaplandi"
+     },
+     {
+      "name": "Meyve",
+      "kcal": 95,
+      "id": 198,
+      "site": 56,
+      "p": 0.9,
+      "c": 22.5,
+      "f": 0.3,
+      "g": 170,
+      "st": "supheli"
+     }
+    ],
+    "diyet": [
+     {
+      "name": "Ezogelin Çorba",
+      "kcal": 159,
+      "id": 265,
+      "site": 159,
+      "p": 7.4,
+      "c": 24.4,
+      "f": 3.9,
+      "g": 250,
+      "st": "dogrulandi"
+     },
+     {
+      "name": "Hindi Biftek",
+      "kcal": 256,
+      "id": 632,
+      "site": 410,
+      "p": 32,
+      "c": 6.4,
+      "f": 11.2,
+      "g": 200,
+      "st": "duzeltildi"
+     },
+     {
+      "name": "Meyve",
+      "kcal": 95,
+      "id": 198,
+      "site": 56,
+      "p": 0.9,
+      "c": 22.5,
+      "f": 0.3,
+      "g": 170,
+      "st": "supheli"
+     },
+     {
+      "name": "pembe salata",
+      "kcal": 66,
+      "id": 1476,
+      "p": 2,
+      "c": 7.5,
+      "f": 3.6,
+      "g": 150,
+      "st": "hesaplandi"
+     }
+    ]
    }
   },
   "2026-12-24": {
@@ -5109,22 +5029,22 @@
        "st": "dogrulandi"
       },
       {
-       "name": "Peynirli Börek",
-       "kcal": 324,
-       "group": 1,
-       "p": 11.4,
-       "c": 31.2,
-       "f": 16.8,
-       "g": 120,
-       "st": "hesaplandi"
-      },
-      {
        "name": "Ispanaklı Börek",
        "kcal": 276,
        "group": 1,
        "p": 8.4,
        "c": 28.8,
        "f": 13.8,
+       "g": 120,
+       "st": "hesaplandi"
+      },
+      {
+       "name": "Peynirli Börek",
+       "kcal": 324,
+       "group": 1,
+       "p": 11.4,
+       "c": 31.2,
+       "f": 16.8,
        "g": 120,
        "st": "hesaplandi"
       },
@@ -5138,22 +5058,22 @@
        "st": "dogrulandi"
       },
       {
-       "name": "Yeşil Zeytin",
-       "kcal": 45,
-       "group": 2,
-       "p": 0.3,
-       "c": 1.2,
-       "f": 4.5,
-       "g": 30,
-       "st": "hesaplandi"
-      },
-      {
        "name": "Siyah Zeytin",
        "kcal": 81,
        "group": 2,
        "p": 0.5,
        "c": 1.8,
        "f": 7.9,
+       "g": 30,
+       "st": "hesaplandi"
+      },
+      {
+       "name": "Yeşil Zeytin",
+       "kcal": 45,
+       "group": 2,
+       "p": 0.3,
+       "c": 1.2,
+       "f": 4.5,
        "g": 30,
        "st": "hesaplandi"
       },
@@ -5501,22 +5421,22 @@
        "st": "dogrulandi"
       },
       {
-       "name": "Siyah Zeytin",
-       "kcal": 81,
-       "group": 1,
-       "p": 0.5,
-       "c": 1.8,
-       "f": 7.9,
-       "g": 30,
-       "st": "hesaplandi"
-      },
-      {
        "name": "Yeşil Zeytin",
        "kcal": 45,
        "group": 1,
        "p": 0.3,
        "c": 1.2,
        "f": 4.5,
+       "g": 30,
+       "st": "hesaplandi"
+      },
+      {
+       "name": "Siyah Zeytin",
+       "kcal": 81,
+       "group": 1,
+       "p": 0.5,
+       "c": 1.8,
+       "f": 7.9,
        "g": 30,
        "st": "hesaplandi"
       },
@@ -5570,6 +5490,16 @@
        "st": "dogrulandi"
       },
       {
+       "name": "Sebze Graten",
+       "kcal": 240,
+       "group": 2,
+       "p": 9.6,
+       "c": 16,
+       "f": 15.6,
+       "g": 200,
+       "st": "hesaplandi"
+      },
+      {
        "name": "Et Taco",
        "kcal": 538,
        "group": 2,
@@ -5587,16 +5517,6 @@
        "c": 45,
        "f": 22,
        "g": 250,
-       "st": "hesaplandi"
-      },
-      {
-       "name": "Sebze Graten",
-       "kcal": 240,
-       "group": 2,
-       "p": 9.6,
-       "c": 16,
-       "f": 15.6,
-       "g": 200,
        "st": "hesaplandi"
       },
       {
@@ -5704,22 +5624,22 @@
        "st": "dogrulandi"
       },
       {
-       "name": "Siyah Zeytin",
-       "kcal": 81,
-       "group": 2,
-       "p": 0.5,
-       "c": 1.8,
-       "f": 7.9,
-       "g": 30,
-       "st": "hesaplandi"
-      },
-      {
        "name": "Yeşil Zeytin",
        "kcal": 45,
        "group": 2,
        "p": 0.3,
        "c": 1.2,
        "f": 4.5,
+       "g": 30,
+       "st": "hesaplandi"
+      },
+      {
+       "name": "Siyah Zeytin",
+       "kcal": 81,
+       "group": 2,
+       "p": 0.5,
+       "c": 1.8,
+       "f": 7.9,
        "g": 30,
        "st": "hesaplandi"
       },
@@ -5773,6 +5693,16 @@
        "st": "dogrulandi"
       },
       {
+       "name": "Arnavut Ciğer + Küp Patates Kızartması + Sumaklı Soğan",
+       "kcal": 600,
+       "group": 2,
+       "p": 26.4,
+       "c": 54.5,
+       "f": 30.6,
+       "g": 300,
+       "st": "hesaplandi"
+      },
+      {
        "name": "Sebzeli Tavuk Şiş",
        "kcal": 300,
        "group": 2,
@@ -5790,16 +5720,6 @@
        "c": 50,
        "f": 20,
        "g": 200,
-       "st": "hesaplandi"
-      },
-      {
-       "name": "Arnavut Ciğer + Küp Patates Kızartması + Sumaklı Soğan",
-       "kcal": 600,
-       "group": 2,
-       "p": 26.4,
-       "c": 54.5,
-       "f": 30.6,
-       "g": 300,
        "st": "hesaplandi"
       },
       {
@@ -5886,22 +5806,22 @@
        "st": "hesaplandi"
       },
       {
-       "name": "Yeşil Zeytin",
-       "kcal": 45,
-       "group": 1,
-       "p": 0.3,
-       "c": 1.2,
-       "f": 4.5,
-       "g": 30,
-       "st": "hesaplandi"
-      },
-      {
        "name": "Siyah Zeytin",
        "kcal": 81,
        "group": 1,
        "p": 0.5,
        "c": 1.8,
        "f": 7.9,
+       "g": 30,
+       "st": "hesaplandi"
+      },
+      {
+       "name": "Yeşil Zeytin",
+       "kcal": 45,
+       "group": 1,
+       "p": 0.3,
+       "c": 1.2,
+       "f": 4.5,
        "g": 30,
        "st": "hesaplandi"
       },
@@ -6128,16 +6048,6 @@
     "aksam": {
      "items": [
       {
-       "name": "Tarhana Çorba",
-       "kcal": 138,
-       "group": 1,
-       "p": 5,
-       "c": 21.3,
-       "f": 4,
-       "g": 250,
-       "st": "hesaplandi"
-      },
-      {
        "name": "Düğün Çorba",
        "kcal": 115,
        "group": 1,
@@ -6146,6 +6056,16 @@
        "f": 5.4,
        "g": 250,
        "st": "dogrulandi"
+      },
+      {
+       "name": "Tarhana Çorba",
+       "kcal": 138,
+       "group": 1,
+       "p": 5,
+       "c": 21.3,
+       "f": 4,
+       "g": 250,
+       "st": "hesaplandi"
       },
       {
        "name": "Nohut Yemeği",
@@ -6233,16 +6153,6 @@
        "st": "dogrulandi"
       },
       {
-       "name": "Kızarmış Peynir Çubukları",
-       "kcal": 320,
-       "group": 1,
-       "p": 13,
-       "c": 22,
-       "f": 20,
-       "g": 100,
-       "st": "hesaplandi"
-      },
-      {
        "name": "Patates Kroket",
        "kcal": 120,
        "group": 1,
@@ -6251,6 +6161,16 @@
        "f": 6.7,
        "g": 60,
        "st": "dogrulandi"
+      },
+      {
+       "name": "Kızarmış Peynir Çubukları",
+       "kcal": 320,
+       "group": 1,
+       "p": 13,
+       "c": 22,
+       "f": 20,
+       "g": 100,
+       "st": "hesaplandi"
       },
       {
        "name": "Karışık Pizza",
@@ -6271,22 +6191,22 @@
        "st": "dogrulandi"
       },
       {
-       "name": "Yeşil Zeytin",
-       "kcal": 45,
-       "group": 2,
-       "p": 0.3,
-       "c": 1.2,
-       "f": 4.5,
-       "g": 30,
-       "st": "hesaplandi"
-      },
-      {
        "name": "Siyah Zeytin",
        "kcal": 81,
        "group": 2,
        "p": 0.5,
        "c": 1.8,
        "f": 7.9,
+       "g": 30,
+       "st": "hesaplandi"
+      },
+      {
+       "name": "Yeşil Zeytin",
+       "kcal": 45,
+       "group": 2,
+       "p": 0.3,
+       "c": 1.2,
+       "f": 4.5,
        "g": 30,
        "st": "hesaplandi"
       },
@@ -6320,22 +6240,22 @@
     "aksam": {
      "items": [
       {
-       "name": "Kırmızı Mercimek Çorba",
-       "kcal": 136,
-       "group": 1,
-       "p": 7,
-       "c": 19.4,
-       "f": 3.5,
-       "g": 250,
-       "st": "dogrulandi"
-      },
-      {
        "name": "Tutmaç Çorba",
        "kcal": 181,
        "group": 1,
        "p": 9.1,
        "c": 23.3,
        "f": 5.7,
+       "g": 250,
+       "st": "dogrulandi"
+      },
+      {
+       "name": "Kırmızı Mercimek Çorba",
+       "kcal": 136,
+       "group": 1,
+       "p": 7,
+       "c": 19.4,
+       "f": 3.5,
        "g": 250,
        "st": "dogrulandi"
       },
@@ -6437,22 +6357,22 @@
        "st": "dogrulandi"
       },
       {
-       "name": "Ispanaklı Börek",
-       "kcal": 276,
-       "group": 1,
-       "p": 8.4,
-       "c": 28.8,
-       "f": 13.8,
-       "g": 120,
-       "st": "hesaplandi"
-      },
-      {
        "name": "Peynirli Börek",
        "kcal": 324,
        "group": 1,
        "p": 11.4,
        "c": 31.2,
        "f": 16.8,
+       "g": 120,
+       "st": "hesaplandi"
+      },
+      {
+       "name": "Ispanaklı Börek",
+       "kcal": 276,
+       "group": 1,
+       "p": 8.4,
+       "c": 28.8,
+       "f": 13.8,
        "g": 120,
        "st": "hesaplandi"
       },
@@ -6517,16 +6437,6 @@
     "aksam": {
      "items": [
       {
-       "name": "Sarı Mercimek Çorba",
-       "kcal": 175,
-       "group": 1,
-       "p": 9.5,
-       "c": 25,
-       "f": 4.3,
-       "g": 250,
-       "st": "hesaplandi"
-      },
-      {
        "name": "Domates Çorba",
        "kcal": 125,
        "group": 1,
@@ -6535,6 +6445,16 @@
        "f": 5.5,
        "g": 250,
        "st": "supheli"
+      },
+      {
+       "name": "Sarı Mercimek Çorba",
+       "kcal": 175,
+       "group": 1,
+       "p": 9.5,
+       "c": 25,
+       "f": 4.3,
+       "g": 250,
+       "st": "hesaplandi"
       },
       {
        "name": "Kuru Fasulye",
@@ -6632,6 +6552,7 @@
   "fırında tavuk baget (garnitür)": 335,
   "gar.et döner": 548,
   "haşlanmış yumurta": 90,
+  "hindi biftek": 410,
   "ızgara köfte": 235,
   "izmir köfte": 378,
   "kadınbudu köfte (ezmeli)": 350,
@@ -6655,10 +6576,12 @@
   "peynirli omlet": 224,
   "peynirli/ıspanaklı börek": 350,
   "pirinç pilavı": 270,
+  "pür.rosto köfte": 340,
   "sade omlet": 115,
   "sade pirinç pilavı": 320,
   "salçalı sosis": 250,
   "sebze çorba": 140,
+  "sebzeli hindi": 325,
   "siyah/yeşil zeytin": 40,
   "sosis kızartması": 280,
   "sucuklu omlet": 175,
