@@ -117,18 +117,10 @@
       </div>
       <div class="sec-h"><b>Bildirimler</b><span></span></div>
       <div class="card form" id="pushCard">
-        <h3 class="card-title">Akşam özeti</h3>
-        <p class="small muted">Her akşam ~21:00'de: öğün eksikse "kaydetmeyi unuttun mu?", değilse günün özeti. Bildirimi telefon kendi kayıtlarından hazırlar; kayıtların hiçbir yere gitmez.</p>
+        <p class="small muted" style="margin-top:0">İlaç saatlerinde "içtin mi?", her akşam 21:00'de günün özeti. Metni telefon kendi kayıtlarından yazar; bildirim sunucusuna yalnızca saatler ve bu telefonun bildirim adresi gider, ilaç adları ve kayıtların burada kalır.</p>
         <p class="small" id="pushStatus">—</p>
         <button class="btn primary" type="button" id="pushBtn" hidden>Bildirimleri aç</button>
-        <div id="pushSetup" hidden>
-          <p class="small muted">Tek seferlik kurulum: aşağıdaki metni kopyala → GitHub'da depo → <b>Settings → Secrets and variables → Actions → New repository secret</b> → ad: <b>PUSH_SUBSCRIPTION</b>, değer: bu metin. Bildirimleri kapatıp açarsan metin değişir; sırrı güncelle.</p>
-          <textarea id="pushSubText" readonly rows="3" style="width:100%"></textarea>
-          <div class="row">
-            <button class="btn" type="button" id="pushCopy">Kopyala</button>
-            <button class="btn" type="button" id="pushTest">Şimdi dene</button>
-          </div>
-        </div>
+        <button class="btn" type="button" id="pushTest" hidden>Deneme bildirimi gönder</button>
       </div>
       <div class="sec-h"><b>Yapay zekâ</b><span>isteğe bağlı</span></div>
       <form class="card form" id="geminiForm" autocomplete="off">
@@ -172,7 +164,7 @@
         <button class="btn danger" id="wipeBtn">Tüm verileri sil</button>
       </div>
       <p class="muted small center">Kalori değerleri yaklaşık değerlerdir. KYK menüsü kepce.org ve kykyemek.com'dan, üniversite menüsü SABİS'ten alınır. Ürün bilgileri Open Food Facts'ten, spor hareketleri free-exercise-db'den.</p>
-      <p class="muted small center app-ver" id="appVer">BalımFit 🐝 · sürüm 27</p>
+      <p class="muted small center app-ver" id="appVer">BalımFit 🐝 · sürüm 28</p>
     </section>
   </main>
   </div>

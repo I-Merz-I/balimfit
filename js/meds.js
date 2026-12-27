@@ -83,6 +83,16 @@ export function notifyTimes(meds, today) {
   return [...set].sort((a, b) => toMin(a) - toMin(b));
 }
 
+/**
+ * Bildirim sunucusuna gidecek zamanlar: [{ t: "09:00", d?: [günler], s?: ilk gün, e?: son gün }].
+ * İlaç adı, doz ya da kimlik gitmez.
+ */
+export function medSlots(meds, today) {
+  return meds.filter((m) => m.notify !== false && !(m.end && m.end < today)).flatMap((m) => (m.times ?? []).filter(validTime).map((t) => ({
+    t, ...(Array.isArray(m.days) && m.days.length && m.days.length < 7 ? { d: m.days } : {}), ...(m.start ? { s: m.start } : {}), ...(m.end ? { e: m.end } : {}),
+  })));
+}
+
 /** "A", "A ve B", "A, B ve C" */
 export function joinNames(names) {
   const n = names.filter(Boolean);

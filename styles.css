@@ -580,9 +580,6 @@ body:is([data-view="regl"], [data-view="settings"]):not(.flow-open) .date-label 
 .md-wd { margin-top: 8px; }
 .md-endd { margin-top: 8px; }
 .md-form .btn.danger { margin-top: -4px; }
-.md-gh { margin-top: 14px; display: flex; flex-direction: column; gap: 6px; }
-.md-ghr { display: flex; gap: 8px; }
-.md-ghr .inp { flex: 1; min-width: 0; font-variant-numeric: tabular-nums; }
 #medsCard .mlist { margin-top: 0; }
 #medsCard > div > .btn { width: 100%; margin-top: 6px; }
 

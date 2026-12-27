@@ -1,7 +1,6 @@
-// js/meds.js ve scripts/med-due.mjs testleri.  Çalıştırma:  node scripts/test-meds.mjs
+// js/meds.js testleri (gönderim saatleri: scripts/test-push.mjs).  Çalıştırma:  node scripts/test-meds.mjs
 import assert from "node:assert/strict";
 import * as M from "../js/meds.js";
-import { dueTimes } from "./med-due.mjs";
 
 let failed = 0;
 const t = (name, fn) => {
@@ -63,20 +62,6 @@ t("Bildirim saatleri, isimler, özet", () => {
   assert.equal(M.medSummary(demir), "günde 2 kez · 09:00, 21:00 · her gün");
   assert.equal(M.medSummary(haftalik), "günde 1 kez · 10:00 · Pt, Pe");
   assert.ok(M.validTime("09:05") && !M.validTime("24:00") && !M.validTime("9:5"));
-});
-
-t("Gönderim penceresi (med-due)", () => {
-  // 13 Aralık 2026 21:00 Türkiye = 18:00 UTC
-  const at = (hhmm, day = 13) => Date.UTC(2026, 11, day, Number(hhmm.slice(0, 2)) - 3, Number(hhmm.slice(3)));
-  const T = ["09:00", "21:00"];
-  assert.deepEqual(dueTimes(T, 0, at("21:00")), ["21:00"], "tam saatinde");
-  assert.deepEqual(dueTimes(T, 0, at("20:59")), [], "erken");
-  assert.deepEqual(dueTimes(T, at("20:50"), at("21:25")), ["21:00"], "25 dk gecikme");
-  assert.deepEqual(dueTimes(T, at("21:02"), at("21:10")), [], "ikinci kez gönderilmez");
-  assert.deepEqual(dueTimes(T, 0, at("22:05")), [], "60 dk'dan eski gönderilmez");
-  assert.deepEqual(dueTimes(["23:50"], at("23:40"), at("00:05", 14)), ["23:50"], "gece yarısı geçişi");
-  assert.deepEqual(dueTimes(["00:00"], at("23:55"), at("00:00", 14)), ["00:00"]);
-  assert.deepEqual(dueTimes(["9:00", "21:00"], 0, at("09:10")), ["09:00"], "tek haneli saat");
 });
 
 console.log(failed ? `\n${failed} test başarısız` : "\nHepsi geçti");

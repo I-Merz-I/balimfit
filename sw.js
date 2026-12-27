@@ -3,11 +3,11 @@
 // eksiksiz indirilir, sonra devreye girer; böylece yavaş internette eski ve yeni dosyalar karışmaz.
 // Veriler (data/): önce ağ, ağ yoksa önbellek. Bilgisayarda (localhost) uygulama dosyaları da önce ağdan gelir.
 // Hareket görselleri (free-exercise-db): önce önbellek (salonda internet olmasa da görünür).
-// Akşam bildirimi: GitHub Actions içeriksiz bir sinyal (push) gönderir; bildirim metni burada, telefondaki
+// Bildirimler: sunucu (worker/) saatinde kısa bir sinyal (push) gönderir; bildirim metni burada, telefondaki
 // kayıtlara bakılarak oluşturulur (kişisel veri telefondan çıkmaz).
-// İlaç bildirimi: sinyal yalnızca saati taşır ({type:"med", times:["21:00"]}); ilaç adları burada, telefondan okunur.
+// Sinyal yalnızca saati taşır ({type:"due", times:["21:00"], evening:true}); ilaç adları burada, telefondan okunur.
 
-const CACHE = "kalori-v27";
+const CACHE = "kalori-v28";
 const IMG_CACHE = "kalori-img-v1";
 const SHELL = [
   "./",
@@ -144,7 +144,7 @@ function readDb(fn) {
 const getReq = (store, op) => new Promise((res, rej) => { const r = op(store); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
 
 async function eveningSummary() {
-  // GitHub bildirimi saatlerce geciktirebiliyor: gece 05:00'ten önce gelirse biten günü özetle
+  // Telefon kapalıysa bildirim geç gelir: gece 05:00'ten önce gelirse biten günü özetle
   const late = new Date().getHours() < 5;
   const today = late ? daysAgoISO(1) : localISO();
   const Day = late ? "Dün" : "Bugün";
@@ -259,16 +259,24 @@ async function showMed(times) {
   }
 }
 
+const showTest = () => self.registration.showNotification("Bildirimler çalışıyor 🐝", {
+  body: "Hatırlatmalar bu şekilde gelecek.", tag: "deneme", icon: "icons/icon-192.png", badge: "icons/icon-192.png", data: { url: self.registration.scope },
+});
+
+/** Sunucudan gelen sinyal → gösterilecek bildirim(ler) */
+async function showPush(msg) {
+  if (msg?.type === "test") return showTest();
+  const times = Array.isArray(msg?.times) ? msg.times : [];
+  if (times.length) await showMed(times);
+  if (msg?.evening || !times.length) await showEvening();
+}
+
 self.addEventListener("push", (ev) => {
   let msg = null;
   try {
     msg = ev.data?.json();
   } catch {}
-  ev.waitUntil(msg?.type === "med" ? showMed(Array.isArray(msg.times) ? msg.times : []) : showEvening());
-});
-self.addEventListener("message", (ev) => {
-  if (ev.data?.type === "evening-test") ev.waitUntil(showEvening());
-  if (ev.data?.type === "med-test") ev.waitUntil(showMed(ev.data.times ?? []));
+  ev.waitUntil(showPush(msg));
 });
 self.addEventListener("notificationclick", (ev) => {
   ev.notification.close();

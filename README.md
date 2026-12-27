@@ -77,26 +77,23 @@ Alt sekmeler: **Yemek · Menü · Spor · Regl · Ayarlar**.
   bugünün dozları saat saat; aynı saattekiler tek satırda ve tek "İçtim" ile işaretlenir (Geri al var), saati geçen
   turuncu "işaretlenmedi" olur. Saatinde bildirim gelir: aynı saatteki ilaçlar tek bildirimde, yalnızca içilmemiş
   olanlar sorulur; dokununca Yemek'te o satır vurgulu açılır. Akşam özetinde işaretlenmemiş ilaç sayısı da yazar.
-  GitHub'a yalnızca saatler gider, ilaç adları telefonda kalır. Hesaplar `js/meds.js`, testleri `scripts/test-meds.mjs`.
+  Sunucuya yalnızca saatler gider, ilaç adları telefonda kalır. Hesaplar `js/meds.js`, testleri `scripts/test-meds.mjs`.
 - **Ayarlar:** üstte günlük hedef ve makrolar, sonra Profil, İlaçlarım, Bildirimler, Yapay zekâ (Gemini, Tavily) ve Veri
   (menü verisi, yedek, silme).
-- **Akşam bildirimi (~21:00):** öğün eksikse "kaydetmeyi unuttun mu?", değilse günün özeti. GitHub içeriksiz bir
+- **Akşam bildirimi (21:00):** öğün eksikse "kaydetmeyi unuttun mu?", değilse günün özeti. Sunucu içeriksiz bir
   sinyal gönderir, metni telefon kendi kayıtlarından oluşturur (kayıtlar telefondan çıkmaz).
 
 ## Yayın ve bildirim kurulumu
 
 1. Uygulama GitHub Pages'ta yayında: `https://i-merz-i.github.io/balimfit/`. iPhone'da Safari ile aç →
    Paylaş → **Ana Ekrana Ekle**.
-2. Bildirim (iOS 16.4+, yalnızca ana ekrandan açılan uygulamada): Ayarlar → **Akşam bildirimi → Bildirimleri aç** →
-   çıkan metni kopyala → GitHub'da depo → Settings → Secrets and variables → Actions → New repository secret:
-   ad `PUSH_SUBSCRIPTION`, değer bu metin. "Şimdi dene" bildirimin nasıl görüneceğini hemen gösterir.
-3. `VAPID_PRIVATE_KEY` sırrı bir kez eklendi (açık eşi `js/push.js` içinde). Kaybolursa yeni çift üret
-   (`npx web-push generate-vapid-keys`), açık anahtarı `js/push.js`'e, gizliyi sırra koy, bildirimleri telefonda kapatıp aç.
-4. Deneme: depoda Actions → **Akşam bildirimi** → Run workflow.
-5. İlaç bildirimi: Ayarlar → İlaçlarım'daki **Bildirim saatleri** metnini (ör. `09:00,21:00`) kopyala → GitHub'da yeni
-   sır: ad `ILAC_SAATLERI`, değer bu metin. Saat değişince sırrı güncelle. `med-push.yml` her 10 dakikada bakar;
-   GitHub geciktirse de son 60 dakikada saati gelmiş ve gönderilmemiş bildirimi yollar (son gönderim önbellekte
-   tutulur, iki kez gitmez). Saatler açık loglara yazılmaz.
+2. Bildirimler (iOS 16.4+, yalnızca ana ekrandan açılan uygulamada): Ayarlar → **Bildirimler → Bildirimleri aç**, sonra
+   **Deneme bildirimi gönder**. Başka kurulum yok: ilaç eklenip değişince uygulama yeni saatleri kendisi gönderir.
+3. Sunucu: Cloudflare Workers + D1 (ücretsiz plan), kaynağı `worker/`. Her dakika çalışır; aksarsa son 60 dakikanın
+   bildirimini yine yollar, aynı bildirimi iki kez göndermez. Tuttuğu bilgi: rastgele cihaz kimliği, telefonun bildirim
+   adresi, ilaç saatleri/günleri. Değişiklikten sonra: `cd worker && npx wrangler@4 deploy`.
+4. Anahtar: açık olanı `js/push.js` ve `worker/wrangler.jsonc` içinde, gizlisi Cloudflare'da `VAPID_PRIVATE` sırrında.
+   Kaybolursa yeni çift üretip üçünü birlikte değiştir; uygulama açılınca aboneliği kendisi yeniler.
 
 ## Dosyalar
 
@@ -115,8 +112,8 @@ Alt sekmeler: **Yemek · Menü · Spor · Regl · Ayarlar**.
 | `js/goal.js` | Hedef, trend, uyarlama ve spor kalorisi hesapları (saf fonksiyonlar) |
 | `js/db.js` | Telefondaki veritabanı (öğünler, yiyeceklerim, tartı, regl ve regl günlükleri, program, antrenman, ilaçlar, yedek) |
 | `js/search.js`, `js/outside-foods.js`, `js/foods.js` | Birleşik arama, dışarıda yenenler listesi, genel liste + tahmin |
-| `js/push.js`, `scripts/send-push.mjs` | Bildirimler: telefonda abonelik, GitHub'dan sinyal gönderme (akşam özeti, ilaç) |
-| `scripts/med-due.mjs` | İlaç bildirimi: şu an gönderilecek saatleri bulur |
+| `js/push.js` | Bildirimler: telefonda abonelik, saatleri sunucuya gönderme |
+| `worker/` | Bildirim sunucusu (Cloudflare): saatler, şifreli gönderim, zamanlayıcı |
 | `js/products.js` | Ambalajlı ürün: kalori sitelerinde arama, besin tablosunu okuma ve doğrulama (site listesi: `SITES`) |
 | `js/gemini.js`, `js/websearch.js`, `js/barcode.js`, `js/vendor/zxing.min.js` | Yazı/foto tahmini, internet araması (Tavily), barkod okuma (ZXing, Apache-2.0) |
 | `sw.js`, `manifest.webmanifest`, `icons/` | Ana ekrana eklenme ve çevrimdışı çalışma |
@@ -126,7 +123,7 @@ Alt sekmeler: **Yemek · Menü · Spor · Regl · Ayarlar**.
 | `scripts/build-exercises.mjs` | Hareket listesi (free-exercise-db, serbest lisans) + Türkçe adlar → `data/exercises.json` |
 | `scripts/test-goal.mjs` | Hedef hesabı testleri |
 | `scripts/test-cycle.mjs` | Regl / döngü hesabı testleri |
-| `scripts/test-meds.mjs` | İlaç hesapları ve bildirim penceresi testleri |
+| `scripts/test-meds.mjs`, `scripts/test-push.mjs` | İlaç hesapları; bildirim saatleri ve şifreleme testleri |
 | `scripts/test-ozel.mjs` | Özel gün, selam, not ve kutlama hesabı testleri |
 | `scripts/lib/nutrition.mjs` | Yemeklerin 100 g besin değerleri + porsiyon tablosu |
 | `scripts/lib/estimate.mjs`, `dish-parse.mjs` | Yemek adını çözümleme ("Gar.Tav.Şinitzel", "A + B") ve hesap |
@@ -136,8 +133,6 @@ Alt sekmeler: **Yemek · Menü · Spor · Regl · Ayarlar**.
 | `icons/icon.svg`, `scripts/make-icons.mjs` | Arı logosu ve ondan PNG ikonları üretme |
 | `.github/workflows/menus.yml` | Menüleri her gün çeker |
 | `.github/workflows/maintenance.yml` | Her ayın 1'i: geçmiş menüler + yemek veritabanı + hareket listesi |
-| `.github/workflows/evening-push.yml` | Her akşam 21:00 bildirim sinyali |
-| `.github/workflows/med-push.yml` | Her 10 dakikada ilaç saati kontrolü ve bildirim sinyali |
 
 ## Bilgisayarda çalıştırma
 

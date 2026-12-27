@@ -1529,35 +1529,31 @@ function bindEvents() {
     toast(v ? "Anahtar kaydedildi" : "Anahtar silindi");
     render();
   });
-  $("#pushBtn").onclick = async () => {
+  $("#pushBtn").onclick = async (ev) => {
+    const btn = ev.currentTarget;
+    btn.disabled = true;
     try {
       if (await push.currentSubscription()) {
         await push.disablePush();
-        await db.setSetting("pushSub", null);
         toast("Bildirimler kapatıldı");
-      } else {
-        const sub = await push.enablePush();
-        await db.setSetting("pushSub", sub);
-        toast("Bildirimler açıldı");
-      }
+      } else if ((await push.enablePush()) === "tamam") toast("Bildirimler açıldı");
     } catch (err) {
       toast(err.message || String(err));
     }
-    renderPush();
+    btn.disabled = false;
+    render();
   };
-  $("#pushCopy").onclick = async () => {
-    const t = $("#pushSubText");
+  $("#pushTest").onclick = async (ev) => {
+    const btn = ev.currentTarget;
+    btn.disabled = true;
     try {
-      await navigator.clipboard.writeText(t.value);
-      toast("Kopyalandı");
-    } catch {
-      t.select();
-      toast("Seçildi: Kopyala'ya bas");
+      await push.testNotification();
+      toast("Gönderildi; birkaç saniye içinde gelir");
+    } catch (err) {
+      toast(err.message || String(err), 5000);
     }
-  };
-  $("#pushTest").onclick = async () => {
-    await push.testNotification();
-    toast("Deneme bildirimi gönderildi");
+    btn.disabled = false;
+    renderPush();
   };
   $("#aiMode").addEventListener("change", async (ev) => {
     await db.setSetting("aiMode", ev.target.value);
@@ -1587,6 +1583,7 @@ function bindEvents() {
       await loadProfile();
       toast(`${n} kayıt içe aktarıldı`);
       render();
+      push.syncPush();
     } catch (err) {
       toast(err.message || "Dosya okunamadı");
     }
@@ -1598,6 +1595,7 @@ function bindEvents() {
     await loadProfile();
     toast("Tüm veriler silindi");
     render();
+    push.syncPush(); // silinen ilaçların saatleri sunucuda da kalmasın
   };
 
   // Gün değiştiyse bugüne geç (dünkü ekrana kayıt girilmesin); uygulama açıkken gece yarısı geçince de.
@@ -1685,21 +1683,29 @@ function registerSW() {
   }).catch((err) => console.warn("SW kaydı başarısız", err));
 }
 
-/** Ayarlar → Akşam bildirimi kartı */
+/** Ayarlar → Bildirimler kartı */
 async function renderPush() {
-  const status = $("#pushStatus"), btn = $("#pushBtn"), setup = $("#pushSetup");
+  const status = $("#pushStatus"), btn = $("#pushBtn"), test = $("#pushTest");
   if (!push.pushSupported()) {
     status.textContent = push.isStandalone() ? "Bu cihaz bildirimleri desteklemiyor (iOS 16.4 ve sonrası gerekir)." : "Önce uygulamayı Ana Ekrana ekle ve oradan aç; iPhone bildirimleri yalnızca öyle izin veriyor.";
-    btn.hidden = true;
-    setup.hidden = true;
+    btn.hidden = test.hidden = true;
     return;
   }
   const sub = await push.currentSubscription().catch(() => null);
-  btn.hidden = false;
-  btn.textContent = sub ? "Bildirimleri kapat" : "Bildirimleri aç";
-  status.textContent = sub ? "Açık. Her akşam ~21:00'de gelir (GitHub birkaç dakika geciktirebilir)." : "Kapalı.";
-  setup.hidden = !sub;
-  if (sub) $("#pushSubText").value = JSON.stringify(sub.toJSON());
+  const paint = (text, on) => {
+    status.textContent = text;
+    btn.hidden = false;
+    btn.textContent = on ? "Bildirimleri kapat" : "Bildirimleri aç";
+    btn.classList.toggle("primary", !on);
+    test.hidden = !on;
+  };
+  if (!sub) return paint("Kapalı.", false);
+  paint("Açık.", true);
+  // Sunucuyu bekleme: Ayarlar internet yavaşken de hemen dolsun
+  push.syncPush().then((r) => {
+    if (r === "kapali") paint("Kapalı. Yeniden açman gerekiyor.", false);
+    else if (r === "hata") paint("Açık ama sunucuya ulaşılamadı; internet gelince kendiliğinden yeniden denenir.", true);
+  });
 }
 
 async function exportBackup() {
@@ -1761,6 +1767,8 @@ async function init() {
 
   navigator.storage?.persist?.().catch(() => {});
   if ("serviceWorker" in navigator && location.protocol !== "file:") registerSW();
+  push.syncPush(); // ilaç saatleri sunucuda güncel mi
+  document.addEventListener("visibilitychange", () => !document.hidden && push.syncPush());
 }
 
 init();

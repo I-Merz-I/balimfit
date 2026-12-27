@@ -1,0 +1,10 @@
+CREATE TABLE devices (
+  id TEXT PRIMARY KEY,
+  endpoint TEXT NOT NULL,
+  sub TEXT NOT NULL,
+  slots TEXT NOT NULL,
+  evening INTEGER NOT NULL DEFAULT 1,
+  last_sent INTEGER NOT NULL,
+  last_test INTEGER NOT NULL DEFAULT 0,
+  updated_at INTEGER NOT NULL
+);

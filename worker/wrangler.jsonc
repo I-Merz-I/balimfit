@@ -1,0 +1,16 @@
+{
+  // Bildirim sunucusu. Gizli anahtar burada değil: npx wrangler@4 secret put VAPID_PRIVATE
+  "name": "balimfit-bildirim",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "triggers": { "crons": ["* * * * *"] },
+  "observability": { "enabled": true },
+  "vars": {
+    "APP_URL": "https://i-merz-i.github.io/balimfit/",
+    "ORIGINS": "https://i-merz-i.github.io",
+    "VAPID_PUBLIC": "BJv6HlhbWWSefUtyUVbxhJGvlrBI42rGDwh3xmvUrJ4s3CC-EOy2VMgwzODMH-WM3y_XQ_8DAVyVWzoSJvHEz7Y" // js/push.js'teki ile aynı olmalı
+  },
+  "d1_databases": [{ "binding": "DB", "database_name": "balimfit-bildirim", "database_id": "ae5c733a-6dd2-4c0f-89ba-e089bee8b3b7" }]
+}

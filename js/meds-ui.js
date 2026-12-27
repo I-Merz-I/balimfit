@@ -1,9 +1,9 @@
 // İlaç hatırlatması arayüzü: Yemek'teki "İlaçlar" kartı, ilaç ekle/düzenle penceresi, Ayarlar → İlaçlarım.
-// Hesaplar js/meds.js'de; bildirim sw.js (showMed) ve .github/workflows/med-push.yml'de.
+// Hesaplar js/meds.js'de; bildirim sw.js (showMed) ve worker/ klasöründe.
 import * as db from "./db.js";
 import * as push from "./push.js";
 import { $, esc, state, todayISO, fmtShort, toast, render, openModal, closeModal } from "./core.js";
-import { DEFAULT_TIMES, dosesFor, slotLog, slotState, notifyTimes, joinNames, medSummary, validTime, toMin } from "./meds.js";
+import { DEFAULT_TIMES, dosesFor, slotLog, slotState, notifyTimes, medSlots, joinNames, medSummary, validTime, toMin } from "./meds.js";
 
 const CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const nowMin = () => {
@@ -244,14 +244,16 @@ export function openMedEditor(med = null) {
   });
 }
 
-/** Kaydet/sil sonrası: ekranı yenile; bildirim saatleri değiştiyse GitHub'daki değişkeni güncellemeyi hatırlat */
+/** Kaydet/sil sonrası: ekranı yenile, yeni saatleri bildirim sunucusuna gönder; bildirim kapalıysa hatırlat */
 async function afterSave(before) {
   const today = todayISO();
-  const a = notifyTimes(before, today).join(","), b = notifyTimes(await db.allMeds(), today).join(",");
+  const a = JSON.stringify(medSlots(before, today)), slots = medSlots(await db.allMeds(), today);
   await render();
-  if (a !== b && (await push.currentSubscription().catch(() => null))) {
-    setTimeout(() => toast("Bildirim saatleri değişti: Ayarlar → İlaçlarım'daki metni GitHub'a kopyala", 6000), 2600);
-  }
+  const r = await push.syncPush();
+  if (a === JSON.stringify(slots) || !slots.length) return;
+  if (r === "kapali" && push.pushSupported()) toast("Kaydedildi. Hatırlatma gelsin diye Ayarlar → Bildirimler'den bildirimleri aç", 5000);
+  // Geç dönen hata, o arada çıkmış bir "Geri al" mesajının üstüne yazmasın
+  else if (r === "hata" && $("#toast").hidden) toast("Yeni saat henüz gönderilemedi; internet gelince uygulamayı bir kez aç", 5000);
 }
 
 // ---------- Ayarlar → İlaçlarım ----------
@@ -259,15 +261,14 @@ async function afterSave(before) {
 export async function renderMedSettings(box) {
   const today = todayISO();
   const meds = await db.allMeds();
-  const times = notifyTimes(meds, today).join(",");
+  const times = notifyTimes(meds, today).join(", ");
+  const on = !!(await push.currentSubscription().catch(() => null));
   box.innerHTML = `${meds.length ? `<ul class="mlist">${meds.map((m) => `<li><button class="pick" data-med-edit="${m.id}">
       <span class="name">${esc(m.name)}<span class="sub">${esc(medSummary(m))}${m.end ? ` · ${m.end < today ? "bitti" : `${esc(fmtShort(m.end))} son gün`}` : ""}${m.notify === false ? " · bildirimsiz" : ""}</span></span>
       <span class="sp-chev" aria-hidden="true">›</span></button></li>`).join("")}</ul>`
     : `<p class="small muted" style="margin:0">İlacını unutmamak için ekle: günde kaç kez, hangi saatlerde. Yemek ekranında işaretlersin, saatinde bildirim gelir.</p>`}
     <button class="btn" type="button" data-med-new="1">＋ İlaç ekle</button>
-    ${times ? `<div class="md-gh"><b>Bildirim saatleri</b>
-      <div class="md-ghr"><input class="inp" id="medTimesText" readonly value="${esc(times)}" /><button class="btn" type="button" data-med-copy="1">Kopyala</button></div>
-      <p class="small muted" style="margin:0">Bildirimin gelmesi için bu metni GitHub'da <b>ILAC_SAATLERI</b> adlı sırra yapıştır (Settings → Secrets and variables → Actions → New repository secret). Saat değişince yeniden yapıştır. GitHub'a yalnızca saatler gider, ilaç adları bu telefonda kalır; bildirim birkaç dakika gecikebilir.</p></div>` : ""}`;
+    ${times ? `<p class="small muted" style="margin:10px 0 0">${on ? `Bildirim saatleri: <b>${esc(times)}</b>` : `Bildirimler kapalı; <b>${esc(times)}</b> hatırlatması gelmez. Aşağıdaki Bildirimler'den aç.`}</p>` : ""}`;
 }
 
 export function bindMedSettings(box) {
@@ -279,16 +280,6 @@ export function bindMedSettings(box) {
       const m = (await db.allMeds()).find((x) => x.id === t.dataset.medEdit);
       if (m) openMedEditor(m);
       return;
-    }
-    if (t.dataset.medCopy) {
-      const i = $("#medTimesText");
-      try {
-        await navigator.clipboard.writeText(i.value);
-        toast("Kopyalandı");
-      } catch {
-        i.select();
-        toast("Seçildi: kopyala");
-      }
     }
   });
 }

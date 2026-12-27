@@ -287,9 +287,13 @@ export function setSetting(key, value) {
 
 // ---------- yedek ----------
 
+/** Yalnızca bu telefona ait ayarlar (bildirim kaydı): yedeğe girmez, yedekten gelmez */
+const LOCAL_KEYS = new Set(["pushDevice", "pushSync", "pushSub"]);
+
 export async function exportAll() {
   const data = { app: "kalori-takibi", version: 4, exportedAt: new Date().toISOString() };
   for (const st of STORES) data[st] = await getAll(st);
+  data.settings = data.settings.filter((s) => !LOCAL_KEYS.has(s.key));
   return data;
 }
 
@@ -300,7 +304,7 @@ export async function importAll(data) {
   }
   const valid = {
     entries: (e) => e?.id && e.date,
-    settings: (s) => s?.key,
+    settings: (s) => s?.key && !LOCAL_KEYS.has(s.key),
     myFoods: (f) => f?.id && f.key,
     meals: (m) => m?.id,
     weights: (w) => w?.date && w.kg > 0,
