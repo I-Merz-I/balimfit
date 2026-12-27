@@ -12,7 +12,7 @@ iPhone (Safari / ana ekran) ← GitHub Pages ← index.html + js/ ─┘
 ```
 
 - **Kayıtların** (yediklerin, tartı, regl, spor, hedefin) sadece telefonda saklanır (IndexedDB). İnternete gönderilmez.
-  Yalnızca barkod okutunca kod Open Food Facts'e, yazı/foto ile eklerken yazdığın/fotoğraf Google Gemini'ye,
+  Yalnızca barkod okutunca kod, ürün ararken ürün adı Open Food Facts'e, yazı/foto ile eklerken yazdığın/fotoğraf Google Gemini'ye,
   yazdığın yemek adı da internet araması için Tavily'ye, bulunan marka sayfasının adresi de okunmak üzere Jina Reader'a gider. Gemini ve Tavily anahtarları Ayarlar'da girilir ve sadece telefonda durur. Ayarlar'dan yedek alınabilir.
 - **Menüler** `data/menu.json` dosyasındadır. Bu dosyayı GitHub her sabah yeniler.
 - **Kaloriler ve makrolar** `data/foods-db.json` yemek veritabanından gelir (SAÜ 2023+ ve KYK geçmişinden ~1100 yemek).
@@ -39,8 +39,9 @@ Alt sekmeler: **Yemek · Menü · Spor · Regl · Ayarlar**.
   - Menüden: tik + porsiyon ½·1·1½·2 veya gram; "değiştir" (o gün başka yemek çıktıysa; önce aynı tür),
     "menüde olmayan ekle", KYK Al Götür paketleri.
   - Başka yerden: tek arama (benim yiyeceklerim → dışarıda listesi → yemekhane veritabanı → genel liste), barkod
-    (Open Food Facts; yoksa etiketten 100 g değerleri, hatırlanır), yazı + foto (Tavily ile internette resmi değer aranır,
-    Gemini hesaplar; "🏠 Ev yemeği" seçilince arama atlanır, ev porsiyonuyla tahmin edilir; sonuç düzeltilip kaydedilir), kayıtlı öğünler. Sık yenenler en üstte (kullanım sayısı, 30 günde yarılanır).
+    (Open Food Facts; yoksa etiketten 100 g değerleri, hatırlanır), ambalajlı ürün (adla: Open Food Facts + Tavily ile
+    Migros, A101, FatSecret… aynı anda; listeden seçilir, Gemini kullanılmaz), yazı + foto (önce ambalajlı ürün siteleri,
+    sonra Tavily ile resmi değer aranır, en son Gemini hesaplar; Gemini yoğunsa ya da gecikirse başka modele geçilir; "🏠 Ev yemeği" seçilince arama atlanır, ev porsiyonuyla tahmin edilir; sonuç düzeltilip kaydedilir), kayıtlı öğünler. Sık yenenler en üstte (kullanım sayısı, 30 günde yarılanır).
 - **Menü:** üstte üç sekme (KYK Kahvaltı · SAÜ Yemek · KYK Akşam; ilk açılışta saate göre), altta seçilen menü:
   tipik tabak kalorisi ve protein/karbonhidrat/yağ dağılımı (SAÜ'de Normal/Diyet), yemek listesi. "Veya" grupları
   bir arada ("İkisinden biri"), su/ekmek en altta; kalorisinin ≥%30'u proteinden gelen yemekte **protein**, grubun
@@ -116,6 +117,7 @@ Alt sekmeler: **Yemek · Menü · Spor · Regl · Ayarlar**.
 | `js/search.js`, `js/outside-foods.js`, `js/foods.js` | Birleşik arama, dışarıda yenenler listesi, genel liste + tahmin |
 | `js/push.js`, `scripts/send-push.mjs` | Bildirimler: telefonda abonelik, GitHub'dan sinyal gönderme (akşam özeti, ilaç) |
 | `scripts/med-due.mjs` | İlaç bildirimi: şu an gönderilecek saatleri bulur |
+| `js/products.js` | Ambalajlı ürün: kalori sitelerinde arama, besin tablosunu okuma ve doğrulama (site listesi: `SITES`) |
 | `js/gemini.js`, `js/websearch.js`, `js/barcode.js`, `js/vendor/zxing.min.js` | Yazı/foto tahmini, internet araması (Tavily), barkod okuma (ZXing, Apache-2.0) |
 | `sw.js`, `manifest.webmanifest`, `icons/` | Ana ekrana eklenme ve çevrimdışı çalışma |
 | `scripts/fetch-menus.mjs` | Menüleri çeker → `data/menu.json` (KYK: kepce.org, yedek kykyemek.com) |
@@ -159,7 +161,8 @@ node scripts/test-meds.mjs         # ilaç hatırlatması testleri
 - **Üniversite menüsü** `menu.sabis.sakarya.edu.tr/Home/GetirGunlukMenu` adresinden alınır.
 - GitHub, 60 gün boyunca hiç işlem görmeyen depolarda zamanlanmış görevleri kapatabilir. Menüler gelmemeye başlarsa
   depodaki **Actions** sekmesinden görevi yeniden etkinleştir.
-- Arayüz değişikliklerinden sonra `sw.js` içindeki `CACHE` sürümünü artırmak iyi olur (şu an `kalori-v25`).
+- `index.html`, `js/`, `styles.css` ya da `icons/` değişince `sw.js` içindeki `CACHE` sürümünü (şu an `kalori-v26`) ve
+  Ayarlar'ın altındaki sürüm yazısını **mutlaka** artır: telefon bu dosyaları önbellekten açar, sürüm artmazsa değişiklik gelmez.
 - **Porsiyonlar:** KYK için GSB'nin resmi gramaj listesi (`data/kyk-gramaj.json`; kaynak: kepce açık kaynak
   projesindeki İstanbul İl Müdürlüğü listesi, gramajları Bakanlık belirler). SAÜ resmi gramaj yayımlamıyor; SAÜ
   sitesindeki değerlerden yemek türü başına ortanca oranla kalibre edildi (raporda tablo var).

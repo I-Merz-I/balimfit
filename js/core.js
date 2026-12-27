@@ -145,7 +145,8 @@ export function setView(view) {
   document.body.dataset.view = view;
   $$(".view").forEach((v) => (v.hidden = v.dataset.view !== view));
   $$(".tab").forEach((t) => t.classList.toggle("active", t.dataset.tab === view));
-  window.scrollTo({ top: 0 });
+  $("#scroller").scrollTop = 0;
+  $$("form[data-dirty]").forEach((f) => delete f.dataset.dirty); // yarım kalan ayar formları kayıtlı hâline döner
   render();
 }
 

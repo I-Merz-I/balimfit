@@ -3,6 +3,8 @@
 // ücretsiz anahtarın kullanamadığı model atlanır, çalışan ilk model saklanır.
 import * as db from "./db.js";
 import { webSearch } from "./websearch.js";
+import { findProducts, productsText, productWords, splitItems } from "./products.js";
+import { searchAll } from "./search.js";
 
 const API = "https://generativelanguage.googleapis.com/v1beta";
 const FALLBACK_MODELS = ["gemini-2.5-flash", "gemini-2.0-flash"];
@@ -10,17 +12,17 @@ const FALLBACK_MODELS = ["gemini-2.5-flash", "gemini-2.0-flash"];
 export const getKey = () => db.getSetting("geminiKey", "");
 export const setKey = (k) => db.setSetting("geminiKey", String(k || "").trim());
 
-async function call(path, key, body) {
+async function call(path, key, body, ms = 60000) {
   let res;
   try {
     res = await fetch(`${API}/${path}`, {
       method: body ? "POST" : "GET",
       headers: { "x-goog-api-key": key, ...(body ? { "Content-Type": "application/json" } : {}) },
       body: body ? JSON.stringify(body) : undefined,
-      signal: AbortSignal.timeout(body ? 120000 : 20000), // takılıp kalmasın
+      signal: AbortSignal.timeout(body ? ms : 10000), // takılıp kalmasın
     });
   } catch (e) {
-    const err = new Error(e.name === "TimeoutError" ? "Gemini çok uzun sürdü (2 dk); tekrar dene." : "Gemini'ye bağlanılamadı; internetini kontrol et.");
+    const err = new Error(e.name === "TimeoutError" ? "Gemini zamanında cevap vermedi; biraz sonra tekrar dene." : "Gemini'ye bağlanılamadı; internetini kontrol et.");
     err.status = 0;
     err.detail = e.message;
     throw err;
@@ -28,7 +30,7 @@ async function call(path, key, body) {
   const json = await res.json().catch(() => ({}));
   if (!res.ok) {
     const msg = json?.error?.message || `HTTP ${res.status}`;
-    const err = new Error(res.status === 400 && /api key/i.test(msg) ? "Gemini anahtarı geçersiz." : res.status === 429 ? "Gemini kotası doldu; biraz sonra tekrar dene." : `Gemini hatası: ${msg}`);
+    const err = new Error(res.status === 400 && /api key/i.test(msg) ? "Gemini anahtarı geçersiz." : res.status === 429 ? "Gemini'nin ücretsiz hakkı doldu; biraz sonra tekrar dene." : res.status === 503 ? "Gemini şu an çok yoğun; birkaç dakika sonra tekrar dene." : `Gemini hatası: ${msg}`);
     err.status = res.status;
     err.detail = msg;
     throw err;
@@ -74,7 +76,7 @@ export async function pickModel(key, { refresh = false } = {}) {
 /**
  * Yardımcı modeller (ağır model Hydrogen ücretsiz katmanda 1–2 dk sürebiliyor):
  *  lite: Flash-Lite — resmi değer bulunduğunda (iş yalnızca tablodan okumak), düşük düşünme
- *  mid:  Flash (lite olmayan) — tahmin gerektiğinde "Hızlı" modda, en yüksek düşünme
+ *  mid:  Flash (lite olmayan) — tahmin gerektiğinde "Hızlı" modda, orta düşünme
  */
 const TIERS = {
   lite: (list) => list.find((m) => /flash-lite/.test(m) && !/preview/.test(m)) || list.find((m) => /flash-lite/.test(m)) ||
@@ -92,34 +94,9 @@ async function pickTierModel(key, tier) {
   return m;
 }
 
-/** Yardımcı modelle gönder; olmazsa (model yok / kota) ana modele düş. Döner { json, model } */
-async function generateTier(key, body, tier, level) {
-  const model = await pickTierModel(key, tier);
-  if (model) {
-    const path = `models/${model}:generateContent`;
-    try {
-      try {
-        return { json: await call(path, key, { ...body, generationConfig: { ...body.generationConfig, thinkingConfig: thinkingFor(model, level) } }), model };
-      } catch (err) {
-        if (err.status === 400 && /thinking/i.test(err.detail ?? "")) return { json: await call(path, key, body), model };
-        throw err;
-      }
-    } catch (err) {
-      if (err.status === 401 || (err.status === 400 && /api key/i.test(err.detail ?? ""))) throw err;
-      console.warn("Yardımcı model olmadı, ana modele geçiliyor:", model, err.status, err.detail);
-      if (tryNext(err)) {
-        await db.setSetting(tierKey(tier), null);
-        await db.setSetting(`${tierKey(tier)}Off`, Date.now() + 24 * 60 * 60 * 1000); // bu anahtarda yok/kotasız: 1 gün deneme
-      }
-    }
-  }
-  return generate(key, body, level);
-}
-
-/** Bu hata başka bir modeli denemeyi gerektiriyor mu? (model yok / ücretsiz kotası 0 / özelliği desteklemiyor) */
-const tryNext = (err) =>
-  err.status === 404 || err.status === 403 ||
-  (err.status === 429 && /limit: ?0\b|free.?tier/i.test(err.detail ?? ""));
+/** Model bu anahtarla hiç kullanılamıyor (yok / izin yok / ücretsiz hakkı 0) */
+const unusable = (err) => err.status === 404 || err.status === 403 || (err.status === 429 && /limit: ?0\b/i.test(err.detail ?? ""));
+const badKey = (err) => err.status === 401 || (err.status === 400 && /api key/i.test(err.detail ?? ""));
 
 const SCHEMA = {
   type: "OBJECT",
@@ -183,52 +160,68 @@ function clean(v) {
   return s.length > 120 ? s.slice(0, 120) : s;
 }
 
-/**
- * En yüksek düşünme seviyesiyle gönder; model bu ayarı tanımıyorsa (400) ayarsız tekrar dene.
- * Döner { json, model }
- */
-async function generate(key, body, level = "high") {
-  const model = await pickModel(key);
-  const thinking = { ...body, generationConfig: { ...body.generationConfig, thinkingConfig: thinkingFor(model, level) } };
+/** Düşünme ayarı: "high" dikkatli tahmin, "medium" hızlı tahmin, "low" yalnızca hazır tablodan okumak */
+const BUDGET = { low: 1024, medium: 8192, high: 24576 };
+const thinkingFor = (model, level) => (/^gemini-2\.5/.test(model) ? { thinkingBudget: BUDGET[level] } : { thinkingLevel: level });
+
+/** Tek model, süre sınırıyla; düşünme ayarını tanımıyorsa (400) ayarsız */
+async function callModel(key, body, model, level, ms) {
+  const path = `models/${model}:generateContent`;
   try {
-    return await generateRaw(key, thinking);
+    return await call(path, key, { ...body, generationConfig: { ...body.generationConfig, thinkingConfig: thinkingFor(model, level) } }, ms);
   } catch (err) {
-    if (err.status === 400 && /thinking/i.test(err.detail ?? "")) return generateRaw(key, body);
+    if (err.status === 400 && /thinking/i.test(err.detail ?? "")) return call(path, key, body, ms);
     throw err;
   }
 }
 
-/**
- * Düşünme ayarı. "high": en yüksek (Gemini 2.5'te bütçe 24.576, 3 ve sonrasında seviye "high") — tahmin gerekirken.
- * "low": resmi değer zaten bulunduğunda (iş yalnızca tablodan okumak; çok daha hızlı).
- */
-const thinkingFor = (model, level) =>
-  /^gemini-2\.5/.test(model) ? { thinkingBudget: level === "low" ? 1024 : 24576 } : { thinkingLevel: level };
+/** Denenecek modeller [katman, düşünme, süre]. Yoğunluk, kota ya da gecikmede beklemeden sıradaki modele geçilir. */
+const PLANS = {
+  tablo: [["lite", "low", 20000], ["mid", "low", 20000]],
+  hizli: [["mid", "medium", 25000], ["lite", "low", 20000]],
+  dikkatli: [["main", "high", 120000], ["mid", "medium", 25000], ["lite", "low", 20000]],
+};
 
-/** İsteği saklanan modelle gönder; model kullanılamıyorsa sıradakileri dene. Döner { json, model } */
-async function generateRaw(key, body) {
-  let model = await pickModel(key);
-  try {
-    return { json: await call(`models/${model}:generateContent`, key, body), model };
-  } catch (err) {
-    if (!tryNext(err)) throw err;
-    let last = err;
-    const tried = new Set([model]);
-    for (const m of (await candidates(key).catch(() => FALLBACK_MODELS)).filter((x) => !tried.has(x)).slice(0, 5)) {
-      try {
-        const json = await call(`models/${m}:generateContent`, key, body);
+/** Plandaki modelleri sırayla dene; hiçbiri olmazsa anahtarın öteki modellerinden en çok 3'ünü. Döner { json, model } */
+async function runPlan(key, body, plan, onStep) {
+  const tried = new Set();
+  let last = null;
+  const attempt = async (model, level, ms) => {
+    tried.add(model);
+    try {
+      return { json: await callModel(key, body, model, level, ms), model };
+    } catch (err) {
+      if (badKey(err)) throw err;
+      console.warn("Gemini modeli olmadı:", model, err.status, err.detail);
+      last = err;
+      return null;
+    }
+  };
+  for (const [tier, level, ms] of PLANS[plan]) {
+    const model = tier === "main" ? await pickModel(key) : await pickTierModel(key, tier);
+    if (!model || tried.has(model)) continue;
+    if (last) onStep("Gemini yoğun, başka model deneniyor…");
+    const r = await attempt(model, level, ms);
+    if (r) return r;
+    if (tier === "main") {
+      if (unusable(last)) await db.setSetting("geminiModel", null);
+    } else if (unusable(last) || last.status === 429) {
+      // Model yoksa 1 gün, hakkı dolduysa 1 saat deneme
+      await db.setSetting(tierKey(tier), null);
+      await db.setSetting(`${tierKey(tier)}Off`, Date.now() + (unusable(last) ? 24 : 1) * 60 * 60 * 1000);
+    }
+  }
+  if (!last || unusable(last) || last.status === 429) {
+    onStep("Başka model deneniyor…");
+    for (const m of (await candidates(key).catch(() => FALLBACK_MODELS)).filter((x) => !tried.has(x)).slice(0, 3)) {
+      const r = await attempt(m, "low", 20000);
+      if (r) {
         await db.setSetting("geminiModel", m);
-        return { json, model: m };
-      } catch (e) {
-        last = e;
-        if (!tryNext(e)) {
-          await db.setSetting("geminiModel", m); // model erişilebilir; sorun isteğin biçiminde
-          throw e;
-        }
+        return r;
       }
     }
-    throw last;
   }
+  throw last ?? new Error("Gemini'de kullanılabilir model bulunamadı.");
 }
 
 /**
@@ -245,7 +238,22 @@ Bu bir EV YEMEĞİ: marka ya da işletme değeri arama. Türk ev usulü tarife v
 (ör. 1 kepçe sulu yemek ≈ 200–250 g, 1 yemek kaşığı pilav ≈ 20–25 g, 1 dilim ekmek ≈ 25–30 g). Yağ belirtilmemişse
 ev usulü orta yağ say. "source" alanına "tahmin (ev yemeği)" yaz.`;
 
-export async function estimateFood({ text, place, imageFile, onStep = () => {} }) {
+/** Markasız, genel bir yiyecek mi? (uygulamanın kendi yemek listelerinde aynı sözcüklerle var) */
+export const isGenericFood = async (q) => (await searchAll(productWords(q).join(" "), { myFoods: [], limit: 1 })).length > 0;
+
+/** Yazıdaki her kalem için sitelerdeki en yakın ürünler; hepsi bulunduysa complete */
+async function productFacts(text) {
+  const items = [];
+  for (const q of splitItems(text).slice(0, 5)) if (!(await isGenericFood(q))) items.push(q); // "ayran", "mercimek çorbası" paketli ürün sayılmaz
+  if (!items.length) return null;
+  // Site araması (Tavily hakkı) yalnızca tek kalemde; çok kalemde ücretsiz Open Food Facts, kalanına genel arama
+  const lists = await Promise.all(items.map((q) => findProducts(q, { sites: items.length === 1 }).then((r) => r.items.filter((x) => x.strong).slice(0, 3))));
+  const all = lists.flat();
+  if (!all.length) return null;
+  return { text: productsText(all), sources: [...new Set(all.map((x) => x.site))], complete: lists.every((l) => l.length) };
+}
+
+export async function estimateFood({ text, place, imageFile, skipProducts = false, onStep = () => {} }) {
   const key = await getKey();
   if (!key) throw new Error("Önce Ayarlar'dan Gemini anahtarını gir.");
   const home = isHomeMeal(text, place);
@@ -253,11 +261,23 @@ export async function estimateFood({ text, place, imageFile, onStep = () => {} }
   if (imageFile) parts.push({ inline_data: { mime_type: "image/jpeg", data: await imageToBase64(imageFile) } });
   // 1) İnternet araması (Tavily, ücretsiz): bulunan sayfa alıntıları istemle birlikte Gemini'ye verilir
   let sources = [], search = home ? "ev" : "yok", searchLog = [], official = null; // search: ok | sonucyok | anahtaryok | ev | hata: …
-  if (text && !home) {
+  // 0) Ambalajlı ürünler: kalori yazan sitelerden (her kalem bulunduysa genel aramaya gerek yok)
+  let found = null;
+  if (text && !home && !place && !skipProducts) {
+    onStep("Kalori yazan sitelere bakılıyor…");
+    found = await productFacts(text).catch(() => null);
+    if (found) parts[0].text += `\n\nKalori sitelerindeki etiket değerleri (100 g/ml için; yenen miktara göre hesapla, "source" alanına sitenin adını yaz):\n${found.text}`;
+    if (found?.complete) {
+      search = "ok";
+      sources = found.sources;
+      official = found.sources[0];
+    }
+  }
+  if (text && !home && !official) {
     try {
       onStep("İnternette aranıyor…");
       const r = await webSearch(text, place, onStep);
-      sources = r.sources.slice(0, 4);
+      sources = [...new Set([...(found?.sources ?? []), ...r.sources])].slice(0, 4);
       official = r.official;
       if (r.count && r.text) {
         search = "ok";
@@ -275,15 +295,13 @@ export async function estimateFood({ text, place, imageFile, onStep = () => {} }
   }
 
   // 2) Kalıplı (şemalı) istek: kalemleri JSON olarak çıkar
-  onStep(official ? "Resmi değer bulundu, hesaplanıyor…" : "Tahmin ediliyor (en yüksek düşünme)…");
+  onStep(official ? "Değerler bulundu, hesaplanıyor…" : "Yapay zekâ tahmin ediyor…");
   const req = {
     contents: [{ role: "user", parts }],
     generationConfig: { responseMimeType: "application/json", responseSchema: SCHEMA, temperature: 0.2 },
   };
   const careful = (await db.getSetting("aiMode", "hizli")) === "dikkatli";
-  const { json, model } = official ? await generateTier(key, req, "lite", "low")
-    : careful ? await generate(key, req, "high")
-    : await generateTier(key, req, "mid", "high");
+  const { json, model } = await runPlan(key, req, official ? "tablo" : careful ? "dikkatli" : "hizli", onStep);
   const textOut = textOf(json?.candidates?.[0]);
   let data;
   try {

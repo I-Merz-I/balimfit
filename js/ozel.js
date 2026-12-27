@@ -13,15 +13,9 @@ import {
 const KEY = "ozel";
 const SEEN = "ozelGoruldu"; // { hedef: tarih, kilo: n, gun: { tarih: [id] }, notGizle: tarih }
 
-let cache = null;
-export async function loadOzel() {
-  cache ??= normalizeOzel(await db.getSetting(KEY, null));
-  return cache;
-}
-async function saveOzel(o) {
-  cache = normalizeOzel(o);
-  await db.setSetting(KEY, cache);
-}
+// Her seferinde veritabanından okunur: yedek yüklenince ya da veriler silinince eski notlar kalmasın
+export const loadOzel = async () => normalizeOzel(await db.getSetting(KEY, null));
+const saveOzel = (o) => db.setSetting(KEY, normalizeOzel(o));
 const getSeen = async () => ({ gun: {}, ...(await db.getSetting(SEEN, {})) });
 const setSeen = (s) => db.setSetting(SEEN, s);
 
@@ -138,8 +132,8 @@ export async function ozelCheck(stats) {
 
     const profile = state.profile ?? {};
     const lost = kgLost(await db.allWeights(), profile.startWeight);
-    if (seen.kilo == null || lost < seen.kilo) {
-      seen.kilo = lost; // ilk açılışta (ya da kilo geri gelince) sessizce başlangıç al
+    if (seen.kilo == null) {
+      seen.kilo = lost; // ilk açılışta sessizce başlangıç al; kilo oynayınca geri alınmaz (aynı kg iki kez kutlanmaz)
       await setSeen(seen);
     } else if (lost > seen.kilo) {
       queue.push({ emoji: "🎉", title: `${lost} kg gitti!`, sub: "Seninle gurur duyuyorum", msg: noteFor(o.notes.kilo, today, lost) || "", mark: (s) => (s.kilo = lost) });

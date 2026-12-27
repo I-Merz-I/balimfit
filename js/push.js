@@ -16,14 +16,14 @@ function keyBytes(b64) {
 
 export async function currentSubscription() {
   if (!pushSupported()) return null;
-  const reg = await navigator.serviceWorker.ready;
-  return reg.pushManager.getSubscription();
+  const reg = await navigator.serviceWorker.getRegistration(); // ready, kurulum bitmeden hiç dönmez: Ayarlar takılı kalır
+  return (await reg?.pushManager.getSubscription()) ?? null;
 }
 
 /** İzin iste, abone ol; GitHub sırrına yapıştırılacak abonelik metnini döndür */
 export async function enablePush() {
   const perm = await Notification.requestPermission();
-  if (perm !== "granted") throw new Error("Bildirim izni verilmedi. iPhone Ayarlar → Bildirimler → Kalori'den açabilirsin.");
+  if (perm !== "granted") throw new Error("Bildirim izni verilmedi. iPhone Ayarlar → Bildirimler → BalımFit'ten açabilirsin.");
   const reg = await navigator.serviceWorker.ready;
   const sub = (await reg.pushManager.getSubscription()) ||
     (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(VAPID_PUBLIC) }));

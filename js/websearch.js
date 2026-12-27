@@ -9,12 +9,12 @@ export const getSearchKey = () => db.getSetting("tavilyKey", "");
 
 const NUM_LINE = /kcal|kalori|enerji|calor|protein|karbonhidrat|yağ|\bkj\b/i;
 const lines = (raw) => String(raw ?? "").split(/\n+/).map((l) => l.trim()).filter(Boolean);
-const fold = (t) => String(t ?? "").toLocaleLowerCase("tr").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ı/g, "i");
+export const fold = (t) => String(t ?? "").toLocaleLowerCase("tr").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ı/g, "i");
 
 const STOP = new Set(["yedim", "yedik", "ictim", "bir", "iki", "tane", "adet", "ile", "menu", "menusu", "kalori", "buyuk", "kucuk", "orta", "boy", "yarim", "porsiyon"]);
 
 /** Yazıdaki ürün sözcükleri ("popeyesten" → "popeyes") */
-function wordsOf(text) {
+export function wordsOf(text) {
   return [...new Set(fold(text).split(/[^a-z0-9]+/)
     .map((w) => (w.length >= 7 ? w.replace(/(?:d|t)(?:e|a)n$/, "") : w))
     .filter((w) => w.length >= 3 && !STOP.has(w)))];
@@ -36,8 +36,8 @@ function nutritionLines(raw, max) {
   return out.trim();
 }
 
-const tokens = (l) => fold(l).split(/[^a-z0-9]+/).filter(Boolean);
-const same = (tok, w) => tok === w || (w.length >= 4 && tok.length >= 4 && (tok.startsWith(w) || w.startsWith(tok)));
+export const tokens = (l) => fold(l).split(/[^a-z0-9]+/).filter(Boolean);
+export const same = (tok, w) => tok === w || (w.length >= 4 && tok.length >= 4 && (tok.startsWith(w) || w.startsWith(tok)));
 
 /**
  * Uzun sayfada ürünün geçtiği yeri bul ve oradan sonraki ~45 satırı al (besin tablosu genelde ürün adının altında).
@@ -96,7 +96,7 @@ function brandSite(h, text, place) {
   return false;
 }
 
-const host = (u) => {
+export const host = (u) => {
   try {
     return new URL(u).hostname.replace(/^www\./, "");
   } catch {
@@ -134,7 +134,7 @@ async function rememberNutriPage(url) {
   await db.setSetting("nutriPages", m);
 }
 
-async function readPage(url, { links = false } = {}) {
+export async function readPage(url, { links = false, timeout = links ? 15000 : 30000 } = {}) {
   if (!links) {
     const hit = await cachedPage(url);
     if (hit) return hit;
@@ -142,14 +142,15 @@ async function readPage(url, { links = false } = {}) {
   // Taze okuma (X-No-Cache): Jina'nın önbelleğindeki kopya bazen JavaScript çalışmadan alınmış oluyor (tablo yok).
   // Bağlantı listesi için onun önbelleği yeterli (menü bağlantıları JavaScript'siz de var) ve çok daha hızlı.
   const headers = links ? { Accept: "text/plain", "X-With-Links-Summary": "true" } : { Accept: "text/plain", "X-No-Cache": "true" };
-  const res = await fetch(`https://r.jina.ai/${url}`, { headers, signal: AbortSignal.timeout(links ? 15000 : 30000) });
+  const res = await fetch(`https://r.jina.ai/${url}`, { headers, signal: AbortSignal.timeout(timeout) });
   if (!res.ok) throw new Error(`Jina ${res.status}`);
   const text = await res.text();
   if (!links && hasKcal(text)) await savePage(url, text);
   return text;
 }
 
-const hasKcal = (t) => /\d[\d.,]*\s*(?:kcal|kalori)\b/i.test(t);
+// "543 kcal" ya da tablo: "Enerji (kcal) | 543"
+const hasKcal = (t) => /\d[\d.,]*\s*(?:kcal|kalori)\b|kcal\s*\)?[\s|:]*\d/i.test(t);
 const NUTRI_LINK = /besin|beslenme|nutrition|kalori|calorie|alerjen|allergen/i;
 const sameUrl = (a, b) => String(a).replace(/\/$/, "") === String(b).replace(/\/$/, "");
 
@@ -187,7 +188,8 @@ const firstHit = (promises) =>
 
 /**
  * Markanın sayfasını oku. Aynı anda sitenin besin değerleri sayfası da aranır ve okunur (sırayla değil);
- * hangisinde ürünün kalorisi önce çıkarsa o alınır. En fazla 40 sn.
+ * hangisinde ürünün kalorisi önce çıkarsa o alınır. En fazla 25 sn;
+ * daha uzun süren okuma arkada tamamlanıp saklanır, aynı markaya ikinci soruda hazır olur.
  */
 async function readOfficial(url, words) {
   const known = (await nutriPages())[host(url)];
@@ -199,7 +201,7 @@ async function readOfficial(url, words) {
     if (r) await rememberNutriPage(link);
     return r;
   })();
-  const timeout = new Promise((r) => setTimeout(() => r(null), 40000));
+  const timeout = new Promise((r) => setTimeout(() => r(null), 25000));
   return Promise.race([firstHit([main, viaLink]), timeout]);
 }
 
@@ -210,40 +212,23 @@ async function knownPageFor(text, place) {
 }
 
 /**
- * webSearch(text, place) → { text: Gemini'ye verilecek alıntılar, sources: [site], count }
+ * Tavily isteği → sonuç listesi. Anahtar yoksa err.noKey.
  * Hata: err.status (401 anahtar, 432/433 aylık hak bitti, 429 hız sınırı)
  */
-export async function webSearch(text, place, onStep = () => {}) {
+export async function tavily(body, ms = 15000) {
   const key = await getSearchKey();
   if (!key) {
     const e = new Error("Tavily anahtarı yok");
     e.noKey = true;
     throw e;
   }
-  const words = wordsOf(text);
-  // Bu marka daha önce bulunduysa: arama yapmadan kayıtlı besin sayfasına bak (hızlı, Tavily hakkı harcanmaz)
-  const known = await knownPageFor(text, place);
-  if (known) {
-    onStep(`${host(known)} (kayıtlı besin sayfası) okunuyor…`);
-    const r = await tryPage(known, words).catch(() => null);
-    if (r) return { text: `[resmi site, sayfanın tamamından] ${host(known)} — ${known}\n${r.part}`, sources: [host(known)], count: 1, official: host(known) };
-  }
-  const query = `${text}${place && !/dışarı/i.test(place) ? ` ${place}` : ""} kalori besin değerleri`.slice(0, 380);
   let res;
   try {
     res = await fetch(API, {
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      signal: AbortSignal.timeout(15000), // cevap gelmezse aramasız devam
-      body: JSON.stringify({
-        query,
-        search_depth: "advanced",
-        chunks_per_source: 3,
-        max_results: 6,
-        include_answer: false,
-        include_raw_content: "text",
-        country: "turkey",
-      }),
+      signal: AbortSignal.timeout(ms), // cevap gelmezse aramasız devam
+      body: JSON.stringify({ include_answer: false, country: "turkey", ...body }),
     });
   } catch (err) {
     throw new Error(err.name === "TimeoutError" ? "Tavily zamanında cevap vermedi" : "Tavily'ye bağlanılamadı");
@@ -260,7 +245,23 @@ export async function webSearch(text, place, onStep = () => {}) {
     e.status = res.status;
     throw e;
   }
-  const results = (json.results ?? []).filter((r) => r.url);
+  return (json.results ?? []).filter((r) => r.url);
+}
+
+/**
+ * webSearch(text, place) → { text: Gemini'ye verilecek alıntılar, sources: [site], count }
+ */
+export async function webSearch(text, place, onStep = () => {}) {
+  const words = wordsOf(text);
+  // Bu marka daha önce bulunduysa: arama yapmadan kayıtlı besin sayfasına bak (hızlı, Tavily hakkı harcanmaz)
+  const known = await knownPageFor(text, place);
+  if (known) {
+    onStep(`${host(known)} (kayıtlı besin sayfası) okunuyor…`);
+    const r = await tryPage(known, words).catch(() => null);
+    if (r) return { text: `[resmi site, sayfanın tamamından] ${host(known)} — ${known}\n${r.part}`, sources: [host(known)], count: 1, official: host(known) };
+  }
+  const query = `${text}${place && !/dışarı/i.test(place) ? ` ${place}` : ""} kalori besin değerleri`.slice(0, 380);
+  const results = await tavily({ query, search_depth: "advanced", chunks_per_source: 3, max_results: 6, include_raw_content: "text" });
   const blocks = results.map((r, i) => {
     const body = [r.content, excerpt(r.raw_content, words, 1500, host(r.url))].filter(Boolean).join("\n").slice(0, 2000);
     return `[${i + 1}] ${host(r.url)} — ${r.title ?? ""}\n${body}`;

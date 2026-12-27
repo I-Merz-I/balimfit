@@ -4,7 +4,8 @@
 import * as db from "./db.js";
 import { $, esc, state, mealLabel, fmtNum, fmtMacros, parseNum, toast, render, openModal, closeModal } from "./core.js";
 import { searchAll, ORIGIN_LABEL } from "./search.js";
-import { estimateFood, getKey, isHomeMeal } from "./gemini.js";
+import { estimateFood, getKey, isGenericFood, isHomeMeal } from "./gemini.js";
+import { findProducts, splitItems } from "./products.js";
 import { startScanner, lookupBarcode } from "./barcode.js";
 
 let openSheet = () => {};
@@ -40,6 +41,7 @@ export async function renderAdd() {
 }
 
 const ICO_AI = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l1.9 4.6 4.6 1.9-4.6 1.9L12 16.5l-1.9-4.6L5.5 10l4.6-1.9z"/><path d="M18.5 15.5l.8 1.9 1.9.8-1.9.8-.8 1.9-.8-1.9-1.9-.8 1.9-.8z"/></svg>';
+const ICO_PK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/></svg>';
 const ICO_MN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>';
 
 export const myItem = (f) => ({ name: f.name, place: f.place, kcal: f.kcal, p: f.p, c: f.c, f: f.f, portion: f.portion, origin: "my", myId: f.id, per100: f.per100, servingG: f.servingG, packageG: f.packageG, barcode: f.barcode });
@@ -66,6 +68,7 @@ async function runSearch() {
   $("#addLists").hidden = true;
   $("#searchResults").innerHTML =
     res.map((it, i) => rowHtml(it, `data-res="${i}"`)).join("") +
+    `<li><button data-pkg-q="1"><span class="lico pk">${ICO_PK}</span><span class="name">"${esc(q)}" ambalajlı ürün<span class="portion">Market ve kalori sitelerindeki etiket değerleri</span></span><span class="chev">›</span></button></li>` +
     `<li><button data-ai-q="1"><span class="lico ai">${ICO_AI}</span><span class="name">"${esc(q)}" için yapay zekâya sor<span class="portion">Bulamadıysan kalori ve makroları tahmin eder</span></span><span class="chev">›</span></button></li>` +
     `<li><button data-manual-q="1"><span class="lico mn">${ICO_MN}</span><span class="name">"${esc(q)}" elle gir<span class="portion">Kaloriyi sen yazarsın</span></span><span class="chev">›</span></button></li>`;
 }
@@ -233,9 +236,67 @@ function openLabelForm(code, found, note) {
   });
 }
 
+// ---------- ambalajlı ürün (kalori yazan siteler) ----------
+
+const productRow = (x, i) => `<li><button type="button" class="pick" data-prod="${i}"><span class="name">${esc(x.name)}
+  <span class="sub">${esc([x.site, `100 g: ${fmtNum(x.per100.kcal)} kcal`, x.noMacros ? "makrolar yok" : ""].filter(Boolean).join(" · "))}</span></span>
+  <span class="kcal">${x.servingG ? `${fmtNum((x.per100.kcal * x.servingG) / 100)}<small> kcal<br>${fmtNum(x.servingG)} g</small>` : ""}</span><span class="chev" aria-hidden="true">›</span></button></li>`;
+
+const PROBLEM = {
+  anahtaryok: "Market siteleri için Ayarlar'a Tavily anahtarı gerekiyor; yalnızca Open Food Facts'e bakıldı.",
+};
+
+/** Bulunan ürünleri kutuya yaz; dokununca kaç gram yendiği sorulur */
+function showProducts(box, text, items, { problem, waiting, onAI }) {
+  box.innerHTML = `
+    ${items.length ? `<p class="small muted">Hangisi? Dokun, sonra ne kadar yediğini yaz.</p><ul class="mlist prods">${items.map(productRow).join("")}</ul>` : ""}
+    ${waiting ? `<p class="small muted"><span class="spinner"></span> Market sitelerine de bakılıyor…</p>` : ""}
+    ${!items.length && !waiting ? `<p>"${esc(text)}" kalori sitelerinde bulunamadı. Marka adını da yazmayı dene (ör. "Eti Karam").</p>` : ""}
+    ${problem && !waiting ? `<p class="small muted">${esc(PROBLEM[problem] ?? problem)}</p>` : ""}
+    ${waiting ? "" : `<button type="button" class="btn prod-ai">${items.length ? "Hiçbiri değil, yapay zekâ hesaplasın" : "Yapay zekâ hesaplasın"}</button>`}`;
+  box.querySelectorAll("[data-prod]").forEach((b) => (b.onclick = () => {
+    const x = items[Number(b.dataset.prod)];
+    const food = { name: x.name, per100: x.per100, servingG: x.servingG, packageG: x.packageG };
+    openAmountModal(food, (g, label) => addPer100(food, g, label));
+  }));
+  box.querySelector(".prod-ai")?.addEventListener("click", onAI);
+}
+
+/** Arama kutusundaki yazıyı ambalajlı ürün olarak ara */
+function openProducts(q) {
+  openModal({
+    title: "Ambalajlı ürün",
+    full: true,
+    html: `
+      <form class="prod-form" id="prodForm"><input type="search" class="inp" name="q" value="${esc(q)}" placeholder="Marka ve ürün: Eti Karam" autocomplete="off" enterkeyhint="search" />
+        <button class="btn primary" type="submit">Ara</button></form>
+      <div id="prodOut"></div>`,
+    onMount: (root) => {
+      const f = root.querySelector("#prodForm");
+      const out = root.querySelector("#prodOut");
+      let seq = 0;
+      const run = async () => {
+        const text = f.q.value.trim();
+        if (!text) return toast("Ürünün adını yaz");
+        const s = ++seq;
+        const opts = { onAI: () => openAI(text, { skipProducts: true }) };
+        out.innerHTML = `<p><span class="spinner"></span> Kalori yazan sitelere bakılıyor…</p>`;
+        const r = await findProducts(text, { onPartial: (items) => s === seq && items.length && showProducts(out, text, items, { ...opts, waiting: true }) });
+        if (s === seq && out.isConnected) showProducts(out, text, r.items, { ...opts, problem: r.problem });
+      };
+      f.addEventListener("submit", (ev) => {
+        ev.preventDefault();
+        f.q.blur();
+        run();
+      });
+      run();
+    },
+  });
+}
+
 // ---------- yazı + foto (Gemini) ----------
 
-export function openAI(prefill = "", { pickOne = null, photo = false } = {}) {
+export function openAI(prefill = "", { pickOne = null, photo = false, skipProducts = false } = {}) {
   openModal({
     title: pickOne ? "Yapay zekâ ile bul" : "Yaz / fotoğraf çek",
     full: true,
@@ -246,7 +307,7 @@ export function openAI(prefill = "", { pickOne = null, photo = false } = {}) {
         <div class="chips ai-place"><button type="button" class="chip" data-home>🏠 Ev yemeği</button></div>`}
         <label>Fotoğraf (isteğe bağlı)<input type="file" name="photo" accept="image/*" /></label>
         <img class="photo-prev" id="aiPrev" hidden alt="" />
-        <button class="btn primary" type="submit">Tahmin et</button>
+        <button class="btn primary" type="submit">Hesapla</button>
       </form>
       <div id="aiOut"></div>`,
     onMount: async (root) => {
@@ -273,6 +334,7 @@ export function openAI(prefill = "", { pickOne = null, photo = false } = {}) {
         img.hidden = !file;
         if (file) img.src = URL.createObjectURL(file);
       });
+      f.text.addEventListener("input", () => (skipProducts = false)); // yazı değişti: siteler yeniden denensin
       f.addEventListener("submit", async (ev) => {
         ev.preventDefault();
         const text = f.text.value.trim();
@@ -289,7 +351,19 @@ export function openAI(prefill = "", { pickOne = null, photo = false } = {}) {
         const timer = setInterval(paint, 1000);
         try {
           const place = f.place?.value.trim() || "";
-          const r = await estimateFood({ text, place, imageFile, onStep: (msg) => { cur = msg; paint(); } });
+          // Tek bir ambalajlı ürün yazıldıysa yapay zekâya gerek yok: etiket değerini listeden seçtir
+          const tryProducts = !skipProducts && !pickOne && !imageFile && !place && !isHomeMeal(text, place);
+          if (tryProducts && splitItems(text).length === 1 && !(await isGenericFood(text))) {
+            cur = "Kalori yazan sitelere bakılıyor…";
+            paint();
+            const found = await findProducts(text);
+            if (!out.isConnected) return;
+            if (found.items.some((x) => x.strong)) {
+              clearInterval(timer);
+              return showProducts(out, text, found.items, { onAI: () => { skipProducts = true; btn.click(); } });
+            }
+          }
+          const r = await estimateFood({ text, place, imageFile, skipProducts, onStep: (msg) => { cur = msg; paint(); } });
           clearInterval(timer);
           showAIResult(out, r, place, pickOne);
         } catch (err) {
@@ -444,6 +518,7 @@ export function bindAdd(deps) {
     const b = ev.target.closest("button");
     if (!b) return;
     const q = $("#searchInput").value.trim();
+    if (b.dataset.pkgQ) return openProducts(q);
     if (b.dataset.aiQ) return openAI(q);
     if (b.dataset.manualQ) return openSheet({ mode: "add", name: q, kcalPer: null, qty: 1, meal: state.addMeal, source: "elle", place: "disarida" });
     const it = lastResults[Number(b.dataset.res)];

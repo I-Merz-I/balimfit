@@ -1,11 +1,13 @@
 // Service worker.
-// Uygulama dosyaları: önce ağ, ağ yoksa önbellek (güncellemeler hemen gelir, internet yokken de açılır).
+// Uygulama dosyaları (html/js/css): önbellekten, hep aynı sürüm birlikte. Yeni sürüm (CACHE adı değişince) arka planda
+// eksiksiz indirilir, sonra devreye girer; böylece yavaş internette eski ve yeni dosyalar karışmaz.
+// Veriler (data/): önce ağ, ağ yoksa önbellek. Bilgisayarda (localhost) uygulama dosyaları da önce ağdan gelir.
 // Hareket görselleri (free-exercise-db): önce önbellek (salonda internet olmasa da görünür).
 // Akşam bildirimi: GitHub Actions içeriksiz bir sinyal (push) gönderir; bildirim metni burada, telefondaki
 // kayıtlara bakılarak oluşturulur (kişisel veri telefondan çıkmaz).
 // İlaç bildirimi: sinyal yalnızca saati taşır ({type:"med", times:["21:00"]}); ilaç adları burada, telefondan okunur.
 
-const CACHE = "kalori-v25";
+const CACHE = "kalori-v27";
 const IMG_CACHE = "kalori-img-v1";
 const SHELL = [
   "./",
@@ -29,6 +31,7 @@ const SHELL = [
   "js/sport-week.js",
   "js/gemini.js",
   "js/websearch.js",
+  "js/products.js",
   "js/push.js",
   "js/barcode.js",
   "js/ozel.js",
@@ -47,7 +50,8 @@ const IMG_PREFIX = "https://raw.githubusercontent.com/yuhonas/free-exercise-db/"
 
 self.addEventListener("install", (ev) => {
   ev.waitUntil(
-    caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()),
+    // cache: "reload" → tarayıcının 10 dk'lık HTTP önbelleğindeki eski dosya alınmasın
+    caches.open(CACHE).then((c) => c.addAll(SHELL.map((u) => new Request(u, { cache: "reload" })))).then(() => self.skipWaiting()),
   );
 });
 
@@ -86,6 +90,10 @@ self.addEventListener("fetch", (ev) => {
   ev.respondWith(
     (async () => {
       const cache = await caches.open(CACHE);
+      if (location.hostname !== "localhost" && !url.pathname.includes("/data/")) {
+        const hit = await cache.match(req.mode === "navigate" ? "index.html" : req, { ignoreSearch: true });
+        if (hit) return hit;
+      }
       try {
         const res = await Promise.race([
           // her seferinde sunucuya sor (değişmediyse 304, hızlı); sayfa açılışı isteğine ayar verilemez
@@ -136,7 +144,10 @@ function readDb(fn) {
 const getReq = (store, op) => new Promise((res, rej) => { const r = op(store); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
 
 async function eveningSummary() {
-  const today = localISO();
+  // GitHub bildirimi saatlerce geciktirebiliyor: gece 05:00'ten önce gelirse biten günü özetle
+  const late = new Date().getHours() < 5;
+  const today = late ? daysAgoISO(1) : localISO();
+  const Day = late ? "Dün" : "Bugün";
   const data = await readDb(async (db) => {
     const names = [...db.objectStoreNames];
     if (!names.includes("entries") || !names.includes("settings")) return null;
@@ -145,9 +156,9 @@ async function eveningSummary() {
     const goal = (await getReq(tx.objectStore("settings"), (s) => s.get("todayGoal")))?.value ?? null;
     // spor hedefe son 7 günün ortalaması olarak eklenir (uygulamadaki exerciseFor ile aynı)
     const workouts = names.includes("workouts")
-      ? await getReq(tx.objectStore("workouts"), (s) => s.index("date").getAll(IDBKeyRange.bound(daysAgoISO(6), today)))
+      ? await getReq(tx.objectStore("workouts"), (s) => s.index("date").getAll(IDBKeyRange.bound(daysAgoISO(late ? 7 : 6), today)))
       : [];
-    return { entries, goal, workouts, missedMeds: await missedMedCount(db, today) };
+    return { entries, goal, workouts, missedMeds: await missedMedCount(db, today, late) };
   });
   if (!data) return { title: "BalımFit", body: "Bugünü kaydetmeyi unutma." };
   const { entries, goal, workouts, missedMeds } = data;
@@ -157,8 +168,8 @@ async function eveningSummary() {
   const meals = [...new Set(entries.map((e) => e.meal))];
   if (meals.length < 2) {
     return {
-      title: "Bugün kaydetmeyi unuttun mu?",
-      body: (meals.length ? `Bugün yalnızca ${MEAL_NAMES[meals[0]] ?? meals[0]} kaydedildi (${n0(kcal)} kcal).` : "Bugün hiç öğün kaydetmedin.") + medNote,
+      title: `${Day} kaydetmeyi unuttun mu?`,
+      body: (meals.length ? `${Day} yalnızca ${MEAL_NAMES[meals[0]] ?? meals[0]} kaydedildi (${n0(kcal)} kcal).` : `${Day} hiç öğün kaydetmedin.`) + medNote,
     };
   }
   // hedef: uygulama bugün açıldıysa o günün hedefi (spor dahil); değilse son bilinen hedef + son 7 günün spor ortalaması
@@ -171,7 +182,7 @@ async function eveningSummary() {
   }
   if (goal?.protein) body += ` · protein ${n0(protein)}/${n0(goal.protein)} g`;
   else if (protein) body += ` · protein ${n0(protein)} g`;
-  return { title: "Günün özeti", body: body + medNote };
+  return { title: late ? "Dünün özeti" : "Günün özeti", body: body + medNote };
 }
 
 async function showEvening() {
@@ -211,9 +222,9 @@ function readMeds(db, today) {
 }
 
 /** Akşam özeti için: bugün saati 30 dk'dan fazla geçmiş, işaretlenmemiş doz sayısı */
-async function missedMedCount(db, today) {
+async function missedMedCount(db, today, dayOver = false) {
   const { meds, log } = await readMeds(db, today);
-  const now = new Date(), nowMin = now.getHours() * 60 + now.getMinutes();
+  const now = new Date(), nowMin = dayOver ? 48 * 60 : now.getHours() * 60 + now.getMinutes();
   let n = 0;
   for (const m of meds) for (const t of new Set(m.times)) {
     if (toMin(t) + 30 <= nowMin && !log.some((l) => l.medId === m.id && l.time === t)) n++;

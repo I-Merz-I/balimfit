@@ -85,7 +85,7 @@
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
-html, body { margin: 0; }
+html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; touch-action: pan-x pan-y; }
 
 body {
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
@@ -94,11 +94,16 @@ body {
   color: var(--ink);
   font-size: 16px;
   line-height: 1.4;
-  min-height: 100dvh;
-  padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 16px);
+  position: fixed; inset: 0;
   -webkit-font-smoothing: antialiased;
-  overscroll-behavior-y: none;
 }
+
+/* Uygulamada kayan tek alan: başta ve sonda durur, esnemez */
+#scroller {
+  height: 100%; overflow-x: hidden; overflow-y: auto; overscroll-behavior: none; touch-action: pan-x pan-y;
+  padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 16px);
+}
+.tabbar, .sheet-backdrop, .fab, .oz-pop { touch-action: none; }
 
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
@@ -238,7 +243,7 @@ main { padding: 4px 16px 0; max-width: 560px; margin: 0 auto; }
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 31;
   background: var(--card); border-radius: 22px 22px 0 0;
   padding: 8px 18px calc(18px + env(safe-area-inset-bottom));
-  max-width: 560px; margin: 0 auto; max-height: 90dvh; overflow: auto;
+  max-width: 560px; margin: 0 auto; max-height: 90dvh; overflow: auto; overscroll-behavior: none; touch-action: pan-x pan-y;
   animation: up .25s cubic-bezier(.2, .8, .2, 1);
 }
 .sheet-grip { width: 40px; height: 5px; border-radius: 3px; background: var(--line); margin: 0 auto 10px; }
@@ -326,7 +331,7 @@ details > summary { list-style-position: inside; }
 .ai-item:first-child { border-top: 0; }
 .ai-item .ai-fields { grid-column: 2; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 .ai-item .ai-fields label { font-size: 11px; color: var(--muted); display: flex; flex-direction: column; gap: 2px; }
-.ai-item input.inp { padding: 7px 8px; font-size: 15px; border-radius: 9px; }
+.ai-item input.inp { padding: 7px 8px; font-size: 16px; border-radius: 9px; }
 .ai-item input[type="checkbox"] { width: 22px; height: 22px; }
 .photo-prev { max-width: 100%; max-height: 180px; border-radius: 12px; display: block; margin-top: 6px; }
 .spinner { display: inline-block; width: 18px; height: 18px; border: 2.5px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; vertical-align: -4px; }
@@ -345,15 +350,14 @@ details > summary { list-style-position: inside; }
 .edit-item .grow { flex: 1; min-width: 0; }
 .edit-item .nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 6px; }
 .edit-item .nums label { font-size: 11px; color: var(--muted); display: flex; flex-direction: column; gap: 2px; }
-.edit-item .inp { padding: 7px 8px; font-size: 15px; border-radius: 9px; }
+.edit-item .inp { padding: 7px 8px; font-size: 16px; border-radius: 9px; }
 .edit-item .del { border: 0; background: none; color: var(--bad); font-size: 18px; }
 .hist-row { display: flex; justify-content: space-between; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; }
 .hist-row:first-child { border-top: 0; }
 
 /* ---------- Aşama 4: Ekle penceresi, Menü, Spor tiki, Regl ---------- */
-body.flow-open { overflow: hidden; }
 .flow {
-  position: fixed; inset: 0; z-index: 25; background: var(--bg); overflow-y: auto; -webkit-overflow-scrolling: touch;
+  position: fixed; inset: 0; z-index: 25; background: var(--bg); overflow-y: auto; overscroll-behavior: none; touch-action: pan-x pan-y;
   padding-bottom: calc(24px + env(safe-area-inset-bottom)); animation: up .22s cubic-bezier(.2, .8, .2, 1);
 }
 .flow-head {
@@ -374,7 +378,7 @@ body.flow-open { overflow: hidden; }
 .chk-row:first-child { border-top: 0; }
 .chk-row input[type="checkbox"] { width: 22px; height: 22px; flex: none; }
 .chk-row .grow { flex: 1; min-width: 0; }
-.chk-row .inp { width: 76px; padding: 7px 8px; font-size: 15px; border-radius: 9px; text-align: center; }
+.chk-row .inp { width: 76px; padding: 7px 8px; font-size: 16px; border-radius: 9px; text-align: center; }
 .form label.chk-row { flex-direction: row; align-items: center; gap: 10px; flex: none; font-size: 16px; color: var(--ink); }
 .form label.chk-row .inp { flex: none; width: 64px; }
 .chk-row input[type="checkbox"] { accent-color: var(--act); }
@@ -1096,6 +1100,12 @@ body:not([data-view="today"]) .fab-menu, body.flow-open .fab-menu { display: non
 .lico svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .lico.ai { background: var(--kcal-soft); color: #e07800; }
 .lico.mn { background: var(--card2); color: var(--muted); }
+.lico.pk { background: var(--accent-soft); color: var(--accent); }
+.prod-form { display: flex; gap: 8px; margin-bottom: 12px; }
+.prod-form .inp { flex: 1; min-width: 0; margin: 0; }
+.prod-form .btn { flex: none; }
+.prods .kcal { text-align: right; line-height: 1.15; }
+.prod-ai { width: 100%; margin-top: 12px; }
 .list .badge, .badge { font-size: 11px; font-weight: 500; color: var(--muted); background: var(--card2); border: 0; border-radius: 5px; padding: 1px 6px; margin-left: 4px; vertical-align: 1px; white-space: nowrap; }
 .badge.my { color: var(--accent); background: var(--accent-soft); }
 .mlist button.pick { gap: 12px; }

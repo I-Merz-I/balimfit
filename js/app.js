@@ -1075,31 +1075,23 @@ async function renderGoalExplain() {
 
 registerView("settings", async () => {
   const f = $("#profileForm");
-  const p = state.profile ?? {};
-  for (const r of f.querySelectorAll('input[name="sex"]')) r.checked = r.value === p.sex;
-  f.age.value = p.age || "";
-  f.heightCm.value = p.heightCm || "";
-  const kg = await weightAt(todayISO());
-  f.weight.value = kg ? fmtKg(kg) : "";
-  f.steps.value = p.steps || "";
-  f.lifestyle.value = p.lifestyle || "";
-  f.deficit.innerHTML = `<option value="">— seç —</option>` + DEFICIT_OPTIONS.map((d) => `<option value="${d}">${d} kcal</option>`).join("");
-  f.deficit.value = p.deficit >= 0 ? String(p.deficit) : "";
-  f.dietStart.value = p.dietStart || "";
-  f.startWeight.value = p.startWeight ? fmtKg(p.startWeight) : "";
+  if (!f.dataset.dirty) await fillProfile(f); // yazılıp kaydedilmemiş değerlerin üstüne yazma
   await renderDeficitPreview();
   await renderGoalExplain();
 
-  const key = await db.getSetting("geminiKey", "");
-  $("#geminiForm").key.value = key ? "••••••••" + key.slice(-4) : "";
+  const keyForm = async (sel, name) => {
+    const k = await db.getSetting(name, "");
+    if (!$(sel).dataset.dirty) $(sel).key.value = k ? "••••••••" + k.slice(-4) : "";
+    return k;
+  };
+  const key = await keyForm("#geminiForm", "geminiKey");
   $("#geminiStatus").textContent = key ? `Kayıtlı (${(await db.getSetting("geminiModel", "")) || "model ilk kullanımda seçilecek"}).` : "Anahtar yok: yazı/foto ile ekleme kapalı.";
 
   $("#aiMode").value = await db.getSetting("aiMode", "hizli");
   await renderMedSettings($("#medsList"));
   await renderPush();
-  const tkey = await db.getSetting("tavilyKey", "");
-  $("#tavilyForm").key.value = tkey ? "••••••••" + tkey.slice(-4) : "";
-  $("#tavilyStatus").textContent = tkey ? "Kayıtlı: yapay zekâ önce internette arar." : "Anahtar yok: yapay zekâ internette aramadan tahmin eder.";
+  const tkey = await keyForm("#tavilyForm", "tavilyKey");
+  $("#tavilyStatus").textContent = tkey ? "Kayıtlı: önce kalori yazan sitelere bakılır." : "Anahtar yok: yalnızca Open Food Facts'e bakılır, bulunamazsa yapay zekâ tahmin eder.";
 
   const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
   const standalone = navigator.standalone || matchMedia("(display-mode: standalone)").matches;
@@ -1118,6 +1110,21 @@ registerView("settings", async () => {
   };
   $("#dataStatus").innerHTML = [src("uni", "Üniversite"), src("kyk", "KYK")].map(esc).join("<br>");
 });
+
+async function fillProfile(f) {
+  const p = state.profile ?? {};
+  for (const r of f.querySelectorAll('input[name="sex"]')) r.checked = r.value === p.sex;
+  f.age.value = p.age || "";
+  f.heightCm.value = p.heightCm || "";
+  const kg = await weightAt(todayISO());
+  f.weight.value = kg ? fmtKg(kg) : "";
+  f.steps.value = p.steps || "";
+  f.lifestyle.value = p.lifestyle || "";
+  f.deficit.innerHTML = `<option value="">— seç —</option>` + DEFICIT_OPTIONS.map((d) => `<option value="${d}">${d} kcal</option>`).join("");
+  f.deficit.value = p.deficit >= 0 ? String(p.deficit) : "";
+  f.dietStart.value = p.dietStart || "";
+  f.startWeight.value = p.startWeight ? fmtKg(p.startWeight) : "";
+}
 
 async function saveProfile(ev) {
   ev.preventDefault();
@@ -1143,6 +1150,7 @@ async function saveProfile(ev) {
     const ws = await db.allWeights();
     if (!ws.some((w) => w.date === p.dietStart)) await db.saveWeight(p.dietStart, p.startWeight);
   }
+  delete f.dataset.dirty;
   await db.setSetting("profile", profile);
   state.profile = profile;
   toast("Hedefin kaydedildi");
@@ -1494,7 +1502,13 @@ function bindEvents() {
     render();
   };
 
-  // Ayarlar
+  // Ayarlar: kaydedilmemiş yazı varken ekran yenilenirse (ör. anahtarı kopyalamaya gidip dönünce) silinmesin
+  for (const id of ["#profileForm", "#geminiForm", "#tavilyForm"]) {
+    $(id).addEventListener("input", (ev) => {
+      if (ev.target.name !== "aiMode") ev.currentTarget.dataset.dirty = "1";
+    });
+    if (id !== "#profileForm") $(id).addEventListener("submit", (ev) => delete ev.currentTarget.dataset.dirty);
+  }
   $("#profileForm").addEventListener("submit", saveProfile);
   $("#profileForm").addEventListener("input", (ev) => {
     if (ev.target.name !== "deficit") renderDeficitPreview();
@@ -1568,6 +1582,7 @@ function bindEvents() {
     ev.target.value = "";
     if (!file) return;
     try {
+      $$("form[data-dirty]").forEach((x) => delete x.dataset.dirty);
       const n = await db.importAll(JSON.parse(await file.text()));
       await loadProfile();
       toast(`${n} kayıt içe aktarıldı`);
@@ -1578,25 +1593,96 @@ function bindEvents() {
   });
   $("#wipeBtn").onclick = async () => {
     if (!confirm("Tüm kayıtların, tartıların, spor programın ve ayarların bu telefondan silinecek. Emin misin?")) return;
+    $$("form[data-dirty]").forEach((x) => delete x.dataset.dirty);
     await db.wipeAll();
     await loadProfile();
     toast("Tüm veriler silindi");
     render();
   };
 
-  // Uygulamaya geri dönülünce: gün değiştiyse bugüne geç, menüyü tazele
+  // Gün değiştiyse bugüne geç (dünkü ekrana kayıt girilmesin); uygulama açıkken gece yarısı geçince de.
+  // Yemek ekleme ya da düzenleme penceresi açıkken yalnızca zaten "bugün"de olan ekran yeni güne geçer.
   let lastToday = todayISO();
+  const checkDay = () => {
+    const t = todayISO();
+    if (t === lastToday) return false;
+    if (!isBusy() || state.date === lastToday) state.date = t;
+    lastToday = t;
+    state.addMeal = defaultMeal();
+    return true;
+  };
+  setInterval(() => {
+    if (document.visibilityState === "visible" && !isBusy() && checkDay()) render();
+  }, 30000);
+  // Uygulamaya geri dönülünce: günü denetle, menüyü tazele
   document.addEventListener("visibilitychange", async () => {
     if (document.visibilityState !== "visible") return;
-    const t = todayISO();
-    if (t !== lastToday) {
-      if (state.date === lastToday) state.date = t;
-      lastToday = t;
-      state.addMeal = defaultMeal();
-    }
+    checkDay();
     await loadMenu();
     render();
   });
+
+  // Hızlı çift dokunuş aynı şeyi iki kez kaydetmesin: aynı form / ekle düğmesi 0,7 sn içinde bir kez çalışır
+  const last = new Map();
+  const again = (k) => {
+    const now = performance.now(), dup = now - (last.get(k) ?? -1e9) < 700;
+    if (!dup) last.set(k, now);
+    return dup;
+  };
+  const ONCE = ["data-addcard", "data-meal-add", "data-qmy", "data-qmeal", "data-again"];
+  document.addEventListener("click", (ev) => {
+    const b = ev.target.closest?.(`#aiSave, ${ONCE.map((a) => `[${a}]`).join(", ")}`);
+    if (!b) {
+      if (!ev.target.closest?.('[type="submit"]')) last.clear(); // arada başka bir şeye dokunuldu: çift dokunuş değil
+      return;
+    }
+    const a = ONCE.find((x) => b.hasAttribute(x));
+    if (again(a ? `${a}=${b.getAttribute(a)}` : b.id)) {
+      ev.stopPropagation();
+      ev.preventDefault();
+    }
+  }, true);
+  document.addEventListener("submit", (ev) => {
+    if (again(`form ${ev.target.id}`)) {
+      ev.stopPropagation();
+      ev.preventDefault();
+    }
+  }, true);
+
+  // iPhone: iki parmakla büyütme kapalı; klavye kapanınca kaymış kalan ekran yerine otursun
+  document.addEventListener("gesturestart", (ev) => ev.preventDefault());
+  document.addEventListener("focusout", () => setTimeout(() => {
+    if (!document.activeElement?.matches?.("input, textarea, select")) window.scrollTo(0, 0);
+  }, 50));
+}
+
+/** Bir pencere açık ya da yarım kalmış yazı var mı? (kendiliğinden yenilenmesin) */
+const isBusy = () => !!(state.flow || state.modal || state.sheet || document.querySelector(".oz-pop, form[data-dirty]"));
+
+/**
+ * Yeni sürüm: service worker bütün dosyaları birlikte indirip hazır olunca devreye girer; sayfa uygun bir anda
+ * (yeni açılmışken ya da arka plandayken, pencere açık değilken) bir kez yenilenir.
+ */
+function registerSW() {
+  const sw = navigator.serviceWorker;
+  const had = !!sw.controller, t0 = performance.now();
+  let ready = false;
+  const reload = () => {
+    if (!ready || isBusy()) return;
+    ready = false;
+    location.reload();
+  };
+  sw.addEventListener("controllerchange", () => {
+    if (!had) return; // ilk kurulum
+    ready = true;
+    if (performance.now() - t0 < 15000 || document.visibilityState === "hidden") reload();
+  });
+  sw.register("sw.js").then((reg) => {
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "hidden") reload();
+      else reg.update().catch(() => {});
+    });
+  }).catch((err) => console.warn("SW kaydı başarısız", err));
 }
 
 /** Ayarlar → Akşam bildirimi kartı */
@@ -1674,9 +1760,7 @@ async function init() {
   });
 
   navigator.storage?.persist?.().catch(() => {});
-  if ("serviceWorker" in navigator && location.protocol !== "file:") {
-    navigator.serviceWorker.register("sw.js").catch((err) => console.warn("SW kaydı başarısız", err));
-  }
+  if ("serviceWorker" in navigator && location.protocol !== "file:") registerSW();
 }
 
 init();
