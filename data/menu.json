@@ -1,219 +1,17 @@
 {
- "updated": "2026-12-27T07:57:55.553Z",
+ "updated": "2026-12-28T09:00:32.906Z",
  "sources": {
   "uni": {
    "ok": true,
-   "updated": "2026-12-27T07:57:55.553Z"
+   "updated": "2026-12-28T09:00:32.906Z"
   },
   "kyk": {
    "ok": true,
-   "updated": "2026-12-27T07:57:55.553Z",
+   "updated": "2026-12-28T09:00:32.906Z",
    "via": "kepce"
   }
  },
  "days": {
-  "2026-12-13": {
-   "kyk": {
-    "kahvalti": {
-     "items": [
-      {
-       "name": "Sucuklu Omlet",
-       "kcal": 345,
-       "site": 175,
-       "p": 21,
-       "c": 2.3,
-       "f": 28,
-       "g": 150,
-       "st": "supheli"
-      },
-      {
-       "name": "Patates Kroket",
-       "kcal": 120,
-       "site": 120,
-       "p": 1.6,
-       "c": 13.6,
-       "f": 6.7,
-       "g": 60,
-       "st": "dogrulandi"
-      },
-      {
-       "name": "Mozaik Kek",
-       "kcal": 170,
-       "site": 170,
-       "p": 2.2,
-       "c": 21.3,
-       "f": 8.5,
-       "g": 50,
-       "st": "dogrulandi"
-      },
-      {
-       "name": "Beyaz Peynir",
-       "kcal": 124,
-       "site": 124,
-       "p": 8.1,
-       "c": 0.7,
-       "f": 10,
-       "g": 40,
-       "st": "dogrulandi"
-      },
-      {
-       "name": "Yeşil Zeytin",
-       "kcal": 45,
-       "group": 1,
-       "p": 0.3,
-       "c": 1.2,
-       "f": 4.5,
-       "g": 30,
-       "st": "hesaplandi"
-      },
-      {
-       "name": "Siyah Zeytin",
-       "kcal": 81,
-       "group": 1,
-       "p": 0.5,
-       "c": 1.8,
-       "f": 7.9,
-       "g": 30,
-       "st": "hesaplandi"
-      },
-      {
-       "name": "500 ml Su",
-       "kcal": 0,
-       "extra": true,
-       "p": 0,
-       "c": 0,
-       "f": 0,
-       "g": 500,
-       "st": "yeni"
-      },
-      {
-       "name": "Çeyrek Ekmek",
-       "kcal": 208,
-       "extra": true,
-       "site": 140,
-       "p": 6.8,
-       "c": 40,
-       "f": 1.8,
-       "g": 80,
-       "st": "supheli"
-      },
-      {
-       "name": "Çay",
-       "kcal": 0,
-       "group": 2,
-       "p": 0,
-       "c": 0,
-       "f": 0,
-       "g": 1,
-       "st": "yeni"
-      },
-      {
-       "name": "Bitki Çayı",
-       "kcal": null,
-       "group": 2
-      }
-     ],
-     "range": "769",
-     "algotur": [
-      "Al Götür Menü 4",
-      "Al Götür Menü 1"
-     ]
-    },
-    "aksam": {
-     "items": [
-      {
-       "name": "Toyga Çorba",
-       "kcal": 145,
-       "group": 1,
-       "p": 6.3,
-       "c": 20,
-       "f": 4.5,
-       "g": 250,
-       "st": "hesaplandi"
-      },
-      {
-       "name": "Kırmızı Mercimek Çorba",
-       "kcal": 136,
-       "group": 1,
-       "p": 7,
-       "c": 19.4,
-       "f": 3.5,
-       "g": 250,
-       "st": "dogrulandi"
-      },
-      {
-       "name": "Lavaşta Harran Kubbe",
-       "kcal": 460,
-       "group": 2,
-       "p": 20,
-       "c": 50,
-       "f": 20,
-       "g": 200,
-       "st": "hesaplandi"
-      },
-      {
-       "name": "Arnavut Ciğer + Küp Patates Kızartması + Maydanozlu Soğan",
-       "kcal": 600,
-       "group": 2,
-       "p": 26.4,
-       "c": 54.5,
-       "f": 30.6,
-       "g": 300,
-       "st": "hesaplandi"
-      },
-      {
-       "name": "Tavuk Köfte + Elma Dilim Patates",
-       "kcal": 600,
-       "group": 2,
-       "p": 35,
-       "c": 39,
-       "f": 34,
-       "g": 300,
-       "st": "hesaplandi"
-      },
-      {
-       "name": "Arpa Şehriyeli Pirinç Pilavı",
-       "kcal": 260,
-       "p": 5,
-       "c": 45.6,
-       "f": 6.3,
-       "g": 150,
-       "st": "dogrulandi"
-      },
-      {
-       "name": "Haydari",
-       "kcal": 125,
-       "p": 5,
-       "c": 4,
-       "f": 10,
-       "g": 100,
-       "st": "hesaplandi"
-      },
-      {
-       "name": "500 ml Su",
-       "kcal": 0,
-       "extra": true,
-       "p": 0,
-       "c": 0,
-       "f": 0,
-       "g": 500,
-       "st": "yeni"
-      },
-      {
-       "name": "Çeyrek Ekmek",
-       "kcal": 208,
-       "extra": true,
-       "p": 6.8,
-       "c": 40,
-       "f": 1.8,
-       "g": 80,
-       "st": "yeni"
-      }
-     ],
-     "range": "1100-1500"
-    }
-   }
-  },
   "2026-12-14": {
    "uni": {
     "normal": [
@@ -410,6 +208,11 @@
        "st": "yeni"
       },
       {
+       "name": "Bitki Çayı",
+       "kcal": null,
+       "group": 2
+      },
+      {
        "name": "Çay",
        "kcal": 0,
        "group": 2,
@@ -418,11 +221,6 @@
        "f": 0,
        "g": 1,
        "st": "yeni"
-      },
-      {
-       "name": "Bitki Çayı",
-       "kcal": null,
-       "group": 2
       }
      ],
      "range": "650-850",
@@ -741,11 +539,6 @@
        "st": "yeni"
       },
       {
-       "name": "Bitki Çayı",
-       "kcal": null,
-       "group": 3
-      },
-      {
        "name": "Çay",
        "kcal": 0,
        "group": 3,
@@ -754,6 +547,11 @@
        "f": 0,
        "g": 1,
        "st": "yeni"
+      },
+      {
+       "name": "Bitki Çayı",
+       "kcal": null,
+       "group": 3
       }
      ],
      "range": "650-850",
@@ -1050,11 +848,6 @@
        "st": "yeni"
       },
       {
-       "name": "Bitki Çayı",
-       "kcal": null,
-       "group": 2
-      },
-      {
        "name": "Çay",
        "kcal": 0,
        "group": 2,
@@ -1063,6 +856,11 @@
        "f": 0,
        "g": 1,
        "st": "yeni"
+      },
+      {
+       "name": "Bitki Çayı",
+       "kcal": null,
+       "group": 2
       }
      ],
      "range": "650-850",
@@ -1363,6 +1161,11 @@
        "st": "supheli"
       },
       {
+       "name": "Bitki Çayı",
+       "kcal": null,
+       "group": 2
+      },
+      {
        "name": "Çay",
        "kcal": 0,
        "group": 2,
@@ -1371,11 +1174,6 @@
        "f": 0,
        "g": 1,
        "st": "yeni"
-      },
-      {
-       "name": "Bitki Çayı",
-       "kcal": null,
-       "group": 2
       }
      ],
      "range": "997",
@@ -1560,6 +1358,11 @@
        "st": "yeni"
       },
       {
+       "name": "Bitki Çayı",
+       "kcal": null,
+       "group": 2
+      },
+      {
        "name": "Çay",
        "kcal": 0,
        "group": 2,
@@ -1568,11 +1371,6 @@
        "f": 0,
        "g": 1,
        "st": "yeni"
-      },
-      {
-       "name": "Bitki Çayı",
-       "kcal": null,
-       "group": 2
       }
      ],
      "range": "650-850",
@@ -2045,22 +1843,22 @@
        "st": "dogrulandi"
       },
       {
-       "name": "Yeşil Zeytin",
-       "kcal": 45,
-       "group": 1,
-       "p": 0.3,
-       "c": 1.2,
-       "f": 4.5,
-       "g": 30,
-       "st": "hesaplandi"
-      },
-      {
        "name": "Siyah Zeytin",
        "kcal": 81,
        "group": 1,
        "p": 0.5,
        "c": 1.8,
        "f": 7.9,
+       "g": 30,
+       "st": "hesaplandi"
+      },
+      {
+       "name": "Yeşil Zeytin",
+       "kcal": 45,
+       "group": 1,
+       "p": 0.3,
+       "c": 1.2,
+       "f": 4.5,
        "g": 30,
        "st": "hesaplandi"
       },
@@ -2085,11 +1883,6 @@
        "st": "yeni"
       },
       {
-       "name": "Bitki Çayı",
-       "kcal": null,
-       "group": 2
-      },
-      {
        "name": "Çay",
        "kcal": 0,
        "group": 2,
@@ -2098,6 +1891,11 @@
        "f": 0,
        "g": 1,
        "st": "yeni"
+      },
+      {
+       "name": "Bitki Çayı",
+       "kcal": null,
+       "group": 2
       }
      ],
      "range": "650-850",
@@ -2256,22 +2054,22 @@
        "st": "dogrulandi"
       },
       {
-       "name": "Siyah Zeytin",
-       "kcal": 81,
-       "group": 2,
-       "p": 0.5,
-       "c": 1.8,
-       "f": 7.9,
-       "g": 30,
-       "st": "hesaplandi"
-      },
-      {
        "name": "Yeşil Zeytin",
        "kcal": 45,
        "group": 2,
        "p": 0.3,
        "c": 1.2,
        "f": 4.5,
+       "g": 30,
+       "st": "hesaplandi"
+      },
+      {
+       "name": "Siyah Zeytin",
+       "kcal": 81,
+       "group": 2,
+       "p": 0.5,
+       "c": 1.8,
+       "f": 7.9,
        "g": 30,
        "st": "hesaplandi"
       },
@@ -2297,11 +2095,6 @@
        "st": "supheli"
       },
       {
-       "name": "Bitki Çayı",
-       "kcal": null,
-       "group": 3
-      },
-      {
        "name": "Çay",
        "kcal": 0,
        "group": 3,
@@ -2310,6 +2103,11 @@
        "f": 0,
        "g": 1,
        "st": "yeni"
+      },
+      {
+       "name": "Bitki Çayı",
+       "kcal": null,
+       "group": 3
       }
      ],
      "range": "1155",
@@ -2568,22 +2366,22 @@
        "st": "dogrulandi"
       },
       {
-       "name": "Yeşil Zeytin",
-       "kcal": 45,
-       "group": 1,
-       "p": 0.3,
-       "c": 1.2,
-       "f": 4.5,
-       "g": 30,
-       "st": "hesaplandi"
-      },
-      {
        "name": "Siyah Zeytin",
        "kcal": 81,
        "group": 1,
        "p": 0.5,
        "c": 1.8,
        "f": 7.9,
+       "g": 30,
+       "st": "hesaplandi"
+      },
+      {
+       "name": "Yeşil Zeytin",
+       "kcal": 45,
+       "group": 1,
+       "p": 0.3,
+       "c": 1.2,
+       "f": 4.5,
        "g": 30,
        "st": "hesaplandi"
       },
@@ -2917,11 +2715,6 @@
        "st": "yeni"
       },
       {
-       "name": "Bitki Çayı",
-       "kcal": null,
-       "group": 2
-      },
-      {
        "name": "Çay",
        "kcal": 0,
        "group": 2,
@@ -2930,6 +2723,11 @@
        "f": 0,
        "g": 1,
        "st": "yeni"
+      },
+      {
+       "name": "Bitki Çayı",
+       "kcal": null,
+       "group": 2
       }
      ],
      "range": "650-850",
@@ -3198,22 +2996,22 @@
        "st": "dogrulandi"
       },
       {
-       "name": "Siyah Zeytin",
-       "kcal": 81,
-       "group": 2,
-       "p": 0.5,
-       "c": 1.8,
-       "f": 7.9,
-       "g": 30,
-       "st": "hesaplandi"
-      },
-      {
        "name": "Yeşil Zeytin",
        "kcal": 45,
        "group": 2,
        "p": 0.3,
        "c": 1.2,
        "f": 4.5,
+       "g": 30,
+       "st": "hesaplandi"
+      },
+      {
+       "name": "Siyah Zeytin",
+       "kcal": 81,
+       "group": 2,
+       "p": 0.5,
+       "c": 1.8,
+       "f": 7.9,
        "g": 30,
        "st": "hesaplandi"
       },
@@ -3817,22 +3615,22 @@
        "st": "dogrulandi"
       },
       {
-       "name": "Siyah Zeytin",
-       "kcal": 81,
-       "group": 1,
-       "p": 0.5,
-       "c": 1.8,
-       "f": 7.9,
-       "g": 30,
-       "st": "hesaplandi"
-      },
-      {
        "name": "Yeşil Zeytin",
        "kcal": 45,
        "group": 1,
        "p": 0.3,
        "c": 1.2,
        "f": 4.5,
+       "g": 30,
+       "st": "hesaplandi"
+      },
+      {
+       "name": "Siyah Zeytin",
+       "kcal": 81,
+       "group": 1,
+       "p": 0.5,
+       "c": 1.8,
+       "f": 7.9,
        "g": 30,
        "st": "hesaplandi"
       },
@@ -4035,22 +3833,22 @@
        "st": "dogrulandi"
       },
       {
-       "name": "Yeşil Zeytin",
-       "kcal": 45,
-       "group": 2,
-       "p": 0.3,
-       "c": 1.2,
-       "f": 4.5,
-       "g": 30,
-       "st": "hesaplandi"
-      },
-      {
        "name": "Siyah Zeytin",
        "kcal": 81,
        "group": 2,
        "p": 0.5,
        "c": 1.8,
        "f": 7.9,
+       "g": 30,
+       "st": "hesaplandi"
+      },
+      {
+       "name": "Yeşil Zeytin",
+       "kcal": 45,
+       "group": 2,
+       "p": 0.3,
+       "c": 1.2,
+       "f": 4.5,
        "g": 30,
        "st": "hesaplandi"
       },
@@ -4075,11 +3873,6 @@
        "st": "yeni"
       },
       {
-       "name": "Bitki Çayı",
-       "kcal": null,
-       "group": 3
-      },
-      {
        "name": "Çay",
        "kcal": 0,
        "group": 3,
@@ -4088,6 +3881,11 @@
        "f": 0,
        "g": 1,
        "st": "yeni"
+      },
+      {
+       "name": "Bitki Çayı",
+       "kcal": null,
+       "group": 3
       }
      ],
      "range": "650-850",
@@ -4232,22 +4030,22 @@
        "st": "hesaplandi"
       },
       {
-       "name": "Yeşil Zeytin",
-       "kcal": 45,
-       "group": 1,
-       "p": 0.3,
-       "c": 1.2,
-       "f": 4.5,
-       "g": 30,
-       "st": "hesaplandi"
-      },
-      {
        "name": "Siyah Zeytin",
        "kcal": 81,
        "group": 1,
        "p": 0.5,
        "c": 1.8,
        "f": 7.9,
+       "g": 30,
+       "st": "hesaplandi"
+      },
+      {
+       "name": "Yeşil Zeytin",
+       "kcal": 45,
+       "group": 1,
+       "p": 0.3,
+       "c": 1.2,
+       "f": 4.5,
        "g": 30,
        "st": "hesaplandi"
       },
@@ -4272,6 +4070,11 @@
        "st": "yeni"
       },
       {
+       "name": "Bitki Çayı",
+       "kcal": null,
+       "group": 2
+      },
+      {
        "name": "Çay",
        "kcal": 0,
        "group": 2,
@@ -4280,11 +4083,6 @@
        "f": 0,
        "g": 1,
        "st": "yeni"
-      },
-      {
-       "name": "Bitki Çayı",
-       "kcal": null,
-       "group": 2
       }
      ],
      "range": "650-850",
@@ -4316,16 +4114,6 @@
        "st": "dogrulandi"
       },
       {
-       "name": "Tavuk Hamburger",
-       "kcal": 600,
-       "group": 2,
-       "p": 30,
-       "c": 62.5,
-       "f": 25,
-       "g": 250,
-       "st": "hesaplandi"
-      },
-      {
        "name": "Bezelye Yemeği",
        "kcal": 180,
        "group": 2,
@@ -4343,6 +4131,16 @@
        "c": 48,
        "f": 23,
        "g": 200,
+       "st": "hesaplandi"
+      },
+      {
+       "name": "Tavuk Hamburger",
+       "kcal": 600,
+       "group": 2,
+       "p": 30,
+       "c": 62.5,
+       "f": 25,
+       "g": 250,
        "st": "hesaplandi"
       },
       {
@@ -4454,15 +4252,9 @@
       "st": "dogrulandi"
      },
      {
-      "name": "Şöbiyet",
-      "kcal": 470,
-      "id": 439,
-      "site": 470,
-      "p": 7.5,
-      "c": 51.3,
-      "f": 26.2,
-      "g": 100,
-      "st": "dogrulandi"
+      "name": "Ankara sarma",
+      "kcal": null,
+      "id": 5785
      }
     ],
     "diyet": [
