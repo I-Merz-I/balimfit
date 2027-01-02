@@ -341,6 +341,7 @@ export const TABLE = {
 
   // ===== ET YEMEKLERİ (250 g) =====
   "et sote": [150, 13.5, 4, 9, "et"],
+  "arap tava": [131, 8, 8, 7.5, "et"], // kıyma, patates, biber, domates
   "mantarlı et sote": [140, 12.5, 4, 8.3, "et"],
   "tas kebap": [140, 12, 6, 7.6, "et"],
   "çoban kavurma": [140, 11.5, 5, 8.3, "et"],
@@ -638,6 +639,7 @@ export const TABLE = {
   "süt": [61, 3.2, 4.7, 3.3, "icecek"],
   "su": [0, 0, 0, 0, "su"],
   "çay": [1, 0, 0.2, 0, "bardak"],
+  "bitki çayı": [1, 0, 0.2, 0, "bardak"],
   "ekmek": [260, 8.5, 50, 2.2, "ekmek"],
   "kuru ekmek": [380, 12, 75, 3, 30],
 
@@ -698,6 +700,7 @@ export const TABLE = {
   "karışık pizza": [255, 11, 28, 11, "pizza"],
   "tepsi kumpir": [190, 5.5, 20, 9.8, "pizza"],
   "kızarmış peynir çubukları": [320, 13, 22, 20, 100],
+  "peynir çubuğu": [320, 13, 22, 20, 100],
   "hatay usulü biberli ekmek": [255, 7, 38, 8.2, 150],
   "kaşarlı tost": [300, 13, 32, 13.3, "tost"],
   "karışık tost": [310, 13.5, 31, 14.6, "tost"],

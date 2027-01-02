@@ -6,7 +6,7 @@ Sakarya Üniversitesi yemekhane menüsü ve Sakarya KYK menüsü her sabah otoma
 ## Nasıl çalışır
 
 ```
-GitHub Actions (her gün 05:00) → scripts/fetch-menus.mjs → data/menu.json
+GitHub Actions (05:00'ten sonra 4 saatte bir; menüler tamsa istek atmaz) → scripts/fetch-menus.mjs → data/menu.json
                                                                ↓
 iPhone (Safari / ana ekran) ← GitHub Pages ← index.html + js/ ─┘
 ```
@@ -131,7 +131,7 @@ Alt sekmeler: **Yemek · Menü · Spor · Regl · Ayarlar**.
 | `data/kyk-algotur.json` | KYK Al Götür paketlerinin içeriği (kalem kalem seçilebilir) |
 | `data/overrides.json` | (isteğe bağlı) Elle kalori düzeltmeleri, en yüksek öncelik |
 | `icons/icon.svg`, `scripts/make-icons.mjs` | Arı logosu ve ondan PNG ikonları üretme |
-| `.github/workflows/menus.yml` | Menüleri her gün çeker |
+| `.github/workflows/menus.yml` | Menüleri her gün çeker; KYK menüsü eksikse 4 saatte bir yeniden bakar |
 | `.github/workflows/maintenance.yml` | Her ayın 1'i: geçmiş menüler + yemek veritabanı + hareket listesi |
 
 ## Bilgisayarda çalıştırma

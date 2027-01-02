@@ -57,16 +57,17 @@ async function fetchWithRetry(url, options = {}, tries = 4) {
         headers: { "User-Agent": UA, ...(options.headers || {}) },
         signal: AbortSignal.timeout(30000),
       });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      if (!res.ok) throw Object.assign(new Error(`HTTP ${res.status}`), { status: res.status });
       return res;
     } catch (err) {
       lastErr = err;
+      if ([401, 403, 404].includes(err.status)) break; // site izin vermiyor / sayfa yok: beklemek bir şey değiştirmez
       const wait = 15000 * (i + 1); // sunucu yavaşlattıysa bekle
       console.warn(`  tekrar denenecek (${err.cause?.code ?? err.message}), ${wait / 1000} sn`);
       await sleep(wait);
     }
   }
-  throw new Error(`${url}: ${lastErr?.cause?.code ?? lastErr?.message}`);
+  throw Object.assign(new Error(`${url}: ${lastErr?.cause?.code ?? lastErr?.message}`), { status: lastErr?.status });
 }
 
 async function readJson(file, fallback) {
@@ -232,6 +233,10 @@ async function collectKykKcal() {
       ok++;
     } catch (err) {
       console.error(`kykyurtmenu ${iso} HATA: ${err.message}`);
+      if (err.status === 401 || err.status === 403) {
+        console.error("kykyurtmenu otomatik okumaya izin vermiyor; bu kaynak atlandı, eldeki değerler korunur.");
+        break;
+      }
     }
     await sleep(KEPCE_DELAY);
   }

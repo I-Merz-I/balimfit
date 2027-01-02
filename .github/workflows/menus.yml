@@ -2,7 +2,9 @@ name: Menüleri güncelle
 
 on:
   schedule:
-    - cron: "0 2 * * *" # her gün 05:00 (Türkiye saati)
+    # 05:00'ten başlayarak 4 saatte bir (Türkiye saati; GitHub saatlerce geciktirebiliyor). Menüler tam ve günün
+    # verisi alınmışsa sonraki çalışmalar hiçbir siteye istek atmadan biter.
+    - cron: "0 2,6,10,14,18 * * *"
   workflow_dispatch: # GitHub'da "Run workflow" ile elle çalıştırma
 
 permissions:
@@ -27,7 +29,7 @@ jobs:
       - run: npm ci
 
       - name: Menüleri çek
-        run: node scripts/fetch-menus.mjs
+        run: node scripts/fetch-menus.mjs ${{ github.event_name == 'schedule' && '--eksikse' || '' }}
 
       - name: Değişiklik varsa kaydet
         run: |

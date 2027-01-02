@@ -2,7 +2,9 @@
 // Çıktı: data/menu.json  (PWA bu dosyayı okur)
 //
 // Çalıştırma:  node scripts/fetch-menus.mjs
-// GitHub Actions her sabah çalıştırır (.github/workflows/menus.yml).
+// GitHub Actions günde birkaç kez çalıştırır (.github/workflows/menus.yml). Sonraki çalışmalar --eksikse ile gelir:
+// bugünün ve yarının KYK menüsü varsa ve veri bugünküyse hiçbir siteye istek atılmaz. KYK yeni ayın menüsünü bazen
+// ayın 1'inde gün içinde yayınlıyor (Ocak 2027'de böyle oldu); eksikken birkaç saatte bir yeniden bakılır.
 //
 // KYK menü adları: kepce.org açık API (birincil, ay başına 1 istek). kykyemek.com sayfası
 // (kahvaltı + akşam, 2 istek) yedek kaynak + sitenin kalori/aralık bilgisi + "Al Götür" menüleri.
@@ -11,7 +13,7 @@
 import { load } from "cheerio";
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { compute, dishKey } from "./lib/estimate.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -194,6 +196,7 @@ async function fetchKykMeal(isDinner) {
   const html = await fetchText(KYK_URL, {
     headers: { Cookie: `city=${KYK_CITY}; mealType=${isDinner}` },
   });
+  if (!html.includes("cardStyle")) throw new Error("sayfada hiç menü yok (yeni ay henüz yayınlanmamış olabilir)");
   if (!html.includes(`'${KYK_CITY}')`)) {
     throw new Error(`KYK sayfası ${KYK_CITY} için gelmedi (site yapısı değişmiş olabilir)`);
   }
@@ -300,8 +303,18 @@ async function readPrevious() {
   }
 }
 
+/** Yeniden bakmaya gerek var mı? (bugün ya da yarın KYK yok, son deneme hatalı, ya da veri bugünün değil) */
+export function needsFetch(prev, today) {
+  const full = (iso) => prev.days?.[iso]?.kyk?.kahvalti && prev.days[iso].kyk.aksam;
+  const fresh = (s) => s?.ok && s.updated && isoDateTR(new Date(s.updated)) === today;
+  return !(full(today) && full(addDays(today, 1)) && fresh(prev.sources?.uni) && fresh(prev.sources?.kyk));
+}
+
 async function main() {
   const today = isoDateTR();
+  if (process.argv.includes("--eksikse") && !needsFetch(await readPrevious(), today)) {
+    return console.log("Menüler tam ve güncel; siteler yeniden sorulmadı.");
+  }
   const dates = Array.from({ length: DAYS_AHEAD }, (_, i) => addDays(today, i));
   const prev = await readPrevious();
   const days = prev.days ?? {};
@@ -330,6 +343,7 @@ async function main() {
     }
     sources.kyk = { ok: true, updated: now, via: kyk.value.via };
     console.log(`KYK: ${Object.keys(kyk.value.days).length} gün menü bulundu (${kyk.value.via})`);
+    if (!days[today]?.kyk) console.warn(`::warning::Bugünün KYK menüsü henüz yayınlanmamış; birkaç saat sonra yeniden bakılacak.`);
   } else {
     sources.kyk = { ...sources.kyk, ok: false, error: String(kyk.reason?.message ?? kyk.reason), failed: now };
     console.error("KYK HATA:", kyk.reason);
@@ -424,7 +438,9 @@ async function annotateFromFoodsDb(days) {
   }
 }
 
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
+  main().catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
+}
